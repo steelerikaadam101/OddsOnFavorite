@@ -202,7 +202,56 @@ with t_track:
         st.dataframe(df, use_container_width=True)
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
-st.link_button("📊 Open All Money Splits (VSiN • DK • Cleatz)", "/All_Money_Splits", use_container_width=True)
+import re
+
+st.divider()
+st.subheader("📊 All Money Splits (VSiN • DraftKings • Cleatz)")
+sp_file = "data/vsin_dk_cleatz_manual.json"
+sp_data = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
+all_g = slate.get("games", [])
+
+with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Table (Auto-Fills Games)"):
+    raw_txt = st.text_area("Copy & paste splits text from VSiN, DK Network, or Cleatz here:", height=90)
+    if st.button("⚡ Apply Pasted Splits", use_container_width=True) and raw_txt.strip():
+        clean = re.sub(r"\s+", " ", raw_txt)
+        hits = re.findall(r"([A-Za-z][A-Za-z\.\s]{2,20})\s+(\d{1,2})%\s+(\d{1,2})%(?:\s+(\d{1,2})%\s+(\d{1,2})%)?", clean)
+        count = 0
+        for tm, b1, m1, b2, m2 in hits:
+            tk = tm.strip().lower()
+            for idx, gm in enumerate(all_g):
+                aw = gm.get("away", "").lower()
+                if tk in aw or (aw and aw.split()[-1] in tk):
+                    gid = str(gm.get("id", idx))
+                    sp_data[gid] = {"sp_b": int(b1), "sp_m": int(m1), "tot_b": int(b2) if b2 else int(b1), "tot_m": int(m2) if m2 else int(m1), "ml_b": int(b1), "ml_m": int(m1)}
+                    count += 1
+        json.dump(sp_data, open(sp_file, "w"))
+        st.success(f"Updated {count} game(s)!")
+        st.rerun()
+
+with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money %)"):
+    team_list = [g for g in all_g if g.get("league") in ("NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB")]
+    if team_list:
+        labels = [f"{g['league']} • {g['away']} vs {g['home']}" for g in team_list]
+        pick = st.selectbox("Choose Game", range(len(team_list)), format_func=lambda i: labels[i])
+        g_sel = team_list[pick]
+        gid = str(g_sel.get("id", pick))
+        cur = sp_data.get(gid, {})
+        c1, c2 = st.columns(2)
+        with c1:
+            sb = st.number_input("Spread Tickets %", 0, 100, int(cur.get("sp_b", 50)))
+            tb = st.number_input("Over Tickets %", 0, 100, int(cur.get("tot_b", 50)))
+            mb = st.number_input("ML Tickets %", 0, 100, int(cur.get("ml_b", 50)))
+        with c2:
+            sm = st.number_input("Spread Money ($) %", 0, 100, int(cur.get("sp_m", 50)))
+            tm = st.number_input("Over Money ($) %", 0, 100, int(cur.get("tot_m", 50)))
+            mm = st.number_input("ML Money ($) %", 0, 100, int(cur.get("ml_m", 50)))
+        if st.button("💾 Save Splits to Game Card", use_container_width=True, type="primary"):
+            sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm}
+            json.dump(sp_data, open(sp_file, "w"))
+            st.rerun()
+
+
+
 
 
 
