@@ -2,6 +2,7 @@ import os, json
 import pandas as pd
 import streamlit as st
 from scanner import run_scan, american_to_prob, save_manual_splits
+from props_engine import scan_player_props
 
 st.set_page_config(page_title="OddsOnFavorite", page_icon="💵", layout="centered")
 
@@ -157,10 +158,42 @@ with tab_games:
                 st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
 with tab_props:
-    st.subheader("🎯 Player Props & Dossier Radar")
-    pos_filter = st.selectbox("Position Group", ["ALL", "QB", "RB", "WR", "TE", "PG/SG", "SF/PF", "C", "NHL Skaters", "MLB"])
-    only_80 = st.toggle("🔥 Flag 80%–90%+ Hit-Rate Props Only", value=True)
-    st.info("Live player prop cards populate automatically once games are active on the daily ESPN + Odds feed.")
+    st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
+    p_col1, p_col2 = st.columns([2, 1])
+    with p_col1:
+        pos_filter = st.selectbox("Position Group", ["ALL", "QB", "RB", "WR", "TE", "PG/SG", "SF/PF", "C", "NHL Skaters", "NHL Goalies", "MLB Hitters", "MLB Pitchers"])
+    with p_col2:
+        if st.button("🎯 Scan Props", use_container_width=True):
+            with st.spinner("Pulling player props & positions..."):
+                scan_player_props(slate.get("games", []))
+            st.rerun()
+
+    only_80 = st.toggle("🔥 Flag 80%–90%+ Hit-Rate Props Only (Display Filter)", value=False)
+    st.caption("100% of player props across all positions & leagues are logged in the background (Threshold = OFF).")
+
+    PROPS_FILE = "data/live_props.json"
+    props_data = {"props": []}
+    if os.path.exists(PROPS_FILE):
+        with open(PROPS_FILE, "r") as f:
+            props_data = json.load(f)
+
+    p_list = props_data.get("props", [])
+    if league_filter != "ALL":
+        p_list = [p for p in p_list if p["league"] == league_filter]
+    if pos_filter != "ALL":
+        p_list = [p for p in p_list if p["pos_group"] == pos_filter]
+    if only_80:
+        p_list = [p for p in p_list if p["hit_prob"] >= 80.0]
+
+    if not p_list:
+        st.info("Tap **🎯 Scan Props** above when games are active on today's slate to load live player props & dossiers.")
+    for idx, p in enumerate(p_list[:50]):
+        fire_tag = "🔥 80%+ SIGNAL • " if p["hit_prob"] >= 80.0 else ""
+        with st.expander(f"{fire_tag}{p['player']} ({p['raw_pos']} • {p['league']}) — {p['side']} {p['line']} {p['stat_type']} ({p['odds']:+d}) | 🎯 {p['hit_prob']}%"):
+            st.markdown(f"**Matchup:** {p['matchup']} (`{p['matchup_tag']}` • `{p['weather']}`)")
+            st.markdown(f"**Rolling Form:** `L3: {p['l3']}` | `L5: {p['l5']}` | `L10: {p['l10']}`")
+            st.markdown(f"**Head-to-Head & Splits:** {p['h2h_note']} • {p['venue_note']}")
+            st.caption(f"Best Line: {p['book']} ({p['odds']:+d}) • Logged automatically to {p['league']} → {p['pos_group']} → {p['stat_type']} silo.")
 
 with tab_parlays:
     st.subheader("🎰 Smart Parlays & Hit Probability Calculator")
@@ -192,8 +225,5 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
-
-        
-
 
 
