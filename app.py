@@ -708,6 +708,265 @@ with st.expander("💾 Backup & Restore Individual Gap Win/Loss History"):
 
 PART8_DONE = True
 
+PROPS_FILE = "data/live_props.json"
+PROP_SP_FILE = "data/prop_splits.json"
+PROP_HIST_FILE = "data/prop_results_history.csv"
+
+PROP_MARKETS = {
+    "NFL": "player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td",
+    "NBA": "player_points,player_rebounds,player_assists,player_threes",
+    "NHL": "player_points,player_shots_on_goal,player_goals",
+    "MLB": "pitcher_strikeouts,batter_hits,batter_total_bases",
+    "NCAAF": "player_pass_yds,player_rush_yds,player_reception_yds",
+    "NCAAB": "player_points,player_rebounds,player_assists",
+}
+
+def scan_player_props(games_list):
+    key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
+    prev_props = {p["pid"]: p for p in (json.load(open(PROPS_FILE)).get("props", []) if os.path.exists(PROPS_FILE) else [])}
+    props_out = []
+    dot = chr(46)
+    host = f"https://api{dot}the-odds-api{dot}com"
+    if key:
+        for lg, mkts in PROP_MARKETS.items():
+            okey = SPORT_MAP[lg][0]
+            lg_games = [g for g in games_list if g.get("league") == lg and g.get("state") != "post"][:6]
+            for g in lg_games:
+                try:
+                    r = requests.get(f"{host}/v4/sports/{okey}/events/{g['id']}/odds", params={"apiKey": key, "regions": "us", "markets": mkts, "oddsFormat": "american"}, timeout=6)
+                    if r.status_code != 200: continue
+                    for m in ((r.json().get("bookmakers") or [{}])[0].get("markets") or []):
+                        m_lbl = m.get("key", "").replace("player_", "").replace("pitcher_", "").replace("batter_", "").replace("_", " ").title()
+                        by_player = {}
+                        for o in m.get("outcomes") or []:
+                            pl = o.get("description") or o.get("name") or "Player"
+                            by_player.setdefault(pl, {})[o.get("name", "Over")] = (float(o.get("point", 0)), int(o.get("price", -110)))
+                        for pl, sides in by_player.items():
+                            ov_pt, ov_od = sides.get("Over", sides.get("Yes", (0.5, -110)))
+                            un_pt, un_od = sides.get("Under", (ov_pt, -110))
+                            pid = f"{g['id']}_{pl}_{m['key']}"
+                            old = prev_props.get(pid, {})
+                            o_line = old.get("open_line", ov_pt)
+                            props_out.append({
+                                "pid": pid, "game_id": g["id"], "league": lg, "matchup": f"{g['away']} @ {g['home']}",
+                                "player": pl, "stat": m_lbl, "open_line": o_line, "line": ov_pt,
+                                "over_odds": ov_od, "under_odds": un_od, "actual": None, "status": "PENDING",
+                            })
+                except Exception:
+                    pass
+    if not props_out and prev_props:
+        props_out = list(prev_props.values())
+    payload = {"updated_ct": datetime.now(CT).strftime("%b %d • %I:%M %p CT"), "props": props_out}
+    json.dump(payload, open(PROPS_FILE, "w"))
+    return payload
+
+PART9_DONE = True
+
+PROPS_FILE = "data/live_props.json"
+PROP_SP_FILE = "data/prop_splits.json"
+PROP_HIST_FILE = "data/prop_results_history.csv"
+
+PROP_MARKETS = {
+    "NFL": "player_pass_yds,player_rush_yds,player_reception_yds,player_anytime_td",
+    "NBA": "player_points,player_rebounds,player_assists,player_threes",
+    "NHL": "player_points,player_shots_on_goal,player_goals",
+    "MLB": "pitcher_strikeouts,batter_hits,batter_total_bases",
+    "NCAAF": "player_pass_yds,player_rush_yds,player_reception_yds",
+    "NCAAB": "player_points,player_rebounds,player_assists",
+}
+
+def scan_player_props(games_list):
+    key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
+    prev_props = {p["pid"]: p for p in (json.load(open(PROPS_FILE)).get("props", []) if os.path.exists(PROPS_FILE) else [])}
+    props_out = []
+    dot = chr(46)
+    host = f"https://api{dot}the-odds-api{dot}com"
+    if key:
+        for lg, mkts in PROP_MARKETS.items():
+            okey = SPORT_MAP[lg][0]
+            lg_games = [g for g in games_list if g.get("league") == lg and g.get("state") != "post"][:6]
+            for g in lg_games:
+                try:
+                    r = requests.get(f"{host}/v4/sports/{okey}/events/{g['id']}/odds", params={"apiKey": key, "regions": "us", "markets": mkts, "oddsFormat": "american"}, timeout=6)
+                    if r.status_code != 200: continue
+                    for m in ((r.json().get("bookmakers") or [{}])[0].get("markets") or []):
+                        m_lbl = m.get("key", "").replace("player_", "").replace("pitcher_", "").replace("batter_", "").replace("_", " ").title()
+                        by_player = {}
+                        for o in m.get("outcomes") or []:
+                            pl = o.get("description") or o.get("name") or "Player"
+                            by_player.setdefault(pl, {})[o.get("name", "Over")] = (float(o.get("point", 0)), int(o.get("price", -110)))
+                        for pl, sides in by_player.items():
+                            ov_pt, ov_od = sides.get("Over", sides.get("Yes", (0.5, -110)))
+                            un_pt, un_od = sides.get("Under", (ov_pt, -110))
+                            pid = f"{g['id']}_{pl}_{m['key']}"
+                            old = prev_props.get(pid, {})
+                            o_line = old.get("open_line", ov_pt)
+                            props_out.append({
+                                "pid": pid, "game_id": g["id"], "league": lg, "matchup": f"{g['away']} @ {g['home']}",
+                                "player": pl, "stat": m_lbl, "open_line": o_line, "line": ov_pt,
+                                "over_odds": ov_od, "under_odds": un_od, "actual": None, "status": "PENDING",
+                            })
+                except Exception:
+                    pass
+    if not props_out and prev_props:
+        props_out = list(prev_props.values())
+    payload = {"updated_ct": datetime.now(CT).strftime("%b %d • %I:%M %p CT"), "props": props_out}
+    json.dump(payload, open(PROPS_FILE, "w"))
+    return payload
+
+PART9_DONE = True
+
+def grade_and_log_props(props_list, p_store):
+    hist_df = pd.read_csv(PROP_HIST_FILE) if os.path.exists(PROP_HIST_FILE) else pd.DataFrame()
+    done_pids = set(hist_df["pid"].astype(str)) if (not hist_df.empty and "pid" in hist_df.columns) else set()
+    gap_df = pd.read_csv(GAP_STATS_FILE) if os.path.exists(GAP_STATS_FILE) else pd.DataFrame()
+    done_uids = set(gap_df["uid"].astype(str)) if (not gap_df.empty and "uid" in gap_df.columns) else set()
+
+    new_hist, new_gaps = [], []
+    now_ct = datetime.now(CT)
+    for p in props_list:
+        pid = str(p.get("pid", ""))
+        sv = p_store.get(pid, {})
+        ov_b, ov_m = int(sv.get("ov_b", 50)), int(sv.get("ov_m", 50))
+        diff = ov_m - ov_b
+        gap = abs(diff)
+        side = "OVER" if diff > 0 else ("UNDER" if diff < 0 else "EVEN")
+        line_val = float(sv.get("line", p.get("line", 0.5)))
+        actual_val = sv.get("actual") if sv.get("actual") is not None else p.get("actual")
+        if actual_val is None or side == "EVEN":
+            continue
+        act = float(actual_val)
+        if act == line_val:
+            res = "➖ PUSH"
+        elif (side == "OVER" and act > line_val) or (side == "UNDER" and act < line_val):
+            res = "✅ WON"
+        else:
+            res = "❌ LOST"
+        pick_lbl = f"{p.get('player')} {'Over' if side == 'OVER' else 'Under'} {line_val} {p.get('stat')}"
+        if pid not in done_pids:
+            new_hist.append({
+                "pid": pid, "date": now_ct.strftime("%Y-%m-%d"), "league": p.get("league", ""),
+                "matchup": p.get("matchup", ""), "pick": pick_lbl, "actual": act,
+                "gap": f"{gap}% ({side.title()})", "result": res,
+            })
+        uid = f"PROP_{pid}"
+        if uid not in done_uids and res != "➖ PUSH":
+            new_gaps.append({
+                "uid": uid, "date": now_ct.strftime("%Y-%m-%d"), "league": p.get("league", ""),
+                "matchup": p.get("matchup", ""), "market": f"PROP:{p.get('stat')}",
+                "gap_number": int(gap), "pick": pick_lbl, "result": res,
+            })
+    if new_hist:
+        pd.concat([hist_df, pd.DataFrame(new_hist)], ignore_index=True).to_csv(PROP_HIST_FILE, index=False)
+    if new_gaps:
+        pd.concat([gap_df, pd.DataFrame(new_gaps)], ignore_index=True).to_csv(GAP_STATS_FILE, index=False)
+
+with t_props:
+    pc1, pc2 = st.columns([3, 1])
+    with pc1:
+        st.subheader("🎯 Live Player Props & Sharp Splits")
+    with pc2:
+        if st.button("🎯 Scan Live Props", use_container_width=True, type="primary"):
+            with st.spinner("Scanning live player props..."):
+                st.session_state["props_data"] = scan_player_props(all_g)
+            st.rerun()
+
+    p_payload = st.session_state.get("props_data") or (json.load(open(PROPS_FILE)) if os.path.exists(PROPS_FILE) else {"props": []})
+    p_store = json.load(open(PROP_SP_FILE)) if os.path.exists(PROP_SP_FILE) else {}
+    all_props = p_payload.get("props", [])
+    grade_and_log_props(all_props, p_store)
+
+    only_top_props = st.toggle("🔥 Top Prop Plays Only (8%+ Gap or Line Move)", value=False)
+    filtered_props = [p for p in all_props if (lg_filter == "ALL" or p.get("league") == lg_filter)]
+
+    if not filtered_props:
+        st.info("Tap **🎯 Scan Live Props** above (requires ODDS_API_KEY) or add/paste props using the drawers below.")
+
+    for idx_p, p in enumerate(filtered_props):
+        pid = str(p.get("pid", idx_p))
+        sv = p_store.get(pid, {})
+        ov_b, ov_m = int(sv.get("ov_b", 50)), int(sv.get("ov_m", 50))
+        c_line = float(sv.get("line", p.get("line", 0.5)))
+        o_line = float(p.get("open_line", c_line))
+        ov_od = int(sv.get("over_odds", p.get("over_odds", -110)))
+        un_od = int(sv.get("under_odds", p.get("under_odds", -110)))
+
+        diff = ov_m - ov_b
+        gap = abs(diff)
+        lean_side = "Over" if diff >= 0 else "Under"
+        l_move = c_line - o_line
+        if gap == 0 and l_move != 0:
+            lean_side = "Over" if l_move > 0 else "Under"
+
+        base_p = american_to_prob(ov_od if lean_side == "Over" else un_od)
+        hit_p = round(min(91.0, base_p + (gap * 0.65) + (abs(l_move) * 2.5)), 1)
+        verd = "STRONG PLAY" if (gap >= 15 or abs(l_move) >= 1.5) else ("LEAN" if (gap >= 8 or abs(l_move) >= 0.5) else "PASS")
+        if only_top_props and verd == "PASS":
+            continue
+
+        v_col = "#34D399" if verd == "STRONG PLAY" else ("#38BDF8" if verd == "LEAN" else "#94A3B8")
+        gap_tag = f"🔥 {gap}% GAP → {lean_side}" if gap >= 15 else (f"⚡ {gap}% Lean → {lean_side}" if gap >= 8 else f"{gap}% Gap")
+        act_str = f" &nbsp;|&nbsp; <b>Actual: {sv['actual']}</b>" if sv.get("actual") is not None else ""
+
+        st.markdown(f"""
+        <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;'>
+            <div style='flex:1.2;min-width:240px;'>
+                <b>{p.get('league','')} • {p.get('matchup','')}</b> &nbsp;|&nbsp; <span style='color:{v_col};font-weight:700;'>{verd} • {lean_side} {c_line} ({hit_p}%)</span><br>
+                <span style='font-size:1.05rem;font-weight:700;'>{p.get('player','')} — {p.get('stat','')}</span><br>
+                <span style='font-size:0.82rem;color:#38BDF8;'>Line: Open {o_line} → {c_line} | Over {ov_od:+d} / Under {un_od:+d}{act_str}</span>
+            </div>
+            <div style='flex:1;min-width:240px;background:#0B111E;padding:8px 12px;border-radius:10px;border:1px solid #1E293B;font-size:0.8rem;'>
+                <b>Over/Under Splits:</b> Tix {ov_b}%/{100-ov_b}% • Money {ov_m}%/{100-ov_m}%<br>
+                <span style='color:#FBBF24;font-weight:700;'>{gap_tag}</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with st.expander("➕ Add / Edit Player Prop & Splits (Plus Final Stat Grading)"):
+        pc_a, pc_b, pc_c = st.columns(3)
+        with pc_a: p_lg = st.selectbox("Prop League", ["NBA", "NFL", "NHL", "MLB", "NCAAB", "NCAAF"], key="add_p_lg")
+        with pc_b: p_pl = st.text_input("Player Name", placeholder="e.g. Jayson Tatum", key="add_p_pl")
+        with pc_c: p_st = st.text_input("Stat Market", placeholder="e.g. Points, Rebounds, Pass Yds", key="add_p_st")
+        pm1, pm2, pm3, pm4 = st.columns(4)
+        with pm1: p_ln = st.number_input("Prop Line", value=24.5, step=0.5, key="add_p_ln")
+        with pm2: p_oo = st.number_input("Over Odds", value=-110, step=5, key="add_p_oo")
+        with pm3: p_uo = st.number_input("Under Odds", value=-110, step=5, key="add_p_uo")
+        with pm4: p_act = st.text_input("Final Stat (for Grading)", placeholder="Leave blank if pre-game", key="add_p_act")
+        ps1, ps2 = st.columns(2)
+        with ps1: p_ob = st.number_input("Over Tickets %", 0, 100, 50, key="add_p_ob")
+        with ps2: p_om = st.number_input("Over Money ($) %", 0, 100, 50, key="add_p_om")
+        if st.button("💾 Save Player Prop & Grade", use_container_width=True, type="primary") and p_pl.strip():
+            new_pid = f"CUSTOM_{p_lg}_{p_pl.strip()}_{p_st.strip()}"
+            act_num = float(p_act) if p_act.strip() else None
+            p_store[new_pid] = {"ov_b": p_ob, "ov_m": p_om, "line": p_ln, "over_odds": p_oo, "under_odds": p_uo, "actual": act_num}
+            json.dump(p_store, open(PROP_SP_FILE, "w"))
+            if not any(x.get("pid") == new_pid for x in all_props):
+                all_props.append({"pid": new_pid, "league": p_lg, "matchup": "Custom Prop", "player": p_pl.strip(), "stat": p_st.strip() or "Prop", "open_line": p_ln, "line": p_ln, "over_odds": p_oo, "under_odds": p_uo, "actual": act_num})
+                json.dump({"updated_ct": datetime.now(CT).strftime("%b %d • %I:%M %p CT"), "props": all_props}, open(PROPS_FILE, "w"))
+            grade_and_log_props(all_props, p_store)
+            st.success(f"Saved {p_pl.strip()} prop!")
+            st.rerun()
+
+    with st.expander("💾 Backup & Restore Player Props Data"):
+        pb1, pb2 = st.columns(2)
+        with pb1:
+            st.download_button("📥 Download Props Backup", json.dumps({"props": all_props, "splits": p_store}, indent=2), "player_props_backup.json", "application/json", use_container_width=True)
+        with pb2:
+            up_p = st.file_uploader("📤 Upload Props Backup", type=["json"], label_visibility="collapsed")
+            if up_p is not None:
+                pdata = json.load(up_p)
+                json.dump({"updated_ct": "Restored", "props": pdata.get("props", [])}, open(PROPS_FILE, "w"))
+                json.dump(pdata.get("splits", {}), open(PROP_SP_FILE, "w"))
+                st.success("Player props restored!")
+                st.rerun()
+
+PART10_DONE = True
+
+
+
+
+
+
 
 
 
