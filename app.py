@@ -162,7 +162,7 @@ with tab_games:
         """, unsafe_allow_html=True)
 
 
-                if is_golf:
+        if is_golf:
             with st.expander(f"Open {g['away']} Tournament Hub (Leaderboard, Outright, Top-10 & H2H)"):
                 g1, g2, g3 = st.tabs(["⛳ Live Leaderboard", "🏆 Outright & Top-10", "🥊 H2H Matchups"])
                 with g1:
@@ -255,7 +255,7 @@ with tab_games:
                 if g.get("injuries"):
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
-                    with tab_props:
+    with tab_props:
     st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
