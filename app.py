@@ -288,4 +288,6 @@ with tab_tracker:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
 
 
+                    
+
 
