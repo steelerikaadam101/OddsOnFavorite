@@ -157,6 +157,7 @@ def run_scan():
             url = f"{base}/v4/sports/{odds_key}/odds"
             params = {"apiKey": api_key, "regions": "us", "markets": mkts, "oddsFormat": "american"}
 
+
             try:
                 resp = requests.get(url, params=params, timeout=10)
                 if resp.status_code == 200:
