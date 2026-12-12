@@ -202,5 +202,6 @@ with t_track:
         st.dataframe(df, use_container_width=True)
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
-st.page_link("pages/All_Money_Splits.py", label="📊 Open All Money Splits (Edit / Paste VSiN • DK • Cleatz)", use_container_width=True)
+st.link_button("📊 Open All Money Splits (VSiN • DK • Cleatz)", "https://streamlit.app", use_container_width=True)
+
 
