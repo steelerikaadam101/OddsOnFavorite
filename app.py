@@ -138,45 +138,55 @@ with t_games:
     if not g_list:
         st.info("No games scheduled in this window.")
 
-    manual_sp = json.load(open("data/vsin_dk_cleatz_manual.json")) if os.path.exists("data/vsin_dk_cleatz_manual.json") else {}
+      manual_sp = json.load(open("data/vsin_dk_cleatz_manual.json")) if os.path.exists("data/vsin_dk_cleatz_manual.json") else {}
+    def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
+        diff = mon_a - tix_a
+        gap = abs(diff)
+        lean = side_a if diff > 0 else side_h
+        if gap >= 15:
+            tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
+        elif gap >= 8:
+            tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
+        else:
+            tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
+        return f"<div><b>{name}:</b> Tix {tix_a}%/{100-tix_a}% • Money {mon_a}%/{100-mon_a}% &nbsp;|&nbsp; {tag}</div>"
+
     for idx_g, g in enumerate(g_list):
         gid = str(g.get("id", idx_g))
         sv = manual_sp.get(gid, {})
         sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
         mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
-        gap = max(abs(sb - sm), abs(tb - tm), abs(mb - mm))
-        gap_badge = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% SHARP GAP</span>" if gap >= 15 else f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
 
         if g["league"] == "GOLF":
             line_txt = f"⛳ Outright Fav: {g['ml_home']:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
             right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
         elif g["league"] in ("UFC", "TENNIS"):
             line_txt = f"ML: {g['away']} ({g['ml_away']:+d}) vs {g['home']} ({g['ml_home']:+d}) • O/U: {g['current_total']}"
-            right_html = f"<div style='font-size:0.8rem;'><b>ML Tickets:</b> {mb}%/{100-mb}% &nbsp;|&nbsp; <b>Money ($):</b> {mm}%/{100-mm}% ({gap_badge})</div>"
+            right_html = fmt_mkt("ML", mb, mm, g["away"], g["home"])
         else:
             line_txt = f"Spread: Open {g['open_spread']} → {g['current_spread']} | O/U: {g['open_total']} → {g['current_total']} | Home ML: {g['ml_home']:+d}"
             right_html = (
-                f"<div style='font-size:0.78rem;line-height:1.45;'>"
-                f"<div style='display:flex;justify-content:space-between;'><span>📊 <b>VSiN • DK • Cleatz Splits</b></span>{gap_badge}</div>"
-                f"<div><b>Spread:</b> Tix {sb}%/{100-sb}% • <b>Money:</b> <span style='color:#38BDF8;'>{sm}%/{100-sm}%</span></div>"
-                f"<div><b>Total:</b> Tix {tb}%/{100-tb}% • <b>Money:</b> <span style='color:#818CF8;'>{tm}%/{100-tm}%</span></div>"
-                f"<div><b>ML:</b> Tix {mb}%/{100-mb}% • <b>Money:</b> <span style='color:#34D399;'>{mm}%/{100-mm}%</span></div>"
+                f"<div style='font-size:0.78rem;line-height:1.55;'>"
+                f"{fmt_mkt('Spread', sb, sm, g['away'], g['home'])}"
+                f"{fmt_mkt('Total', tb, tm, 'Over', 'Under')}"
+                f"{fmt_mkt('ML', mb, mm, g['away'], g['home'])}"
                 f"</div>"
             )
 
         st.markdown(f"""
         <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;'>
-            <div style='flex:1.4;min-width:260px;'>
+            <div style='flex:1.2;min-width:250px;'>
                 <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:#34D399;font-weight:700;'>{g['verdict']} ({g['hit_prob']}%)</span><br>
                 <span style='font-size:1.08rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br>
                 <span style='font-size:0.83rem;color:#38BDF8;'>{line_txt}</span>
             </div>
-            <div style='flex:1;min-width:240px;background:#0B111E;padding:8px 12px;border-radius:10px;border:1px solid #1E293B;'>
+            <div style='flex:1.2;min-width:270px;background:#0B111E;padding:8px 12px;border-radius:10px;border:1px solid #1E293B;'>
                 {right_html}
             </div>
         </div>
         """, unsafe_allow_html=True)
+
 
 with t_props:
     st.subheader("🎯 Player Props")
