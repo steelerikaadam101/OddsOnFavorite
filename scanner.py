@@ -64,13 +64,20 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
             continue
         home = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
         away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
+        h_obj = home.get("team") or home.get("athlete") or {}
+        a_obj = away.get("team") or away.get("athlete") or {}
+        h_name = h_obj.get("displayName", "")
+        a_name = a_obj.get("displayName", "")
+        if not h_name or not a_name:
+            continue
+
         start_ct = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(CT)
         mins_to_start = (start_ct - now_ct).total_seconds() / 60.0
 
         neutral = comp.get("neutralSite", False)
         conf_comp = comp.get("conferenceCompetition", False)
-        h_div = home.get("team", {}).get("divisionId")
-        a_div = away.get("team", {}).get("divisionId")
+        h_div = h_obj.get("divisionId")
+        a_div = a_obj.get("divisionId")
         matchup_tag = "NEUTRAL SITE" if neutral else ("DIVISIONAL" if (h_div and a_div and h_div == a_div) else ("CONFERENCE" if conf_comp else "NON-CONFERENCE"))
 
         h_rec = next((s.get("summary", "") for s in home.get("records", []) if s.get("type") == "total"), "")
@@ -80,8 +87,8 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
 
         games.append({
             "game_id": ev["id"], "league": league_key,
-            "away": away["team"]["displayName"], "home": home["team"]["displayName"],
-            "away_abbr": away["team"].get("abbreviation", "AWY"), "home_abbr": home["team"].get("abbreviation", "HME"),
+            "away": a_name, "home": h_name,
+            "away_abbr": a_obj.get("abbreviation", a_name[:3].upper()), "home_abbr": h_obj.get("abbreviation", h_name[:3].upper()),
             "away_record": a_rec, "home_record": h_rec,
             "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
             "mins_to_start": round(mins_to_start, 1),
@@ -91,7 +98,7 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
             "home_linescores": [ls.get("value", 0) for ls in home.get("linescores", [])],
             "matchup_tag": matchup_tag, "weather": weather_info,
             "injuries": fetch_game_injuries(espn_path, ev["id"]),
-            "goalies": fetch_nhl_goalies(home["team"]["displayName"], away["team"]["displayName"]) if league_key == "NHL" else {},
+            "goalies": fetch_nhl_goalies(h_name, a_name) if league_key == "NHL" else {},
         })
     return games
 
