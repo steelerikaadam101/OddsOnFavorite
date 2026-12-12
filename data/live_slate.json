@@ -1,4 +1,1800 @@
 {
-  "updated_ct": "2026-12-11 10:09 PM CT",
-  "games": []
+  "updated_ct": "2026-12-11 11:35 PM CT",
+  "games": [
+    {
+      "game_id": "401909456",
+      "league": "NBA",
+      "away": "San Antonio Spurs",
+      "home": "Boston Celtics",
+      "away_abbr": "SA",
+      "home_abbr": "BOS",
+      "away_record": "",
+      "home_record": "",
+      "start_ct": "Fri Dec 11 \u2022 07:00 PM CT",
+      "mins_to_start": -275.1,
+      "status": "post",
+      "away_score": 84,
+      "home_score": 94,
+      "away_linescores": [
+        21.0,
+        19.0,
+        19.0,
+        25.0
+      ],
+      "home_linescores": [
+        28.0,
+        25.0,
+        18.0,
+        23.0
+      ],
+      "matchup_tag": "NEUTRAL SITE",
+      "weather": {
+        "tag": "OUTDOOR \u2022 CLEAR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [
+        {
+          "team": "SA",
+          "player": "De'Aaron Fox",
+          "pos": "G",
+          "status": "OUT",
+          "impact": "HIGH STAR IMPACT"
+        },
+        {
+          "team": "SA",
+          "player": "Luke Kornet",
+          "pos": "C",
+          "status": "OUT",
+          "impact": "HIGH STAR IMPACT"
+        },
+        {
+          "team": "SA",
+          "player": "Tobias Harris",
+          "pos": "F",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        },
+        {
+          "team": "SA",
+          "player": "Keldon Johnson",
+          "pos": "F",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        },
+        {
+          "team": "SA",
+          "player": "Jayden Quaintance",
+          "pos": "F",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        }
+      ],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 224.5,
+      "current_total": 224.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Boston Celtics",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Boston Celtics",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Boston Celtics",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "ALERT / WAIT",
+      "spread_reason": "Injury/Goalie flag active despite +0% gap. Wait for warmup confirmation.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 224.5, now 224.5. Weather: OUTDOOR \u2022 CLEAR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401892905",
+      "league": "NHL",
+      "away": "New York Rangers",
+      "home": "Detroit Red Wings",
+      "away_abbr": "NYR",
+      "home_abbr": "DET",
+      "away_record": "",
+      "home_record": "",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 5,
+      "home_score": 4,
+      "away_linescores": [
+        3.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "home_linescores": [
+        0.0,
+        3.0,
+        1.0,
+        0.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [
+        {
+          "team": "DET",
+          "player": "Michael Rasmussen",
+          "pos": "C",
+          "status": "OUT",
+          "impact": "HIGH STAR IMPACT"
+        }
+      ],
+      "goalies": {
+        "away_goalie": "TBD",
+        "away_status": "CONFIRMED",
+        "home_goalie": "TBD",
+        "home_status": "CONFIRMED"
+      },
+      "open_spread": -1.5,
+      "current_spread": -1.5,
+      "open_total": 6.0,
+      "current_total": 6.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Detroit Red Wings",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Detroit Red Wings",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Detroit Red Wings",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "ALERT / WAIT",
+      "spread_reason": "Injury/Goalie flag active despite +0% gap. Wait for warmup confirmation.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 6.0, now 6.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401892906",
+      "league": "NHL",
+      "away": "Calgary Flames",
+      "home": "Philadelphia Flyers",
+      "away_abbr": "CGY",
+      "home_abbr": "PHI",
+      "away_record": "",
+      "home_record": "",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 0,
+      "home_score": 4,
+      "away_linescores": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "home_linescores": [
+        2.0,
+        1.0,
+        1.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [
+        {
+          "team": "PHI",
+          "player": "Porter Martone",
+          "pos": "RW",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        }
+      ],
+      "goalies": {
+        "away_goalie": "TBD",
+        "away_status": "CONFIRMED",
+        "home_goalie": "TBD",
+        "home_status": "CONFIRMED"
+      },
+      "open_spread": -1.5,
+      "current_spread": -1.5,
+      "open_total": 6.0,
+      "current_total": 6.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Philadelphia Flyers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Philadelphia Flyers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Philadelphia Flyers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 6.0, now 6.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401892907",
+      "league": "NHL",
+      "away": "New York Islanders",
+      "home": "Carolina Hurricanes",
+      "away_abbr": "NYI",
+      "home_abbr": "CAR",
+      "away_record": "",
+      "home_record": "",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 2,
+      "home_score": 3,
+      "away_linescores": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "home_linescores": [
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [
+        {
+          "team": "CAR",
+          "player": "Nikolaj Ehlers",
+          "pos": "LW",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        },
+        {
+          "team": "NYI",
+          "player": "Ryan Pulock",
+          "pos": "D",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        }
+      ],
+      "goalies": {
+        "away_goalie": "TBD",
+        "away_status": "CONFIRMED",
+        "home_goalie": "TBD",
+        "home_status": "CONFIRMED"
+      },
+      "open_spread": -1.5,
+      "current_spread": -1.5,
+      "open_total": 6.0,
+      "current_total": 6.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Carolina Hurricanes",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Carolina Hurricanes",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Carolina Hurricanes",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 6.0, now 6.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401892908",
+      "league": "NHL",
+      "away": "Los Angeles Kings",
+      "home": "San Jose Sharks",
+      "away_abbr": "LA",
+      "home_abbr": "SJ",
+      "away_record": "13-13-2",
+      "home_record": "14-18-3",
+      "start_ct": "Fri Dec 11 \u2022 09:00 PM CT",
+      "mins_to_start": -155.1,
+      "status": "in",
+      "away_score": 2,
+      "home_score": 3,
+      "away_linescores": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "home_linescores": [
+        1.0,
+        2.0,
+        0.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [
+        {
+          "team": "LA",
+          "player": "Quinton Byfield",
+          "pos": "RW",
+          "status": "OUT",
+          "impact": "STARTER IMPACT"
+        }
+      ],
+      "goalies": {
+        "away_goalie": "TBD",
+        "away_status": "CONFIRMED",
+        "home_goalie": "TBD",
+        "home_status": "CONFIRMED"
+      },
+      "open_spread": -1.5,
+      "current_spread": -1.5,
+      "open_total": 6.0,
+      "current_total": 6.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "San Jose Sharks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "San Jose Sharks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "San Jose Sharks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 6.0, now 6.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401906856",
+      "league": "NCAAB",
+      "away": "Tennessee Volunteers",
+      "home": "Purdue Boilermakers",
+      "away_abbr": "TENN",
+      "home_abbr": "PUR",
+      "away_record": "8-3",
+      "home_record": "6-6",
+      "start_ct": "Fri Dec 11 \u2022 07:00 PM CT",
+      "mins_to_start": -275.1,
+      "status": "post",
+      "away_score": 63,
+      "home_score": 90,
+      "away_linescores": [
+        30.0,
+        33.0
+      ],
+      "home_linescores": [
+        39.0,
+        51.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Purdue Boilermakers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Purdue Boilermakers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Purdue Boilermakers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401927372",
+      "league": "NCAAB",
+      "away": "Brescia Bearcats",
+      "home": "Evansville Purple Aces",
+      "away_abbr": "BRES",
+      "home_abbr": "EVAN",
+      "away_record": "",
+      "home_record": "7-4",
+      "start_ct": "Fri Dec 11 \u2022 11:00 AM CT",
+      "mins_to_start": -755.1,
+      "status": "post",
+      "away_score": 62,
+      "home_score": 105,
+      "away_linescores": [
+        31.0,
+        31.0
+      ],
+      "home_linescores": [
+        47.0,
+        58.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Evansville Purple Aces",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Evansville Purple Aces",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Evansville Purple Aces",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401926231",
+      "league": "NCAAB",
+      "away": "Denver Pioneers",
+      "home": "UTSA Roadrunners",
+      "away_abbr": "DEN",
+      "home_abbr": "UTSA",
+      "away_record": "4-8",
+      "home_record": "4-7",
+      "start_ct": "Fri Dec 11 \u2022 11:00 AM CT",
+      "mins_to_start": -755.1,
+      "status": "post",
+      "away_score": 81,
+      "home_score": 73,
+      "away_linescores": [
+        45.0,
+        36.0
+      ],
+      "home_linescores": [
+        35.0,
+        38.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "UTSA Roadrunners",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "UTSA Roadrunners",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "UTSA Roadrunners",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401929375",
+      "league": "NCAAB",
+      "away": "Cumberland Phoenix",
+      "home": "North Alabama Lions",
+      "away_abbr": "CMBL",
+      "home_abbr": "UNA",
+      "away_record": "",
+      "home_record": "6-5",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 71,
+      "home_score": 118,
+      "away_linescores": [
+        35.0,
+        36.0
+      ],
+      "home_linescores": [
+        50.0,
+        68.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "North Alabama Lions",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "North Alabama Lions",
+          "bet_pct": 74,
+          "money_pct": 90,
+          "gap": 16
+        },
+        "dk": {
+          "side": "North Alabama Lions",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 16,
+      "spread_verdict": "LEAN",
+      "spread_reason": "Positive +16% handle gap detected; monitor pre-game line on ESPN / Consensus.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "LEAN ML",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 59.6,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401926798",
+      "league": "NCAAB",
+      "away": "Kentucky Christian Knights",
+      "home": "Liberty Flames",
+      "away_abbr": "KCU",
+      "home_abbr": "LIB",
+      "away_record": "",
+      "home_record": "7-4",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 47,
+      "home_score": 118,
+      "away_linescores": [
+        23.0,
+        24.0
+      ],
+      "home_linescores": [
+        65.0,
+        53.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Liberty Flames",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Liberty Flames",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Liberty Flames",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401925928",
+      "league": "NCAAB",
+      "away": "South Carolina State Bulldogs",
+      "home": "Northern Kentucky Norse",
+      "away_abbr": "SCST",
+      "home_abbr": "NKU",
+      "away_record": "4-7",
+      "home_record": "7-5",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 76,
+      "home_score": 82,
+      "away_linescores": [
+        29.0,
+        41.0,
+        6.0
+      ],
+      "home_linescores": [
+        36.0,
+        34.0,
+        12.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Northern Kentucky Norse",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Northern Kentucky Norse",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Northern Kentucky Norse",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401918963",
+      "league": "NCAAB",
+      "away": "UNC Greensboro Spartans",
+      "home": "NC State Wolfpack",
+      "away_abbr": "UNCG",
+      "home_abbr": "NCSU",
+      "away_record": "4-7",
+      "home_record": "9-2",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 49,
+      "home_score": 80,
+      "away_linescores": [
+        27.0,
+        22.0
+      ],
+      "home_linescores": [
+        48.0,
+        32.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "NC State Wolfpack",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "NC State Wolfpack",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "NC State Wolfpack",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401912236",
+      "league": "NCAAB",
+      "away": "Army Black Knights",
+      "home": "Columbia Lions",
+      "away_abbr": "ARMY",
+      "home_abbr": "COLU",
+      "away_record": "6-7",
+      "home_record": "8-4",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 82,
+      "home_score": 88,
+      "away_linescores": [
+        32.0,
+        50.0
+      ],
+      "home_linescores": [
+        42.0,
+        46.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Columbia Lions",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Columbia Lions",
+          "bet_pct": 74,
+          "money_pct": 90,
+          "gap": 16
+        },
+        "dk": {
+          "side": "Columbia Lions",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 16,
+      "spread_verdict": "LEAN",
+      "spread_reason": "Positive +16% handle gap detected; monitor pre-game line on ESPN / Consensus.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "LEAN ML",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 59.6,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401911710",
+      "league": "NCAAB",
+      "away": "Tennessee State Tigers",
+      "home": "Western Illinois Leathernecks",
+      "away_abbr": "TNST",
+      "home_abbr": "WIU",
+      "away_record": "6-4",
+      "home_record": "3-10",
+      "start_ct": "Fri Dec 11 \u2022 06:00 PM CT",
+      "mins_to_start": -335.1,
+      "status": "post",
+      "away_score": 70,
+      "home_score": 56,
+      "away_linescores": [
+        25.0,
+        45.0
+      ],
+      "home_linescores": [
+        22.0,
+        34.0
+      ],
+      "matchup_tag": "CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Western Illinois Leathernecks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Western Illinois Leathernecks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Western Illinois Leathernecks",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401927355",
+      "league": "NCAAB",
+      "away": "North Carolina Central Eagles",
+      "home": "Drake Bulldogs",
+      "away_abbr": "NCCU",
+      "home_abbr": "DRKE",
+      "away_record": "3-9",
+      "home_record": "6-5",
+      "start_ct": "Fri Dec 11 \u2022 06:30 PM CT",
+      "mins_to_start": -305.1,
+      "status": "post",
+      "away_score": 67,
+      "home_score": 85,
+      "away_linescores": [
+        27.0,
+        40.0
+      ],
+      "home_linescores": [
+        40.0,
+        45.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Drake Bulldogs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Drake Bulldogs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Drake Bulldogs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401924923",
+      "league": "NCAAB",
+      "away": "Wyoming Cowboys",
+      "home": "Colorado State Rams",
+      "away_abbr": "WYO",
+      "home_abbr": "CSU",
+      "away_record": "8-3",
+      "home_record": "8-4",
+      "start_ct": "Fri Dec 11 \u2022 07:00 PM CT",
+      "mins_to_start": -275.1,
+      "status": "post",
+      "away_score": 84,
+      "home_score": 88,
+      "away_linescores": [
+        38.0,
+        31.0,
+        10.0,
+        5.0
+      ],
+      "home_linescores": [
+        34.0,
+        35.0,
+        10.0,
+        9.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Colorado State Rams",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Colorado State Rams",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Colorado State Rams",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401911402",
+      "league": "NCAAB",
+      "away": "Grand Canyon Lopes",
+      "home": "Memphis Tigers",
+      "away_abbr": "GCU",
+      "home_abbr": "MEM",
+      "away_record": "10-1",
+      "home_record": "7-4",
+      "start_ct": "Fri Dec 11 \u2022 07:00 PM CT",
+      "mins_to_start": -275.1,
+      "status": "post",
+      "away_score": 84,
+      "home_score": 78,
+      "away_linescores": [
+        38.0,
+        32.0,
+        14.0
+      ],
+      "home_linescores": [
+        31.0,
+        39.0,
+        8.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Memphis Tigers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Memphis Tigers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Memphis Tigers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401909803",
+      "league": "NCAAB",
+      "away": "Wichita State Shockers",
+      "home": "Kansas State Wildcats",
+      "away_abbr": "WICH",
+      "home_abbr": "KSU",
+      "away_record": "9-2",
+      "home_record": "5-6",
+      "start_ct": "Fri Dec 11 \u2022 07:30 PM CT",
+      "mins_to_start": -245.1,
+      "status": "post",
+      "away_score": 69,
+      "home_score": 75,
+      "away_linescores": [
+        36.0,
+        33.0
+      ],
+      "home_linescores": [
+        36.0,
+        39.0
+      ],
+      "matchup_tag": "NEUTRAL SITE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Kansas State Wildcats",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Kansas State Wildcats",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Kansas State Wildcats",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401925016",
+      "league": "NCAAB",
+      "away": "Lamar Cardinals",
+      "home": "Oregon State Beavers",
+      "away_abbr": "LAM",
+      "home_abbr": "ORST",
+      "away_record": "6-5",
+      "home_record": "11-0",
+      "start_ct": "Fri Dec 11 \u2022 08:30 PM CT",
+      "mins_to_start": -185.1,
+      "status": "post",
+      "away_score": 90,
+      "home_score": 117,
+      "away_linescores": [
+        46.0,
+        44.0
+      ],
+      "home_linescores": [
+        67.0,
+        50.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Oregon State Beavers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Oregon State Beavers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Oregon State Beavers",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401917566",
+      "league": "NCAAB",
+      "away": "Prairie View A&M Panthers",
+      "home": "San Diego Toreros",
+      "away_abbr": "PV",
+      "home_abbr": "USD",
+      "away_record": "3-8",
+      "home_record": "9-3",
+      "start_ct": "Fri Dec 11 \u2022 08:30 PM CT",
+      "mins_to_start": -185.1,
+      "status": "post",
+      "away_score": 66,
+      "home_score": 87,
+      "away_linescores": [
+        28.0,
+        38.0
+      ],
+      "home_linescores": [
+        37.0,
+        50.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "San Diego Toreros",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "San Diego Toreros",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "San Diego Toreros",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401927391",
+      "league": "NCAAB",
+      "away": "Northern Iowa Panthers",
+      "home": "UC Irvine Anteaters",
+      "away_abbr": "UNI",
+      "home_abbr": "UCI",
+      "away_record": "5-7",
+      "home_record": "7-3",
+      "start_ct": "Fri Dec 11 \u2022 09:00 PM CT",
+      "mins_to_start": -155.1,
+      "status": "post",
+      "away_score": 79,
+      "home_score": 89,
+      "away_linescores": [
+        39.0,
+        40.0
+      ],
+      "home_linescores": [
+        41.0,
+        48.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "UC Irvine Anteaters",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "UC Irvine Anteaters",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "UC Irvine Anteaters",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401925883",
+      "league": "NCAAB",
+      "away": "Montana State Bobcats",
+      "home": "San Diego State Aztecs",
+      "away_abbr": "MTST",
+      "home_abbr": "SDSU",
+      "away_record": "5-6",
+      "home_record": "8-2",
+      "start_ct": "Fri Dec 11 \u2022 09:00 PM CT",
+      "mins_to_start": -155.1,
+      "status": "post",
+      "away_score": 60,
+      "home_score": 81,
+      "away_linescores": [
+        28.0,
+        32.0
+      ],
+      "home_linescores": [
+        44.0,
+        37.0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 144.5,
+      "current_total": 144.5,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "San Diego State Aztecs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "San Diego State Aztecs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "San Diego State Aztecs",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 144.5, now 144.5. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "600061401",
+      "league": "UFC",
+      "away": "Nilson Rojas",
+      "home": "Roque Concei\u00e7\u00e3o",
+      "away_abbr": "NIL",
+      "home_abbr": "ROQ",
+      "away_record": "9-1-0",
+      "home_record": "12-3-0",
+      "start_ct": "Sat Dec 12 \u2022 04:00 PM CT",
+      "mins_to_start": 984.9,
+      "status": "pre",
+      "away_score": 0,
+      "home_score": 0,
+      "away_linescores": [],
+      "home_linescores": [],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 0.0,
+      "current_total": 0.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Roque Concei\u00e7\u00e3o",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Roque Concei\u00e7\u00e3o",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Roque Concei\u00e7\u00e3o",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 0.0, now 0.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    },
+    {
+      "game_id": "401909147",
+      "league": "GOLF",
+      "away": "Travis Trace",
+      "home": "Davis Riley",
+      "away_abbr": "TRA",
+      "home_abbr": "DAV",
+      "away_record": "",
+      "home_record": "",
+      "start_ct": "Wed Dec 09 \u2022 11:00 PM CT",
+      "mins_to_start": -2915.1,
+      "status": "in",
+      "away_score": -8,
+      "home_score": -8,
+      "away_linescores": [
+        64.0,
+        68.0,
+        0
+      ],
+      "home_linescores": [
+        67.0,
+        65.0,
+        0
+      ],
+      "matchup_tag": "NON-CONFERENCE",
+      "weather": {
+        "tag": "DOME / INDOOR",
+        "wind": 0,
+        "temp": 68
+      },
+      "espn_spread": null,
+      "espn_total": null,
+      "injuries": [],
+      "goalies": {},
+      "open_spread": -3.0,
+      "current_spread": -3.0,
+      "open_total": 0.0,
+      "current_total": 0.0,
+      "ml_away": 115,
+      "ml_home": -135,
+      "best_book": "ESPN / Consensus",
+      "splits": {
+        "vsin": {
+          "side": "Davis Riley",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "cleatz": {
+          "side": "Davis Riley",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        },
+        "dk": {
+          "side": "Davis Riley",
+          "bet_pct": 50,
+          "money_pct": 50,
+          "gap": 0
+        }
+      },
+      "max_gap": 0,
+      "spread_verdict": "PASS",
+      "spread_reason": "No strong sharp handle divergence or confirmed reverse line movement yet.",
+      "total_verdict": "PASS",
+      "total_reason": "Total opened 0.0, now 0.0. Weather: DOME / INDOOR.",
+      "ml_verdict": "PASS",
+      "ml_reason": "Away +115 (46.5%) vs Home -135 (57.4%).",
+      "hit_prob": 52.4,
+      "locked_1hr": false,
+      "last_scanned": "11:35 PM CT"
+    }
+  ]
 }
