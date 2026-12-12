@@ -147,12 +147,7 @@ def run_scan():
     counts = {}
 
     for lg_code, (odds_key, espn_sport, espn_lg) in SPORT_MAP.items():
-            for lg_code, (odds_key, espn_sport, espn_lg) in SPORT_MAP.items():
-        for lg_code, (odds_key, espn_sport, espn_lg) in SPORT_MAP.items():
         espn_events = fetch_espn_context(espn_sport, espn_lg)
-        espn_extras = parse_espn_extras(espn_events, lg_code)
-        raw_events = []
-espn_events = fetch_espn_context(espn_sport, espn_lg)
         espn_extras = parse_espn_extras(espn_events, lg_code)
         raw_events = []
 
@@ -160,7 +155,7 @@ espn_events = fetch_espn_context(espn_sport, espn_lg)
             mkts = "h2h" if lg_code == "GOLF" else "h2h,spreads,totals"
             url = f"https://the-odds-api.com{odds_key}/odds"
             params = {"apiKey": api_key, "regions": "us", "markets": mkts, "oddsFormat": "american"}
-
+            try:
                 resp = requests.get(url, params=params, timeout=10)
                 if resp.status_code == 200:
                     raw_events = resp.json()
@@ -265,27 +260,3 @@ espn_events = fetch_espn_context(espn_sport, espn_lg)
         combined.to_csv(LOG_FILE, index=False)
 
     return slate_payload
-
-def scan_player_props(games):
-    now_ct = datetime.now(CT)
-    props_out = []
-    if os.path.exists(PROPS_FILE):
-        try:
-            with open(PROPS_FILE, "r") as f:
-                props_out = json.load(f).get("props", [])
-        except Exception:
-            pass
-
-    payload = {
-        "updated_ct": now_ct.strftime("%b %d • %I:%M %p CT"),
-        "props": props_out,
-    }
-    with open(PROPS_FILE, "w") as f:
-        json.dump(payload, f, indent=2)
-    return payload
-
-
-
-
-
-
