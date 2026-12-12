@@ -251,7 +251,3 @@ with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money 
             st.rerun()
 
 
-
-
-
-
