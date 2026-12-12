@@ -157,7 +157,7 @@ with tab_games:
         </div>
         """, unsafe_allow_html=True)
 
-                if is_golf:
+         if is_golf:
             with st.expander(f"Open {g['away']} Tournament Hub (Leaderboard, Outright, Top-10 & H2H)"):
                 g1, g2, g3 = st.tabs(["⛳ Live Leaderboard", "🏆 Outright & Top-10", "🥊 H2H Matchups"])
                 with g1:
