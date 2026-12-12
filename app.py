@@ -177,5 +177,9 @@ show_splits_tab()
 from splits_feed import render_splits_feed
 render_splits_feed()
 
+from vsin_dk_cleatz import show_vsin_dk_cleatz
+show_vsin_dk_cleatz()
+
+
 
 
