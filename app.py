@@ -683,6 +683,32 @@ with t_track:
 
 PART7_DONE = True
 
+with st.expander("💾 Backup & Restore Individual Gap Win/Loss History"):
+    g_bk1, g_bk2 = st.columns(2)
+    with g_bk1:
+        if os.path.exists(GAP_STATS_FILE):
+            st.download_button(
+                "📥 Download Gap History Backup",
+                open(GAP_STATS_FILE).read(),
+                "individual_gap_history_backup.csv",
+                "text/csv",
+                use_container_width=True,
+            )
+        else:
+            st.caption("No finished gap games saved yet.")
+    with g_bk2:
+        up_gap = st.file_uploader("📤 Upload Gap History Backup", type=["csv"], label_visibility="collapsed")
+        if up_gap is not None:
+            new_df = pd.read_csv(up_gap)
+            old_df = pd.read_csv(GAP_STATS_FILE) if os.path.exists(GAP_STATS_FILE) else pd.DataFrame()
+            merged = pd.concat([old_df, new_df], ignore_index=True).drop_duplicates(subset=["uid"])
+            merged.to_csv(GAP_STATS_FILE, index=False)
+            st.success("Individual gap history restored!")
+            st.rerun()
+
+PART8_DONE = True
+
+
 
 
 
