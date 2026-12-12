@@ -31,7 +31,7 @@ def fetch_espn(sp, lg):
     for d in (-1, 0, 1, 2):
         ds = (now + timedelta(days=d)).strftime("%Y%m%d")
         try:
-            r = requests.get(f"{host}/apis/site/v2/sports/{sp}/{lg}/scoreboard?dates={ds}", timeout=6)
+            r = requests.get(f"{host}/apis/site/v2/sports/{sp}/{lg}/scoreboard?dates={ds}&limit=300", timeout=7)
             if r.status_code == 200:
                 for e in r.json().get("events", []):
                     if e.get("id") and e["id"] not in seen:
@@ -197,7 +197,7 @@ def run_scan():
             except Exception:
                 pass
         if not revs:
-            for e in eevs[:25]:
+            for e in eevs:
                 comp = (e.get("competitions") or [{}])[0]
                 cs = comp.get("competitors") or []
                 odds_obj = (comp.get("odds") or [{}])[0]
@@ -260,6 +260,7 @@ def run_scan():
     return payload
 
 PART3_DONE = True
+
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}.card{background:#131A2A;border:1px solid #1E293B;border-radius:12px;padding:12px;margin-bottom:8px;}</style>", unsafe_allow_html=True)
 
 saved = st.session_state.get("slate") or (json.load(open(SLATE_FILE)) if os.path.exists(SLATE_FILE) else {})
@@ -451,17 +452,6 @@ st.subheader("📊 All Money Splits & Live Odds Updater (Cleatz • VSiN • DK)
 sp_data = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
 all_g = slate.get("games", [])
 
-def match_game_side(team_str, games_list):
-    tk = team_str.strip().lower()
-    if not tk: return None
-    for idx, gm in enumerate(games_list):
-        aw, hm = gm.get("away", "").lower(), gm.get("home", "").lower()
-        if tk in aw or (aw and aw.split()[-1] in tk): return str(gm.get("id", idx)), True
-        if tk in hm or (hm and hm.split()[-1] in tk): return str(gm.get("id", idx)), False
-    return None
-
-BLOCK_A_DONE = True
-
 def smart_match_team(raw_name, games_list):
     tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", raw_name.strip(), flags=re.I).strip().lower()
     tk = tk.replace("’", "'")
@@ -476,12 +466,13 @@ def smart_match_team(raw_name, games_list):
             return str(gm.get("id", idx)), False
     return None
 
+PART5_DONE = True
+
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
     clean = re.sub(r"\s+", " ", norm_txt)
 
-    # 1. Selection [Spread] [Odds] Handle% Bets% (covers DK, VSiN, and Cleatz tables)
     row_pat = re.compile(
         r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%"
     )
@@ -510,7 +501,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
         store[gid] = cur
         updated_ids.add(gid)
 
-    # 2. Totals: Over 171.5 [-107] 95% 50%
     tot_pat = re.compile(r"Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%")
     for tm in tot_pat.finditer(clean):
         if "Source odds" in clean[tm.end():tm.end()+25]:
@@ -529,7 +519,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
                 store[gid] = cur
                 updated_ids.add(gid)
 
-    # 3. Cleatz Vertical Odds Format
     cleatz_pat = re.compile(
         r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
         r"Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
@@ -560,7 +549,10 @@ with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Sp
         cnt = parse_cleatz_and_tables(raw_txt, all_g, sp_data)
         json.dump(sp_data, open(SP_FILE, "w"))
         sync_gaps_to_tracker(all_g, sp_data)
-        st.success(f"Updated splits, odds & individual gaps for {cnt} game(s)!")
+        if cnt > 0:
+            st.success(f"Updated splits, odds & individual gaps for {cnt} game(s)!")
+        else:
+            st.warning("No matching game found—click ⚡ Scan Now first so today's full slate is loaded.")
         st.rerun()
 
 with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
@@ -603,3 +595,8 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
             sync_gaps_to_tracker(all_g, restored)
             st.success("Splits restored!")
             st.rerun()
+
+
+
+
+
