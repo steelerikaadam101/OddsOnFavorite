@@ -1148,6 +1148,94 @@ with st.expander("💾 Backup & Restore Final Results History (Full Week+ Archiv
 
 PART13_DONE = True
 
+def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
+    diff = mon_a - tix_a
+    gap = abs(diff)
+    lean = side_a if diff > 0 else side_h
+    a_lbl = side_a.split()[-1]
+    h_lbl = side_h.split()[-1]
+    if gap >= 15:
+        tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
+    elif gap >= 8:
+        tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
+    else:
+        tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
+    return (
+        f"<div><b>{name}:</b> {a_lbl} {tix_a}% Tix / {mon_a}% $ &nbsp;•&nbsp; "
+        f"{h_lbl} {100-tix_a}% Tix / {100-mon_a}% $ &nbsp;|&nbsp; {tag}</div>"
+    )
+
+def smart_match_team(raw_name, games_list):
+    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", raw_name.strip(), flags=re.I).strip().lower()
+    tk = tk.replace("’", "'")
+    if len(tk) < 3:
+        return None
+    tk_last = tk.split()[-1]
+    for idx, gm in enumerate(games_list):
+        aw = gm.get("away", "").lower().replace("’", "'")
+        hm = gm.get("home", "").lower().replace("’", "'")
+        aw_last = aw.split()[-1] if aw else ""
+        hm_last = hm.split()[-1] if hm else ""
+        if tk in aw or aw in tk or (aw_last and tk_last == aw_last):
+            return str(gm.get("id", idx)), True
+        if tk in hm or hm in tk or (hm_last and tk_last == hm_last):
+            return str(gm.get("id", idx)), False
+    return None
+
+def parse_cleatz_and_tables(raw_text, games_list, store):
+    updated_ids = set()
+    norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    clean = re.sub(r"\s+", " ", norm_txt)
+
+    row_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%"
+    )
+    for m in row_pat.finditer(clean):
+        seg = m.group(0)
+        if "Source odds" in seg or "Bet %" in seg or "Handle %" in seg:
+            continue
+        res = smart_match_team(m.group(1), games_list)
+        if not res:
+            continue
+        gid, is_aw = res
+        sp_str, odds_str, han_pct, bet_pct = m.group(2), m.group(3), int(m.group(4)), int(m.group(5))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if sp_str:
+            sp_num = float(sp_str)
+            cur["cur_sp"] = -sp_num if is_aw else sp_num
+            cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        elif odds_str:
+            ov = int(odds_str)
+            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = ov, bet_pct, han_pct
+            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = ov, 100 - bet_pct, 100 - han_pct
+        else:
+            cur["ml_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["ml_m"] = han_pct if is_aw else (100 - han_pct)
+        store[gid] = cur
+        updated_ids.add(gid)
+
+    tot_pat = re.compile(r"Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%")
+    for tm in tot_pat.finditer(clean):
+        if "Source odds" in clean[tm.end():tm.end()+25]:
+            continue
+        tot_num, th_pct, tb_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
+        before = clean[max(0, tm.start() - 500):tm.start()].lower().replace("’", "'")
+        for idx, gm in enumerate(games_list):
+            aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
+            hm_last = gm.get("home", "").lower().split()[-1] if gm.get("home") else ""
+            if (aw_last and aw_last in before) or (hm_last and hm_last in before):
+                gid = str(gm.get("id", idx))
+                cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+                cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
+                store[gid] = cur
+                updated_ids.add(gid)
+
+    return len(updated_ids)
+
+PART14_DONE = True
+
+
 
 
 
