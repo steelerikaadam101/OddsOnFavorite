@@ -1,107 +1,80 @@
-import os, json
+import os
+import json
+from datetime import datetime
+import pytz
 import pandas as pd
 import streamlit as st
-from scanner import run_scan, american_to_prob, save_manual_splits
-from props_engine import scan_player_props
+from scanner import run_scan, scan_player_props, american_to_prob, LOG_FILE
 
-st.set_page_config(page_title="OddsOnFavorite", page_icon="💵", layout="centered")
+st.set_page_config(page_title="OddsOnFavorite", page_icon="⚡", layout="wide")
 
 st.markdown("""
 <style>
-@import url('https://googleapis.com');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; background-color: #090D16; color: #F1F5F9; }
-.stApp { background: radial-gradient(circle at top, #111B2E 0%, #090D16 65%); }
-.logo-wrap { position: relative; text-align: center; padding: 22px 10px 14px; overflow: hidden; border-radius: 18px;
-             background: linear-gradient(145deg, #101726, #0B101B); border: 1px solid rgba(16, 185, 129, 0.35);
-             box-shadow: 0 0 28px rgba(16, 185, 129, 0.15); margin-bottom: 14px; }
-.brand-title { font-size: 2.1rem; font-weight: 900; letter-spacing: -1px; position: relative; z-index: 2;
-               background: linear-gradient(90deg, #FFFFFF 0%, #10B981 42%, #34D399 58%, #CBD5E1 100%);
-               -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.brand-sub { font-size: 0.72rem; letter-spacing: 2.5px; color: #94A3B8; font-weight: 700; position: relative; z-index: 2; }
-.bill { position: absolute; z-index: 1; font-size: 0.75rem; font-weight: 800; color: #A7F3D0;
-        background: linear-gradient(135deg, #065F46, #047857); border: 1px solid #34D399;
-        border-radius: 4px; padding: 2px 6px; box-shadow: 0 0 10px rgba(16,185,129,0.5);
-        animation: floatBill 4.5s infinite ease-in-out; opacity: 0; }
-.b1 { left: 10%; bottom: 10%; animation-delay: 0s; }
-.b2 { left: 26%; bottom: 15%; animation-delay: 1.1s; }
-.b3 { right: 24%; bottom: 12%; animation-delay: 0.6s; }
-.b4 { right: 8%; bottom: 18%; animation-delay: 1.9s; }
-.b5 { left: 48%; bottom: 8%; animation-delay: 2.5s; }
-@keyframes floatBill {
-  0%   { transform: translateY(10px) rotate(-12deg) scale(0.8); opacity: 0; }
-  25%  { opacity: 0.92; }
-  100% { transform: translateY(-78px) rotate(18deg) scale(1.1); opacity: 0; }
-}
-.game-card { background: #111827; border-radius: 16px; padding: 14px; margin-bottom: 12px;
-             border: 1px solid #1F2937; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
-.card-strong { border-color: #10B981; box-shadow: 0 0 18px rgba(16,185,129,0.2); }
-.card-alert  { border-color: #F59E0B; box-shadow: 0 0 18px rgba(245,158,11,0.18); }
-.badge-strong { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid #10B981; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
-.badge-lean   { background: rgba(56,189,248,0.16); color: #38BDF8; border: 1px solid #0284C7; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
-.badge-alert  { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid #D97706; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
-.badge-pass   { background: rgba(148,163,184,0.12); color: #94A3B8; border: 1px solid #334155; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.gap-bar-bg { background: #1E293B; border-radius: 8px; height: 10px; width: 100%; overflow: hidden; margin: 4px 0 8px; }
-.gap-bar-fill { background: linear-gradient(90deg, #059669, #34D399); height: 100%; }
+    .stApp { background-color: #0B0F19; color: #F1F5F9; }
+    .block-container { padding-top: 1rem; padding-bottom: 3rem; max-width: 900px; }
+    .game-card {
+        background: #131A2A; border: 1px solid #1E293B; border-radius: 14px;
+        padding: 14px 16px; margin-bottom: 10px;
+    }
+    .card-strong { border-left: 5px solid #10B981 !important; }
+    .card-alert { border-left: 5px solid #F59E0B !important; }
+    .badge-strong { background: rgba(16,185,129,0.18); color: #34D399; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 0.75rem; }
+    .badge-lean { background: rgba(56,189,248,0.18); color: #38BDF8; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 0.75rem; }
+    .badge-alert { background: rgba(245,158,11,0.18); color: #FBBF24; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 0.75rem; }
+    .badge-pass { background: rgba(148,163,184,0.15); color: #94A3B8; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 0.75rem; }
+    .split-wrap { margin: 6px 0 10px 0; font-size: 0.82rem; }
+    .bar-bg { width: 100%; height: 10px; background: #1E293B; border-radius: 99px; overflow: hidden; display: flex; margin-top: 3px; }
+    .bar-away { background: #38BDF8; height: 100%; }
+    .bar-home { background: #818CF8; height: 100%; }
+    code { color: #38BDF8 !important; background: #0B111E !important; }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="logo-wrap">
-  <div class="bill b1">$100</div><div class="bill b2">$100</div><div class="bill b3">$100</div><div class="bill b4">$100</div><div class="bill b5">$100</div>
-  <div class="brand-title">OddsOnFavorite</div>
-  <div class="brand-sub">SHARP MARKET TERMINAL • LIVE FEED</div>
-</div>
-""", unsafe_allow_html=True)
-
-guest_pin = st.secrets.get("GUEST_PIN", "2026")
-is_owner = (st.query_params.get("access", "") == "owner")
-
-if not is_owner and not st.session_state.get("unlocked", False):
-    st.markdown("### 🔐 VIP Guest Access")
-    entered = st.text_input("4-Digit Guest PIN", type="password", max_chars=4)
-    if st.button("Unlock Terminal", use_container_width=True):
-        if entered == str(guest_pin):
-            st.session_state["unlocked"] = True
-            st.rerun()
-        else:
-            st.error("Invalid 4-digit PIN.")
-    st.stop()
-
-def render_split_bars(split_bundle):
-    for idx_lbl, key_lbl in [("#1 VSiN (Circa)", "vsin"), ("#2 Cleatz", "cleatz"), ("#3 DraftKings", "dk")]:
-        sp = split_bundle.get(key_lbl, {})
-        if sp.get("live"):
-            st.markdown(f"🟢 **{idx_lbl}** — {sp['side']}: Bets `{sp['bet_pct']}%` vs Money `{sp['money_pct']}%` (**Gap: `{sp['gap']:+d}%`**)")
-            st.markdown(f'<div class="gap-bar-bg"><div class="gap-bar-fill" style="width:{min(100, max(5, sp["money_pct"]))}%"></div></div>', unsafe_allow_html=True)
-        else:
-            st.markdown(f"🟡 **{idx_lbl}** — *Awaiting live split (use 📋 Smart Paste Splits above if site blocked cloud scan)*")
-
-col1, col2 = st.columns([2, 1])
-with col1:
-    league_filter = st.selectbox("League", ["ALL", "NFL", "NBA", "NHL", "NCAAB", "NCAAF", "MLB", "UFC", "TENNIS", "GOLF"], label_visibility="collapsed")
-with col2:
-    if st.button("⚡ Scan Now", use_container_width=True):
-        with st.spinner("Scanning live odds, splits & injuries..."):
-            run_scan(manual=True)
-        st.rerun()
-
-with st.expander("📋 Smart Paste Splits (100% Exact Override for VSiN / Cleatz / DraftKings)"):
-    paste_src = st.selectbox("Select Split Source", ["vsin", "cleatz", "dk"], format_func=lambda x: {"vsin": "#1 VSiN (Circa)", "cleatz": "#2 Cleatz", "dk": "#3 DraftKings"}[x])
-    raw_paste = st.text_area("Copy & paste any table or text from that split site:", height=110, placeholder="Paste VSiN, Cleatz, or DraftKings splits here...")
-    if st.button("Apply & Recalculate Gaps", use_container_width=True):
-        matched = save_manual_splits(paste_src, raw_paste)
-        run_scan(manual=False)
-        st.success(f"Parsed {matched} team split rows and updated all game verdicts!")
-        st.rerun()
-
+CT = pytz.timezone("America/Chicago")
 SLATE_FILE = "data/live_slate.json"
-LOG_FILE = "data/results_log.csv"
-slate = {"updated_ct": "Ready — Tap Scan Now", "games": []}
-if os.path.exists(SLATE_FILE):
-    with open(SLATE_FILE, "r") as f:
-        slate = json.load(f)
 
-st.caption(f"🕒 Last Scan: **{slate['updated_ct']}** • Auto-scans at **7:00 AM CT** & **1-Hr Pre-Game**")
+def load_slate():
+    if os.path.exists(SLATE_FILE):
+        with open(SLATE_FILE, "r") as f:
+            return json.load(f)
+    return {"updated_ct": "Never", "games": [], "counts": {}}
+
+def render_split_bars(splits_dict):
+    if not splits_dict or not splits_dict.get("available"):
+        st.caption("📊 Public Betting % vs. Handle %: Tracking live line movement (public % feed pending).")
+        return
+    src = splits_dict.get("source", "Live Splits")
+    st.caption(f"📊 **Public Bets vs. Sharp Money ({src})**")
+    for label, b_key, m_key in [("Spread", "spread_bets", "spread_money"), ("Total (O/U)", "total_bets", "total_money"), ("Moneyline", "ml_bets", "ml_money")]:
+        b = splits_dict.get(b_key, [50, 50])
+        m = splits_dict.get(m_key, [50, 50])
+        gap = max(abs(b[0] - m[0]), abs(b[1] - m[1]))
+        tag = f"🔥 {gap}% GAP" if gap >= 15 else f"{gap}% Gap"
+        st.markdown(f"""
+        <div class="split-wrap">
+            <div style="display:flex; justify-content:space-between;">
+                <span><b>{label} Tickets:</b> {b[0]}% / {b[1]}%</span>
+                <span><b>Handle ($):</b> {m[0]}% / {m[1]}% ({tag})</span>
+            </div>
+            <div class="bar-bg"><div class="bar-away" style="width:{m[0]}%"></div><div class="bar-home" style="width:{m[1]}%"></div></div>
+        </div>
+        """, unsafe_allow_html=True)
+
+slate = load_slate()
+
+h1, h2 = st.columns([3, 1])
+with h1:
+    st.title("⚡ OddsOnFavorite")
+    st.caption(f"100% Full-Slate Engine (Threshold = OFF) • Last Scan: **{slate.get('updated_ct', 'Never')}**")
+with h2:
+    st.write("")
+    if st.button("⚡ Scan Now", use_container_width=True, type="primary"):
+        with st.spinner("Scanning live odds, injuries, goalies & splits..."):
+            slate = run_scan()
+        st.rerun()
+
+leagues = ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB", "UFC", "TENNIS", "GOLF"]
+league_filter = st.radio("League", leagues, horizontal=True, label_visibility="collapsed")
 
 tab_games, tab_props, tab_parlays, tab_tracker = st.tabs(["⚡ Games", "🎯 Props (80%+)", "🎰 Parlays", "📊 Tracker"])
 
@@ -176,7 +149,7 @@ with tab_games:
         </div>
         """, unsafe_allow_html=True)
 
-        if is_golf:
+                if is_golf:
             with st.expander(f"Open {g['away']} Tournament Hub (Leaderboard, Outright, Top-10 & H2H)"):
                 g1, g2, g3 = st.tabs(["⛳ Live Leaderboard", "🏆 Outright & Top-10", "🥊 H2H Matchups"])
                 with g1:
@@ -234,7 +207,8 @@ with tab_games:
                         ap = a_ls[s_i - 1] if (s_i - 1) < len(a_ls) else "—"
                         hp = h_ls[s_i - 1] if (s_i - 1) < len(h_ls) else "—"
                         st.markdown(f"• **Set {s_i}:** {g['away_abbr']} `{ap}` vs {g['home_abbr']} `{hp}`")
-        else:
+
+                                else:
             with st.expander(f"Open {g['away_abbr']} vs {g['home_abbr']} Breakdown (1→2→3 Gaps, Quarters & Injuries)"):
                 m1, m2, m3, m4 = st.tabs(["Spread", "Total", "Moneyline", "⏱️ Quarters / Periods"])
                 with m1:
@@ -260,15 +234,8 @@ with tab_games:
                     for idx_s, lbl_s in enumerate(seg_labels):
                         a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
                         h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
-                    for idx_s, lbl_s in enumerate(seg_labels):
-                        a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
-                        h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
                         lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
                         st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
-
-                                                lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
-                        st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
-
 
                 if g.get("goalies"):
                     gl = g["goalies"]
@@ -276,7 +243,8 @@ with tab_games:
                 if g.get("injuries"):
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
-  with tab_props:
+
+with tab_props:
     st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
@@ -344,6 +312,7 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
-                     
+
+
 
 
