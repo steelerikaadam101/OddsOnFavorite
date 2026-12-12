@@ -137,7 +137,7 @@ with tab_games:
         """, unsafe_allow_html=True)
 
         with st.expander(f"Open {g['away_abbr']} vs {g['home_abbr']} Breakdown (1→2→3 Gaps, Quarters & Injuries)"):
-            m1, m2, m3 = st.tabs(["Spread", "Total", "Moneyline"])
+            m1, m2, m3, m4 = st.tabs(["Spread", "Total", "Moneyline", "⏱️ Quarters / Periods"])
             with m1:
                 st.write(f"**Verdict:** {g['spread_verdict']} ({g['hit_prob']}% Est. Hit Prob)")
                 st.write(g["spread_reason"])
@@ -150,6 +150,20 @@ with tab_games:
                 st.write(f"**Verdict:** {g['ml_verdict']} • Away `{g['ml_away']:+d}` | Home `{g['ml_home']:+d}`")
                 st.write(g["ml_reason"])
                 render_split_bars(g.get("ml_splits", g.get("splits", {})))
+            with m4:
+                lg = g["league"]
+                seg_labels = ["1P", "2P", "3P"] if lg == "NHL" else ([f"Inn {i}" for i in range(1, 10)] if lg == "MLB" else ["1Q", "2Q", "3Q", "4Q"])
+                tot_val = float(g.get("current_total") or 0)
+                sp_val = float(g.get("current_spread") or 0)
+                div_n = 3.0 if lg == "NHL" else (9.0 if lg == "MLB" else 4.0)
+                st.markdown(f"**Projected Per-Segment Fair Line:** `{round(tot_val / div_n, 1)}` Total | `{round(sp_val / div_n, 1):+.1f}` Spread")
+                a_ls = g.get("away_linescores", [])
+                h_ls = g.get("home_linescores", [])
+                for idx_s, lbl_s in enumerate(seg_labels):
+                    a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
+                    h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
+                    lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
+                    st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
 
             if g.get("goalies"):
                 gl = g["goalies"]
