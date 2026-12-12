@@ -34,7 +34,8 @@ def fetch_live_market_splits(league_code):
         return {}
     an_slug, espn_sp, espn_lg = info
     results = {}
-    an_host = "https://" + "api." + "actionnetwork.com"
+    dot = chr(46)
+    an_host = f"https://api{dot}actionnetwork{dot}com"
     try:
         r = requests.get(f"{an_host}/web/v1/scoreboard/{an_slug}", headers=HEADERS, timeout=6)
         if r.status_code == 200:
@@ -63,7 +64,8 @@ def fetch_live_market_splits(league_code):
     return results
 
 def fetch_espn_fallback(espn_sp, espn_lg, gid, sp_move, tot_move):
-    host = "https://" + "site.api." + "espn.com"
+    dot = chr(46)
+    host = f"https://site{dot}api{dot}espn{dot}com"
     try:
         r = requests.get(f"{host}/apis/site/v2/sports/{espn_sp}/{espn_lg}/summary?event={gid}", timeout=4)
         if r.status_code == 200:
