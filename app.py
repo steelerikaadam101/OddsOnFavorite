@@ -117,7 +117,11 @@ with tab_games:
         st.info("No games loaded for this filter yet. Tap **⚡ Scan Now** above to pull today's live slate.")
     for g in games:
         v = g["spread_verdict"]
-        is_ufc = (g["league"] == "UFC")
+        lg = g["league"]
+        is_ufc = (lg == "UFC")
+        is_tennis = (lg == "TENNIS")
+        is_golf = (lg == "GOLF")
+
         card_cls = "card-strong" if v == "STRONG PLAY" else ("card-alert" if "ALERT" in v else "")
         badge_cls = "badge-strong" if v == "STRONG PLAY" else ("badge-lean" if v == "LEAN" else ("badge-alert" if "ALERT" in v else "badge-pass"))
         lock_txt = " • ⏰ 1-HR LOCKED" if g.get("locked_1hr") else ""
@@ -126,11 +130,24 @@ with tab_games:
         o_ml_a, c_ml_a = g.get("open_ml_away", g["ml_away"]), g["ml_away"]
         o_ml_h, c_ml_h = g.get("open_ml_home", g["ml_home"]), g["ml_home"]
 
-        if is_ufc:
+        if is_golf:
+            odds_strip = (
+                f"⛳ <b>Outright Favorite:</b> Open <code>{o_ml_h:+d}</code> → Now <code>{c_ml_h:+d}</code> &nbsp;|&nbsp; "
+                f"<b>Markets:</b> <code>Top-5 / Top-10 / Top-20 / H2H</code>"
+            )
+            sep_word = "•"
+        elif is_ufc:
             odds_strip = (
                 f"🥊 <b>{g['away_abbr']} ML:</b> Open <code>{o_ml_a:+d}</code> → Now <code>{c_ml_a:+d}</code> &nbsp;|&nbsp; "
                 f"<b>{g['home_abbr']} ML:</b> Open <code>{o_ml_h:+d}</code> → Now <code>{c_ml_h:+d}</code> &nbsp;|&nbsp; "
                 f"<b>Total Rounds:</b> Open <code>{o_tot}</code> → Now <code>{c_tot} Rds</code>"
+            )
+            sep_word = "vs"
+        elif is_tennis:
+            odds_strip = (
+                f"🎾 <b>{g['away_abbr']} ML:</b> Open <code>{o_ml_a:+d}</code> → Now <code>{c_ml_a:+d}</code> &nbsp;|&nbsp; "
+                f"<b>{g['home_abbr']} ML:</b> Open <code>{o_ml_h:+d}</code> → Now <code>{c_ml_h:+d}</code> &nbsp;|&nbsp; "
+                f"<b>Games:</b> <code>{c_sp}</code> | O/U <code>{c_tot}</code>"
             )
             sep_word = "vs"
         else:
@@ -144,7 +161,7 @@ with tab_games:
         st.markdown(f"""
         <div class="game-card {card_cls}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.75rem; color:#94A3B8; font-weight:700;">{g['league']} • {g['start_ct']}{lock_txt}</span>
+            <span style="font-size:0.75rem; color:#94A3B8; font-weight:700;">{lg} • {g['start_ct']}{lock_txt}</span>
             <span class="{badge_cls}">{v} • {g['hit_prob']}%</span>
           </div>
           <div style="font-size:1.05rem; font-weight:800; margin:6px 0 2px;">
@@ -159,7 +176,25 @@ with tab_games:
         </div>
         """, unsafe_allow_html=True)
 
-        if is_ufc:
+        if is_golf:
+            with st.expander(f"Open {g['away']} Tournament Hub (Leaderboard, Outright, Top-10 & H2H)"):
+                g1, g2, g3 = st.tabs(["⛳ Live Leaderboard", "🏆 Outright & Top-10", "🥊 H2H Matchups"])
+                with g1:
+                    lb = g.get("golf_leaderboard", [])
+                    if lb:
+                        for row_g in lb:
+                            st.markdown(f"• **#{row_g['rank']} {row_g['name']}** — Score: `{row_g['score']}`")
+                    else:
+                        st.info("Tournament leaderboard updates automatically once tee times begin.")
+                with g2:
+                    st.write(f"**Verdict:** {g['spread_verdict']} ({g['hit_prob']}% Est. Hit Prob)")
+                    st.write(f"**Tournament Leader Outright:** Open `{o_ml_h:+d}` → Now `{c_ml_h:+d}` ({american_to_prob(c_ml_h)}% Implied)")
+                    st.write(g["spread_reason"])
+                    render_split_bars(g.get("ml_splits", g.get("splits", {})))
+                with g3:
+                    st.markdown("**PGA Head-to-Head & Make/Miss Cut Silo:** Active (Threshold = OFF)")
+                    st.caption("All PGA tournament matchups and outrights are logged automatically.")
+        elif is_ufc:
             with st.expander(f"Open {g['away']} vs {g['home']} Fight Breakdown (Moneyline, Rounds & Method)"):
                 u1, u2, u3, u4 = st.tabs(["🥊 Moneyline", "⏱️ Total Rounds", "🏆 Method of Victory", "📊 Round-by-Round"])
                 with u1:
@@ -177,11 +212,28 @@ with tab_games:
                     st.markdown(f"**Favored Side:** `{fav_name}` • **Bout Format:** `{g['matchup_tag']}`")
                     st.markdown("• **Inside the Distance (KO/TKO or Sub):** Tracked when Round Total leans **Under**")
                     st.markdown("• **Goes the Distance (Decision):** Tracked when Round Total leans **Over**")
-                    st.caption("100% of UFC bouts are logged to your UFC silo (Threshold = OFF).")
                 with u4:
                     num_rds = 5 if "5-ROUND" in g["matchup_tag"] else 3
                     for r_num in range(1, num_rds + 1):
                         st.markdown(f"• **Round {r_num}:** Scheduled 5:00 — Status: `LOGGED (ALL ROUNDS)`")
+        elif is_tennis:
+            with st.expander(f"Open {g['away']} vs {g['home']} Match Breakdown (ML, Games & Sets)"):
+                t1, t2, t3 = st.tabs(["🎾 Match Moneyline", "🔢 Game Spread & O/U", "📊 Set-by-Set"])
+                with t1:
+                    st.write(f"**Verdict:** {g['spread_verdict']} ({g['hit_prob']}% Est. Hit Prob)")
+                    st.write(f"**{g['away']}:** Open `{o_ml_a:+d}` → Now `{c_ml_a:+d}` ({american_to_prob(c_ml_a)}% Implied)")
+                    st.write(f"**{g['home']}:** Open `{o_ml_h:+d}` → Now `{c_ml_h:+d}` ({american_to_prob(c_ml_h)}% Implied)")
+                    render_split_bars(g.get("ml_splits", g.get("splits", {})))
+                with t2:
+                    st.write(f"**Game Spread:** Open `{o_sp}` → Now `{c_sp}` | **Total Games:** Open `{o_tot}` → Now `{c_tot}`")
+                    render_split_bars(g.get("splits", {}))
+                with t3:
+                    a_ls = g.get("away_linescores", [])
+                    h_ls = g.get("home_linescores", [])
+                    for s_i in range(1, 4):
+                        ap = a_ls[s_i - 1] if (s_i - 1) < len(a_ls) else "—"
+                        hp = h_ls[s_i - 1] if (s_i - 1) < len(h_ls) else "—"
+                        st.markdown(f"• **Set {s_i}:** {g['away_abbr']} `{ap}` vs {g['home_abbr']} `{hp}`")
         else:
             with st.expander(f"Open {g['away_abbr']} vs {g['home_abbr']} Breakdown (1→2→3 Gaps, Quarters & Injuries)"):
                 m1, m2, m3, m4 = st.tabs(["Spread", "Total", "Moneyline", "⏱️ Quarters / Periods"])
@@ -198,7 +250,6 @@ with tab_games:
                     st.write(g["ml_reason"])
                     render_split_bars(g.get("ml_splits", g.get("splits", {})))
                 with m4:
-                    lg = g["league"]
                     seg_labels = ["1P", "2P", "3P"] if lg == "NHL" else ([f"Inn {i}" for i in range(1, 10)] if lg == "MLB" else ["1Q", "2Q", "3Q", "4Q"])
                     tot_val = float(c_tot or 0)
                     sp_val = float(c_sp or 0)
@@ -209,7 +260,8 @@ with tab_games:
                     for idx_s, lbl_s in enumerate(seg_labels):
                         a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
                         h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
-                        lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
+
+                         lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
                         st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
 
                 if g.get("goalies"):
@@ -218,7 +270,7 @@ with tab_games:
                 if g.get("injuries"):
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
-with tab_props:
+  with tab_props:
     st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
@@ -286,4 +338,6 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
+                     
+
 
