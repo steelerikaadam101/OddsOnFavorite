@@ -1,5 +1,6 @@
 import os
 import json
+import time
 from datetime import datetime
 import pytz
 import pandas as pd
@@ -60,13 +61,6 @@ def render_split_bars(splits_dict):
         </div>
         """, unsafe_allow_html=True)
 
-if "slate_cache" not in st.session_state:
-    saved = load_slate()
-    if saved.get("games"):
-        st.session_state["slate_cache"] = saved
-    else:
-import time
-
 now_ts = time.time()
 saved_slate = st.session_state.get("slate_cache") or load_slate()
 last_ts = saved_slate.get("scanned_ts", 0)
@@ -79,6 +73,22 @@ else:
 
 slate = st.session_state["slate_cache"]
 st.markdown('<meta http-equiv="refresh" content="900">', unsafe_allow_html=True)
+
+h1, h2 = st.columns([3, 1])
+with h1:
+    st.title("⚡ OddsOnFavorite")
+    st.caption(f"100% Full-Slate Engine (15-Min Auto) • Last Scan: **{slate.get('updated_ct', 'Never')}**")
+with h2:
+    st.write("")
+    if st.button("⚡ Scan Now", use_container_width=True, type="primary"):
+        with st.spinner("Scanning live odds, injuries, goalies & splits..."):
+            st.session_state["slate_cache"] = run_scan()
+        st.rerun()
+
+leagues = ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB", "UFC", "TENNIS", "GOLF"]
+league_filter = st.radio("League", leagues, horizontal=True, label_visibility="collapsed")
+
+tab_games, tab_props, tab_parlays, tab_tracker = st.tabs(["⚡ Games", "🎯 Props (80%+)", "🎰 Parlays", "📊 Tracker"])
 
 with tab_games:
     only_top = st.toggle("🔥 Show Top Plays & Alerts Only", value=False)
@@ -151,7 +161,8 @@ with tab_games:
         </div>
         """, unsafe_allow_html=True)
 
-        if is_golf:
+
+                if is_golf:
             with st.expander(f"Open {g['away']} Tournament Hub (Leaderboard, Outright, Top-10 & H2H)"):
                 g1, g2, g3 = st.tabs(["⛳ Live Leaderboard", "🏆 Outright & Top-10", "🥊 H2H Matchups"])
                 with g1:
@@ -244,7 +255,7 @@ with tab_games:
                 if g.get("injuries"):
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
-with tab_props:
+                    with tab_props:
     st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
@@ -312,6 +323,6 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
-   
+
 
 
