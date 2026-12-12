@@ -42,7 +42,6 @@ def run_scan():
     key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
     now = datetime.now(CT)
     prev = {g.get("id", ""): g for g in (json.load(open(SLATE_FILE)).get("games", []) if os.path.exists(SLATE_FILE) else [])}
-
     games, host = [], "https://" + "api." + "the-odds-api.com"
     for lg, (okey, esp, elg) in SPORT_MAP.items():
         eevs = fetch_espn(esp, elg)
@@ -75,7 +74,6 @@ def run_scan():
                         {"key": "totals", "outcomes": [{"name": "Over", "point": tot_val}]},
                     ]
                     revs.append({"id": e.get("id"), "home_team": ht, "away_team": at, "commence_time": e.get("date", ""), "bookmakers": [{"markets": mkts}]})
-
         for ev in revs:
             gid = ev.get("id", f"{lg}_{ev.get('home_team','')}")
             home, away = ev.get("home_team") or "Home", ev.get("away_team") or "Away"
@@ -106,6 +104,7 @@ def run_scan():
     if games:
         pd.DataFrame([{"date": now.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}", "verdict": g["verdict"], "hit_prob": g["hit_prob"]} for g in games]).to_csv(LOG_FILE, index=False)
     return payload
+
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}.card{background:#131A2A;border:1px solid #1E293B;border-radius:12px;padding:12px;margin-bottom:8px;}</style>", unsafe_allow_html=True)
 
 saved = st.session_state.get("slate") or (json.load(open(SLATE_FILE)) if os.path.exists(SLATE_FILE) else {})
@@ -138,14 +137,46 @@ with t_games:
         g_list = [g for g in g_list if g["verdict"] in ("STRONG PLAY", "LEAN")]
     if not g_list:
         st.info("No games scheduled in this window.")
-    for g in g_list:
+
+    manual_sp = json.load(open("data/vsin_dk_cleatz_manual.json")) if os.path.exists("data/vsin_dk_cleatz_manual.json") else {}
+    for idx_g, g in enumerate(g_list):
+        gid = str(g.get("id", idx_g))
+        sv = manual_sp.get(gid, {})
+        sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
+        tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
+        mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
+        gap = max(abs(sb - sm), abs(tb - tm), abs(mb - mm))
+        gap_badge = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% SHARP GAP</span>" if gap >= 15 else f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
+
         if g["league"] == "GOLF":
             line_txt = f"⛳ Outright Fav: {g['ml_home']:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
+            right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
         elif g["league"] in ("UFC", "TENNIS"):
             line_txt = f"ML: {g['away']} ({g['ml_away']:+d}) vs {g['home']} ({g['ml_home']:+d}) • O/U: {g['current_total']}"
+            right_html = f"<div style='font-size:0.8rem;'><b>ML Tickets:</b> {mb}%/{100-mb}% &nbsp;|&nbsp; <b>Money ($):</b> {mm}%/{100-mm}% ({gap_badge})</div>"
         else:
             line_txt = f"Spread: Open {g['open_spread']} → {g['current_spread']} | O/U: {g['open_total']} → {g['current_total']} | Home ML: {g['ml_home']:+d}"
-        st.markdown(f"<div class='card'><b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:#34D399;'>{g['verdict']} ({g['hit_prob']}%)</span><br><span style='font-size:1.05rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br><span style='font-size:0.82rem;color:#38BDF8;'>{line_txt}</span></div>", unsafe_allow_html=True)
+            right_html = (
+                f"<div style='font-size:0.78rem;line-height:1.45;'>"
+                f"<div style='display:flex;justify-content:space-between;'><span>📊 <b>VSiN • DK • Cleatz Splits</b></span>{gap_badge}</div>"
+                f"<div><b>Spread:</b> Tix {sb}%/{100-sb}% • <b>Money:</b> <span style='color:#38BDF8;'>{sm}%/{100-sm}%</span></div>"
+                f"<div><b>Total:</b> Tix {tb}%/{100-tb}% • <b>Money:</b> <span style='color:#818CF8;'>{tm}%/{100-tm}%</span></div>"
+                f"<div><b>ML:</b> Tix {mb}%/{100-mb}% • <b>Money:</b> <span style='color:#34D399;'>{mm}%/{100-mm}%</span></div>"
+                f"</div>"
+            )
+
+        st.markdown(f"""
+        <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;'>
+            <div style='flex:1.4;min-width:260px;'>
+                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:#34D399;font-weight:700;'>{g['verdict']} ({g['hit_prob']}%)</span><br>
+                <span style='font-size:1.08rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br>
+                <span style='font-size:0.83rem;color:#38BDF8;'>{line_txt}</span>
+            </div>
+            <div style='flex:1;min-width:240px;background:#0B111E;padding:8px 12px;border-radius:10px;border:1px solid #1E293B;'>
+                {right_html}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
 with t_props:
     st.subheader("🎯 Player Props")
@@ -171,19 +202,5 @@ with t_track:
         st.dataframe(df, use_container_width=True)
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
-from splits import show_splits_tab
-show_splits_tab()
-
-st.page_link("pages/All_Money_Splits.py", label="📊 Open All Money Splits (VSiN • DK • Cleatz)", use_container_width=True)
-
-
-
-
-      
-
-
-
-
-
-
+st.page_link("pages/All_Money_Splits.py", label="📊 Open All Money Splits (Edit / Paste VSiN • DK • Cleatz)", use_container_width=True)
 
