@@ -462,73 +462,82 @@ def match_game_side(team_str, games_list):
 
 BLOCK_A_DONE = True
 
+def smart_match_team(raw_name, games_list):
+    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", raw_name.strip(), flags=re.I).strip().lower()
+    tk = tk.replace("’", "'")
+    if len(tk) < 3:
+        return None
+    for idx, gm in enumerate(games_list):
+        aw = gm.get("away", "").lower().replace("’", "'")
+        hm = gm.get("home", "").lower().replace("’", "'")
+        if tk in aw or aw in tk or (aw and aw.split()[-1] in tk):
+            return str(gm.get("id", idx)), True
+        if tk in hm or hm in tk or (hm and hm.split()[-1] in tk):
+            return str(gm.get("id", idx)), False
+    return None
+
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
     clean = re.sub(r"\s+", " ", norm_txt)
 
-    row_odds_pat = re.compile(
-        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?([+-]\d{3,4})\s+(\d{1,3})%\s+(\d{1,3})%"
+    # 1. Selection [Spread] [Odds] Handle% Bets% (covers DK, VSiN, and Cleatz tables)
+    row_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%"
     )
-    for m in row_odds_pat.finditer(clean):
-        tm_raw = m.group(1).strip()
-        for prefix in ("Moneyline ", "Spread ", "Puck Line ", "Point Spread ", "Run Line "):
-            if tm_raw.startswith(prefix): tm_raw = tm_raw[len(prefix):].strip()
-        res = match_game_side(tm_raw, games_list)
-        if not res: continue
+    for m in row_pat.finditer(clean):
+        seg = m.group(0)
+        if "Source odds" in seg or "Bet %" in seg or "Handle %" in seg:
+            continue
+        res = smart_match_team(m.group(1), games_list)
+        if not res:
+            continue
         gid, is_aw = res
-        sp_str, odds_val, han_pct, bet_pct = m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))
+        sp_str, odds_str, han_pct, bet_pct = m.group(2), m.group(3), int(m.group(4)), int(m.group(5))
         cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
         if sp_str:
             sp_num = float(sp_str)
             cur["cur_sp"] = -sp_num if is_aw else sp_num
             cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
             cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        elif odds_str:
+            ov = int(odds_str)
+            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = ov, bet_pct, han_pct
+            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = ov, 100 - bet_pct, 100 - han_pct
         else:
-            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
-            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
+            cur["ml_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["ml_m"] = han_pct if is_aw else (100 - han_pct)
         store[gid] = cur
         updated_ids.add(gid)
 
+    # 2. Totals: Over 171.5 [-107] 95% 50%
     tot_pat = re.compile(r"Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%")
     for tm in tot_pat.finditer(clean):
-        if "Source odds" in clean[tm.end():tm.end()+25]: continue
+        if "Source odds" in clean[tm.end():tm.end()+25]:
+            continue
         tot_num, th_pct, tb_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
-        before = clean[max(0, tm.start() - 450):tm.start()].lower()
+        before = clean[max(0, tm.start() - 500):tm.start()].lower().replace("’", "'")
         for idx, gm in enumerate(games_list):
-            aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
-            hm_last = gm.get("home", "").lower().split()[-1] if gm.get("home") else ""
-            if (aw_last and aw_last in before) or (hm_last and hm_last in before):
+            aw = gm.get("away", "").lower().replace("’", "'")
+            hm = gm.get("home", "").lower().replace("’", "'")
+            aw_key = " ".join(aw.split()[:-1]) if len(aw.split()) > 1 else aw
+            hm_key = " ".join(hm.split()[:-1]) if len(hm.split()) > 1 else hm
+            if (aw_key and aw_key in before) or (hm_key and hm_key in before):
                 gid = str(gm.get("id", idx))
                 cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
                 cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
                 store[gid] = cur
                 updated_ids.add(gid)
 
-    dk_sp_pat = re.compile(r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+([+-]\d{1,2}(?:\.5)?)\s+(\d{1,3})%\s+(\d{1,3})%")
-    for m in dk_sp_pat.finditer(clean):
-        if "Source odds" in clean[m.end():m.end()+25]: continue
-        res = match_game_side(m.group(1), games_list)
-        if not res: continue
-        gid, is_aw = res
-        sp_num, han_pct, bet_pct = float(m.group(2)), int(m.group(3)), int(m.group(4))
-        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-        cur["cur_sp"] = -sp_num if is_aw else sp_num
-        cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
-        cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
-        store[gid] = cur
-        updated_ids.add(gid)
-
+    # 3. Cleatz Vertical Odds Format
     cleatz_pat = re.compile(
-        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
+        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
         r"Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
     )
     for m in cleatz_pat.finditer(clean):
-        tm_raw = m.group(1).strip()
-        for prefix in ("Moneyline ", "Puck Line ", "Point Spread ", "Run Line ", "Spread "):
-            if tm_raw.startswith(prefix): tm_raw = tm_raw[len(prefix):].strip()
-        res = match_game_side(tm_raw, games_list)
-        if not res: continue
+        res = smart_match_team(m.group(1), games_list)
+        if not res:
+            continue
         gid, is_aw = res
         sp_str, odds_val, bet_pct, han_pct = m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))
         cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
@@ -594,6 +603,3 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
             sync_gaps_to_tracker(all_g, restored)
             st.success("Splits restored!")
             st.rerun()
-
-
-
