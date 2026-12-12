@@ -10,7 +10,6 @@ st.markdown("""
 @import url('https://googleapis.com');
 html, body, [class*="css"] { font-family: 'Inter', sans-serif; background-color: #090D16; color: #F1F5F9; }
 .stApp { background: radial-gradient(circle at top, #111B2E 0%, #090D16 65%); }
-
 .logo-wrap { position: relative; text-align: center; padding: 22px 10px 14px; overflow: hidden; border-radius: 18px;
              background: linear-gradient(145deg, #101726, #0B101B); border: 1px solid rgba(16, 185, 129, 0.35);
              box-shadow: 0 0 28px rgba(16, 185, 129, 0.15); margin-bottom: 14px; }
@@ -18,7 +17,6 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; background-color:
                background: linear-gradient(90deg, #FFFFFF 0%, #10B981 42%, #34D399 58%, #CBD5E1 100%);
                -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .brand-sub { font-size: 0.72rem; letter-spacing: 2.5px; color: #94A3B8; font-weight: 700; position: relative; z-index: 2; }
-
 .bill { position: absolute; z-index: 1; font-size: 0.75rem; font-weight: 800; color: #A7F3D0;
         background: linear-gradient(135deg, #065F46, #047857); border: 1px solid #34D399;
         border-radius: 4px; padding: 2px 6px; box-shadow: 0 0 10px rgba(16,185,129,0.5);
@@ -33,7 +31,6 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; background-color:
   25%  { opacity: 0.92; }
   100% { transform: translateY(-78px) rotate(18deg) scale(1.1); opacity: 0; }
 }
-
 .game-card { background: #111827; border-radius: 16px; padding: 14px; margin-bottom: 12px;
              border: 1px solid #1F2937; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
 .card-strong { border-color: #10B981; box-shadow: 0 0 18px rgba(16,185,129,0.2); }
@@ -47,27 +44,19 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; background-color:
 </style>
 """, unsafe_allow_html=True)
 
-def render_header():
-    st.markdown("""
-    <div class="logo-wrap">
-      <div class="bill b1">$100</div>
-      <div class="bill b2">$100</div>
-      <div class="bill b3">$100</div>
-      <div class="bill b4">$100</div>
-      <div class="bill b5">$100</div>
-      <div class="brand-title">OddsOnFavorite</div>
-      <div class="brand-sub">SHARP MARKET TERMINAL • LIVE FEED</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-render_header()
+st.markdown("""
+<div class="logo-wrap">
+  <div class="bill b1">$100</div><div class="bill b2">$100</div><div class="bill b3">$100</div><div class="bill b4">$100</div><div class="bill b5">$100</div>
+  <div class="brand-title">OddsOnFavorite</div>
+  <div class="brand-sub">SHARP MARKET TERMINAL • LIVE FEED</div>
+</div>
+""", unsafe_allow_html=True)
 
 guest_pin = st.secrets.get("GUEST_PIN", "2026")
 is_owner = (st.query_params.get("access", "") == "owner")
 
 if not is_owner and not st.session_state.get("unlocked", False):
     st.markdown("### 🔐 VIP Guest Access")
-    st.caption("Enter your 4-digit Guest PIN to unlock live sharp gaps, injuries, and verdicts.")
     entered = st.text_input("4-Digit Guest PIN", type="password", max_chars=4)
     if st.button("Unlock Terminal", use_container_width=True):
         if entered == str(guest_pin):
@@ -76,15 +65,15 @@ if not is_owner and not st.session_state.get("unlocked", False):
         else:
             st.error("Invalid 4-digit PIN.")
     st.stop()
+
 col1, col2 = st.columns([2, 1])
 with col1:
     league_filter = st.selectbox("League", ["ALL", "NFL", "NBA", "NHL", "NCAAB", "NCAAF", "MLB", "UFC", "TENNIS", "GOLF"], label_visibility="collapsed")
 with col2:
-        if st.button("⚡ Scan Now", use_container_width=True):
+    if st.button("⚡ Scan Now", use_container_width=True):
         with st.spinner("Scanning live odds, splits & injuries..."):
-            count = run_scan(manual=True)
+            run_scan(manual=True)
         st.rerun()
-
 
 SLATE_FILE = "data/live_slate.json"
 LOG_FILE = "data/results_log.csv"
@@ -154,12 +143,10 @@ with tab_props:
     st.subheader("🎯 Player Props & Dossier Radar")
     pos_filter = st.selectbox("Position Group", ["ALL", "QB", "RB", "WR", "TE", "PG/SG", "SF/PF", "C", "NHL Skaters", "MLB"])
     only_80 = st.toggle("🔥 Flag 80%–90%+ Hit-Rate Props Only", value=True)
-    st.caption("All player props across all leagues are logged automatically (Threshold = OFF). Tap any player below to inspect L3/L5/L10, DvP, Red Zone, and H2H splits.")
     st.info("Live player prop cards populate automatically once games are active on the daily ESPN + Odds feed.")
 
 with tab_parlays:
     st.subheader("🎰 Smart Parlays & Hit Probability Calculator")
-    st.markdown("**Build Your Own Ticket (Test Any Picks & Odds)**")
     num_legs = st.radio("Number of Legs", [2, 3], horizontal=True)
     probs = []
     for i in range(1, num_legs + 1):
@@ -169,7 +156,6 @@ with tab_parlays:
         with c_b:
             odds_val = st.number_input(f"Leg {i} Odds", value=-110, step=5, key=f"leg_odds_{i}")
             probs.append(american_to_prob(odds_val) / 100.0)
-
     combined_prob = 1.0
     for p in probs:
         combined_prob *= p
@@ -189,3 +175,6 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
+
+
+
