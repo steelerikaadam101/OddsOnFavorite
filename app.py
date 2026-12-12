@@ -385,12 +385,14 @@ with t_games:
 
 PART4_DONE = True
 
+sp_data = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+all_g = slate.get("games", [])
+
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
     clean = re.sub(r"\s+", " ", norm_txt)
 
-    # 1. Selection -> Odds -> Handle % -> Bets % (e.g. Texas A&M -257 83% 93% | Texas A&M -5.5 -112 86% 77%)
     row_odds_pat = re.compile(
         r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?([+-]\d{3,4})\s+(\d{1,3})%\s+(\d{1,3})%"
     )
@@ -414,7 +416,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
         store[gid] = cur
         updated_ids.add(gid)
 
-    # 2. Total with or without Odds: Over 171.5 [-107] 95% (Handle) 50% (Bets)
     tot_pat = re.compile(
         r"Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%"
     )
@@ -432,7 +433,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
                 store[gid] = cur
                 updated_ids.add(gid)
 
-    # 3. Spread without Odds: St. John's Red Storm -3.5 77% 70%
     dk_sp_pat = re.compile(r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+([+-]\d{1,2}(?:\.5)?)\s+(\d{1,3})%\s+(\d{1,3})%")
     for m in dk_sp_pat.finditer(clean):
         if "Source odds" in clean[m.end():m.end()+25]: continue
@@ -447,7 +447,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
         store[gid] = cur
         updated_ids.add(gid)
 
-    # 4. Cleatz Vertical Format: Team [+/-Spread] Source odds [+/-ML] Bet % [B%] Handle % [H%]
     cleatz_pat = re.compile(
         r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
         r"Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
