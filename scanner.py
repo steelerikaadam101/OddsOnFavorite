@@ -10,6 +10,7 @@ DATA_DIR = "data"
 os.makedirs(DATA_DIR, exist_ok=True)
 SLATE_FILE = os.path.join(DATA_DIR, "live_slate.json")
 LOG_FILE = os.path.join(DATA_DIR, "results_log.csv")
+MANUAL_SPLITS_FILE = os.path.join(DATA_DIR, "manual_splits.json")
 
 ESPN_BASE = base64.b64decode("aHR0cHM6Ly9zaXRlLmFwaS5lc3BuLmNvbS9hcGlzL3NpdGUvdjIvc3BvcnRz").decode()
 ODDS_BASE = base64.b64decode("aHR0cHM6Ly9hcGkudGhlLW9kZHMtYXBpLmNvbS92NC9zcG9ydHM=").decode()
@@ -46,6 +47,37 @@ def safe_get(url, params=None, timeout=12):
         pass
     return None
 
+def parse_split_text_block(raw_text):
+    parsed = {}
+    lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+    for i, ln in enumerate(lines):
+        window = " ".join(lines[i:min(len(lines), i + 3)])
+        pcts = [int(x) for x in re.findall(r"(\d{1,3})%", window) if 0 <= int(x) <= 100]
+        if len(pcts) >= 2:
+            clean_name = re.sub(r"[^A-Za-z0-9\s\.\-]", "", ln).strip()
+            if len(clean_name) >= 3:
+                sp_bet, sp_mon = pcts[0], pcts[1]
+                tot_bet, tot_mon = (pcts[2], pcts[3]) if len(pcts) >= 4 else (None, None)
+                ml_bet, ml_mon = (pcts[4], pcts[5]) if len(pcts) >= 6 else (None, None)
+                parsed[clean_name.lower()] = {
+                    "label": clean_name[:35],
+                    "spread": {"bet": sp_bet, "money": sp_mon, "gap": sp_mon - sp_bet},
+                    "total":  {"bet": tot_bet, "money": tot_mon, "gap": (tot_mon - tot_bet) if tot_mon is not None else None},
+                    "ml":     {"bet": ml_bet, "money": ml_mon, "gap": (ml_mon - ml_bet) if ml_mon is not None else None},
+                }
+    return parsed
+
+def save_manual_splits(source_key, raw_text):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    existing = {}
+    if os.path.exists(MANUAL_SPLITS_FILE):
+        with open(MANUAL_SPLITS_FILE, "r") as f:
+            existing = json.load(f)
+    existing[source_key] = parse_split_text_block(raw_text)
+    with open(MANUAL_SPLITS_FILE, "w") as f:
+        json.dump(existing, f, indent=2)
+    return len(existing[source_key])
+
 def fetch_espn_scoreboard(league_key, espn_path, now_ct):
     if league_key in ("NFL", "NCAAF", "UFC", "TENNIS", "GOLF"):
         end_str = (now_ct + timedelta(days=7)).strftime("%Y%m%d")
@@ -69,42 +101,29 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
         away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
         h_obj = home.get("team") or home.get("athlete") or {}
         a_obj = away.get("team") or away.get("athlete") or {}
-        h_name = h_obj.get("displayName", "")
-        a_name = a_obj.get("displayName", "")
+        h_name, a_name = h_obj.get("displayName", ""), a_obj.get("displayName", "")
         if not h_name or not a_name:
             continue
-
         start_ct = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(CT)
         mins_to_start = (start_ct - now_ct).total_seconds() / 60.0
-
         neutral = comp.get("neutralSite", False)
         conf_comp = comp.get("conferenceCompetition", False)
-        h_div = h_obj.get("divisionId")
-        a_div = a_obj.get("divisionId")
+        h_div, a_div = h_obj.get("divisionId"), a_obj.get("divisionId")
         matchup_tag = "NEUTRAL SITE" if neutral else ("DIVISIONAL" if (h_div and a_div and h_div == a_div) else ("CONFERENCE" if conf_comp else "NON-CONFERENCE"))
-
         h_rec = next((s.get("summary", "") for s in home.get("records", []) if s.get("type") == "total"), "")
         a_rec = next((s.get("summary", "") for s in away.get("records", []) if s.get("type") == "total"), "")
         indoor = comp.get("venue", {}).get("indoor", True)
-        weather_info = {"tag": "DOME / INDOOR" if indoor else "OUTDOOR • CLEAR", "wind": 0, "temp": 68}
-
         espn_odds = (comp.get("odds") or [{}])[0]
-        e_spread = espn_odds.get("spread")
-        e_total = espn_odds.get("overUnder")
-
         games.append({
-            "game_id": ev["id"], "league": league_key,
-            "away": a_name, "home": h_name,
+            "game_id": ev["id"], "league": league_key, "away": a_name, "home": h_name,
             "away_abbr": a_obj.get("abbreviation", a_name[:3].upper()), "home_abbr": h_obj.get("abbreviation", h_name[:3].upper()),
-            "away_record": a_rec, "home_record": h_rec,
-            "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
-            "mins_to_start": round(mins_to_start, 1),
-            "status": ev.get("status", {}).get("type", {}).get("state", "pre"),
+            "away_record": a_rec, "home_record": h_rec, "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
+            "mins_to_start": round(mins_to_start, 1), "status": ev.get("status", {}).get("type", {}).get("state", "pre"),
             "away_score": int(away.get("score", 0) or 0), "home_score": int(home.get("score", 0) or 0),
             "away_linescores": [ls.get("value", 0) for ls in away.get("linescores", [])],
             "home_linescores": [ls.get("value", 0) for ls in home.get("linescores", [])],
-            "matchup_tag": matchup_tag, "weather": weather_info,
-            "espn_spread": e_spread, "espn_total": e_total,
+            "matchup_tag": matchup_tag, "weather": {"tag": "DOME / INDOOR" if indoor else "OUTDOOR • CLEAR"},
+            "espn_spread": espn_odds.get("spread"), "espn_total": espn_odds.get("overUnder"),
             "injuries": fetch_game_injuries(espn_path, ev["id"]),
             "goalies": fetch_nhl_goalies(h_name, a_name) if league_key == "NHL" else {},
         })
@@ -129,7 +148,7 @@ def fetch_game_injuries(espn_path, event_id):
 def fetch_nhl_goalies(home_team, away_team):
     goalie_url = base64.b64decode("aHR0cHM6Ly93d3cuZGFpbHlmYWNlb2ZmLmNvbS9zdGFydGluZy1nb2FsaWVzLw==").decode()
     r = safe_get(goalie_url)
-    info = {"away_goalie": "TBD", "away_status": "UNCONFIRMED", "home_goalie": "TBD", "home_status": "UNCONFIRMED"}
+    info = {"away_status": "UNCONFIRMED", "home_status": "UNCONFIRMED"}
     if not r:
         return info
     text = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True)
@@ -142,16 +161,12 @@ def fetch_odds_api(odds_sport_key):
     api_key = get_api_key()
     if not api_key:
         return {}
-    url = f"{ODDS_BASE}/{odds_sport_key}/odds"
-    r = safe_get(url, {"apiKey": api_key, "regions": "us,us2", "markets": "h2h,spreads,totals", "oddsFormat": "american"})
+    r = safe_get(f"{ODDS_BASE}/{odds_sport_key}/odds", {"apiKey": api_key, "regions": "us,us2", "markets": "h2h,spreads,totals", "oddsFormat": "american"})
     if not r:
         return {}
     odds_map = {}
     for ev in r.json():
-        book_data = {}
-        for bm in ev.get("bookmakers", []):
-            book_data[bm["key"]] = {m["key"]: m["outcomes"] for m in bm.get("markets", [])}
-        odds_map[f"{ev['away_team']}@{ev['home_team']}"] = book_data
+        odds_map[f"{ev['away_team']}@{ev['home_team']}"] = {bm["key"]: {m["key"]: m["outcomes"] for m in bm.get("markets", [])} for bm in ev.get("bookmakers", [])}
     return odds_map
 
 def scrape_splits_best_effort():
@@ -164,20 +179,27 @@ def scrape_splits_best_effort():
     for src, url in urls.items():
         r = safe_get(url)
         if r:
-            for row in BeautifulSoup(r.text, "html.parser").find_all("tr"):
-                txt = row.get_text(" ", strip=True)
-                pcts = [int(x) for x in re.findall(r"(\d{1,3})%", txt) if 0 <= int(x) <= 100]
-                if len(pcts) >= 2:
-                    splits[src][txt[:40]] = {"bet_pct": pcts[0], "money_pct": pcts[1], "gap": pcts[1] - pcts[0]}
+            soup = BeautifulSoup(r.text, "html.parser")
+            rows_text = "\n".join([tr.get_text(" ", strip=True) for tr in soup.find_all("tr")])
+            splits[src] = parse_split_text_block(rows_text)
+
+    if os.path.exists(MANUAL_SPLITS_FILE):
+        with open(MANUAL_SPLITS_FILE, "r") as f:
+            manual_data = json.load(f)
+        for src in ("vsin", "cleatz", "dk"):
+            if manual_data.get(src):
+                splits[src].update(manual_data[src])
     return splits
 
-def match_split_for_game(splits_dict, away_name, home_name):
+def match_split_for_game(splits_dict, away_name, home_name, market="spread"):
     a_last, h_last = away_name.split()[-1].lower(), home_name.split()[-1].lower()
     for k, v in splits_dict.items():
-        if a_last in k.lower() or h_last in k.lower():
-            side = away_name if a_last in k.lower() else home_name
-            return {"side": side, "bet_pct": v["bet_pct"], "money_pct": v["money_pct"], "gap": v["gap"]}
-    return {"side": home_name, "bet_pct": 50, "money_pct": 50, "gap": 0}
+        if a_last in k or h_last in k:
+            side = away_name if a_last in k else home_name
+            m_data = v.get(market) or v.get("spread") or {}
+            if m_data.get("bet") is not None and m_data.get("money") is not None:
+                return {"live": True, "side": side, "bet_pct": m_data["bet"], "money_pct": m_data["money"], "gap": m_data["gap"]}
+    return {"live": False, "side": home_name, "bet_pct": None, "money_pct": None, "gap": 0}
 
 def american_to_prob(odds):
     if odds is None:
@@ -208,28 +230,30 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
 
     open_spread = prev.get("open_spread", best_spread)
     open_total = prev.get("open_total", best_total)
-    s1 = match_split_for_game(raw_splits["vsin"], game["away"], game["home"])
-    s2 = match_split_for_game(raw_splits["cleatz"], game["away"], game["home"])
-    s3 = match_split_for_game(raw_splits["dk"], game["away"], game["home"])
-    max_gap = max(s1["gap"], s2["gap"], s3["gap"])
+
+    sp_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "spread") for src in ("vsin", "cleatz", "dk")}
+    tot_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "total") for src in ("vsin", "cleatz", "dk")}
+    ml_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "ml") for src in ("vsin", "cleatz", "dk")}
+
+    max_gap = max(sp_splits["vsin"]["gap"], sp_splits["cleatz"]["gap"], sp_splits["dk"]["gap"])
     star_inj = any(i["impact"] == "HIGH STAR IMPACT" and i["status"] in ("OUT", "QUESTIONABLE") for i in game["injuries"])
     goalie_warn = game["league"] == "NHL" and game["goalies"].get("home_status") == "UNCONFIRMED"
 
     if star_inj or goalie_warn:
         verdict, reason = "ALERT / WAIT", f"Injury/Goalie flag active despite {max_gap:+d}% gap. Wait for warmup confirmation."
-    elif s1["gap"] >= 20 and best_spread != open_spread:
-        verdict, reason = "STRONG PLAY", f"#1 VSiN (Circa) {s1['gap']:+d}% sharp gap on {s1['side']} + line moved ({open_spread} -> {best_spread}) on {best_book}."
+    elif sp_splits["vsin"]["gap"] >= 20 and best_spread != open_spread:
+        verdict, reason = "STRONG PLAY", f"#1 VSiN (Circa) {sp_splits['vsin']['gap']:+d}% sharp gap on {sp_splits['vsin']['side']} + line moved ({open_spread} -> {best_spread}) on {best_book}."
     elif max_gap >= 15:
         verdict, reason = "LEAN", f"Positive {max_gap:+d}% handle gap detected; monitor pre-game line on {best_book}."
     else:
-        verdict, reason = "PASS", "No strong sharp handle divergence or confirmed reverse line movement yet."
+        verdict, reason = "PASS", "No strong sharp handle divergence yet (or paste splits above if source blocked)."
 
     hit_prob = min(88.0, max(51.0, round(52.4 + (max_gap * 0.45), 1)))
     return {
         **game, "open_spread": open_spread, "current_spread": best_spread, "open_total": open_total,
         "current_total": best_total, "ml_away": best_ml_away, "ml_home": best_ml_home, "best_book": best_book,
-        "splits": {"vsin": s1, "cleatz": s2, "dk": s3}, "max_gap": max_gap, "spread_verdict": verdict,
-        "spread_reason": reason,
+        "splits": sp_splits, "total_splits": tot_splits, "ml_splits": ml_splits,
+        "max_gap": max_gap, "spread_verdict": verdict, "spread_reason": reason,
         "total_verdict": "LEAN OVER" if best_total > open_total else ("LEAN UNDER" if best_total < open_total else "PASS"),
         "total_reason": f"Total opened {open_total}, now {best_total}. Weather: {game['weather']['tag']}.",
         "ml_verdict": "LEAN ML" if max_gap >= 15 and not star_inj else "PASS",
@@ -275,4 +299,6 @@ def run_scan(manual=False):
 
 if __name__ == "__main__":
     run_scan()
+
+
 
