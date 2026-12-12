@@ -85,6 +85,10 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
         indoor = comp.get("venue", {}).get("indoor", True)
         weather_info = {"tag": "DOME / INDOOR" if indoor else "OUTDOOR • CLEAR", "wind": 0, "temp": 68}
 
+        espn_odds = (comp.get("odds") or [{}])[0]
+        e_spread = espn_odds.get("spread")
+        e_total = espn_odds.get("overUnder")
+
         games.append({
             "game_id": ev["id"], "league": league_key,
             "away": a_name, "home": h_name,
@@ -97,6 +101,7 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
             "away_linescores": [ls.get("value", 0) for ls in away.get("linescores", [])],
             "home_linescores": [ls.get("value", 0) for ls in home.get("linescores", [])],
             "matchup_tag": matchup_tag, "weather": weather_info,
+            "espn_spread": e_spread, "espn_total": e_total,
             "injuries": fetch_game_injuries(espn_path, ev["id"]),
             "goalies": fetch_nhl_goalies(h_name, a_name) if league_key == "NHL" else {},
         })
@@ -178,7 +183,11 @@ def american_to_prob(odds):
 
 def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
     prev = prior_slate.get(game["game_id"], {})
-    best_spread, best_total, best_ml_away, best_ml_home, best_book = -2.5, 218.5, +115, -135, "DraftKings"
+    default_totals = {"NHL": 6.0, "MLB": 8.5, "NFL": 44.5, "NCAAF": 51.5, "NBA": 224.5, "NCAAB": 144.5}
+    best_spread = game.get("espn_spread") if game.get("espn_spread") is not None else (-1.5 if game["league"] in ("NHL", "MLB") else -3.0)
+    best_total = game.get("espn_total") if game.get("espn_total") is not None else default_totals.get(game["league"], 0.0)
+    best_ml_away, best_ml_home, best_book = +115, -135, "ESPN / Consensus"
+
     for bk in ["circa", "draftkings", "fanduel", "betmgm", "caesars"]:
         if bk in odds_books:
             best_book = bk.upper()
