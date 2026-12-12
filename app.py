@@ -171,3 +171,7 @@ with t_track:
         st.dataframe(df, use_container_width=True)
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
+from splits import show_splits_tab
+show_splits_tab()
+
+
