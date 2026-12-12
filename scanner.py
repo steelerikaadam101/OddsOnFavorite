@@ -78,6 +78,7 @@ def save_manual_splits(source_key, raw_text):
         json.dump(existing, f, indent=2)
     return len(existing[source_key])
 
+
 def fetch_espn_scoreboard(league_key, espn_path, now_ct):
     if league_key in ("NFL", "NCAAF", "UFC", "TENNIS", "GOLF"):
         end_str = (now_ct + timedelta(days=7)).strftime("%Y%m%d")
