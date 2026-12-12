@@ -65,26 +65,20 @@ if "slate_cache" not in st.session_state:
     if saved.get("games"):
         st.session_state["slate_cache"] = saved
     else:
-        with st.spinner("Loading live slate..."):
-            st.session_state["slate_cache"] = run_scan()
+import time
+
+now_ts = time.time()
+saved_slate = st.session_state.get("slate_cache") or load_slate()
+last_ts = saved_slate.get("scanned_ts", 0)
+
+if not saved_slate.get("games") or (now_ts - last_ts) >= 900:
+    with st.spinner("Auto-scanning 15-min live slate..."):
+        st.session_state["slate_cache"] = run_scan()
+else:
+    st.session_state["slate_cache"] = saved_slate
 
 slate = st.session_state["slate_cache"]
-
-h1, h2 = st.columns([3, 1])
-with h1:
-    st.title("⚡ OddsOnFavorite")
-    st.caption(f"100% Full-Slate Engine (Threshold = OFF) • Last Scan: **{slate.get('updated_ct', 'Never')}**")
-with h2:
-    st.write("")
-    if st.button("⚡ Scan Now", use_container_width=True, type="primary"):
-        with st.spinner("Scanning live odds, injuries, goalies & splits..."):
-            st.session_state["slate_cache"] = run_scan()
-        st.rerun()
-
-leagues = ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB", "UFC", "TENNIS", "GOLF"]
-league_filter = st.radio("League", leagues, horizontal=True, label_visibility="collapsed")
-
-tab_games, tab_props, tab_parlays, tab_tracker = st.tabs(["⚡ Games", "🎯 Props (80%+)", "🎰 Parlays", "📊 Tracker"])
+st.markdown('<meta http-equiv="refresh" content="900">', unsafe_allow_html=True)
 
 with tab_games:
     only_top = st.toggle("🔥 Show Top Plays & Alerts Only", value=False)
