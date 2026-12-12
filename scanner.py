@@ -153,8 +153,10 @@ def run_scan():
 
         if api_key:
             mkts = "h2h" if lg_code == "GOLF" else "h2h,spreads,totals"
-            url = f"https://the-odds-api.com{odds_key}/odds"
+            base = "https://the-odds-api.com"
+            url = f"{base}/v4/sports/{odds_key}/odds"
             params = {"apiKey": api_key, "regions": "us", "markets": mkts, "oddsFormat": "american"}
+
             try:
                 resp = requests.get(url, params=params, timeout=10)
                 if resp.status_code == 200:
