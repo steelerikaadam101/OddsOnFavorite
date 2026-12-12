@@ -1,5 +1,5 @@
 import os, json, re
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytz
 import requests
 import pandas as pd
@@ -37,7 +37,11 @@ def safe_get(url, params=None, timeout=12):
     return None
 
 def fetch_espn_scoreboard(league_key, espn_path):
-    date_str = NOW_CT.strftime("%Y%m%d")
+    if league_key in ("NFL", "NCAAF"):
+        end_str = (NOW_CT + timedelta(days=6)).strftime("%Y%m%d")
+        date_str = f"{NOW_CT.strftime('%Y%m%d')}-{end_str}"
+    else:
+        date_str = NOW_CT.strftime("%Y%m%d")
     url = f"https://espn.com{espn_path}/scoreboard"
     r = safe_get(url, {"dates": date_str, "limit": 200})
     if not r:
