@@ -39,6 +39,30 @@ def fetch_espn(sp, lg):
             pass
     return evs
 
+def parse_espn_live_map(eevs):
+    live_map = {}
+    for e in eevs:
+        comp = (e.get("competitions") or [{}])[0]
+        cs = comp.get("competitors") or []
+        st_obj = (e.get("status") or {}).get("type") or {}
+        state = st_obj.get("state", "pre")
+        detail = st_obj.get("shortDetail") or st_obj.get("description") or ""
+        if len(cs) >= 2:
+            hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+            ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+            ht = (hc.get("team") or hc.get("athlete") or {}).get("displayName", "Home")
+            at = (ac.get("team") or ac.get("athlete") or {}).get("displayName", "Away")
+            h_rec = ((hc.get("records") or [{}])[0]).get("summary", "")
+            a_rec = ((ac.get("records") or [{}])[0]).get("summary", "")
+            h_sc = str(hc.get("score") or "0")
+            a_sc = str(ac.get("score") or "0")
+            info = {"state": state, "detail": detail, "h_score": h_sc, "a_score": a_sc, "h_rec": h_rec, "a_rec": a_rec}
+            live_map[str(e.get("id", ""))] = info
+            live_map[f"{at.lower()}|{ht.lower()}"] = info
+    return live_map
+
+PART1_DONE = True
+
 def run_scan():
     key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
     now = datetime.now(CT)
@@ -47,6 +71,7 @@ def run_scan():
     games, host = [], f"https://api{dot}the-odds-api{dot}com"
     for lg, (okey, esp, elg) in SPORT_MAP.items():
         eevs = fetch_espn(esp, elg)
+        lmap = parse_espn_live_map(eevs)
         revs = []
         if key:
             try:
@@ -77,7 +102,7 @@ def run_scan():
                     ]
                     revs.append({"id": e.get("id"), "home_team": ht, "away_team": at, "commence_time": e.get("date", ""), "bookmakers": [{"markets": mkts}]})
         for ev in revs:
-            gid = ev.get("id", f"{lg}_{ev.get('home_team','')}")
+            gid = str(ev.get("id", f"{lg}_{ev.get('home_team','')}"))
             home, away = ev.get("home_team") or "Home", ev.get("away_team") or "Away"
             sp, tot, mlh, mla = 0.0, 0.0, -110, -110
             for m in ((ev.get("bookmakers") or [{}])[0].get("markets") or []):
@@ -101,12 +126,20 @@ def run_scan():
                 st_str = datetime.fromisoformat(ev["commence_time"].replace("Z","+00:00")).astimezone(CT).strftime("%a %I:%M %p CT")
             except Exception:
                 pass
-            games.append({"id": gid, "league": lg, "home": home, "away": away, "start_ct": st_str, "open_spread": osp, "current_spread": sp, "open_total": otot, "current_total": tot, "ml_home": mlh, "ml_away": mla, "verdict": verd, "hit_prob": round(min(88.0, fp + move_boost), 1)})
+            linfo = lmap.get(gid) or lmap.get(f"{away.lower()}|{home.lower()}") or {}
+            games.append({
+                "id": gid, "league": lg, "home": home, "away": away, "start_ct": st_str,
+                "open_spread": osp, "current_spread": sp, "open_total": otot, "current_total": tot,
+                "ml_home": mlh, "ml_away": mla, "verdict": verd, "hit_prob": round(min(88.0, fp + move_boost), 1),
+                "state": linfo.get("state", "pre"), "clock": linfo.get("detail", ""),
+                "h_score": linfo.get("h_score", "0"), "a_score": linfo.get("a_score", "0"),
+                "h_rec": linfo.get("h_rec", ""), "a_rec": linfo.get("a_rec", ""),
+            })
     payload = {"updated_ct": now.strftime("%b %d • %I:%M %p CT"), "scanned_ts": time.time(), "games": games}
     json.dump(payload, open(SLATE_FILE, "w"))
     return payload
 
-APP_READY = True
+PART2_DONE = True
 
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}.card{background:#131A2A;border:1px solid #1E293B;border-radius:12px;padding:12px;margin-bottom:8px;}</style>", unsafe_allow_html=True)
 
@@ -146,7 +179,12 @@ def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
     return f"<div><b>{name}:</b> Tix {tix_a}%/{100-tix_a}% • Money {mon_a}%/{100-mon_a}% &nbsp;|&nbsp; {tag}</div>"
 
 with t_games:
-    only_top = st.toggle("🔥 Top Plays Only", value=False)
+    f1, f2 = st.columns(2)
+    with f1:
+        only_top = st.toggle("🔥 Top Plays Only", value=False)
+    with f2:
+        only_live = st.toggle("🔴 Live Games Only", value=False)
+
     sp_file = "data/vsin_dk_cleatz_manual.json"
     manual_sp = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 
@@ -154,6 +192,10 @@ with t_games:
     enriched = []
     for idx_g, g in enumerate(g_list):
         gid = str(g.get("id", idx_g))
+        state = g.get("state", "pre")
+        if only_live and state != "in":
+            continue
+
         sv = manual_sp.get(gid, {})
         sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
@@ -198,6 +240,21 @@ with t_games:
         v_color = "#34D399" if dyn_verd == "STRONG PLAY" else ("#38BDF8" if dyn_verd == "LEAN" else "#94A3B8")
         verd_badge = f"{dyn_verd} • {best_pick} ({dyn_prob}%)" if dyn_verd != "PASS" else f"PASS ({dyn_prob}%)"
 
+        state = g.get("state", "pre")
+        clock_txt = g.get("clock", "")
+        a_rec = f" <span style='color:#94A3B8;font-size:0.85rem;'>({g['a_rec']})</span>" if g.get("a_rec") else ""
+        h_rec = f" <span style='color:#94A3B8;font-size:0.85rem;'>({g['h_rec']})</span>" if g.get("h_rec") else ""
+
+        if state == "in":
+            status_badge = f"<span style='color:#F87171;font-weight:700;'>🔴 LIVE • {clock_txt}</span>"
+            matchup_line = f"{g['away']}{a_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('h_score','0')}</span>"
+        elif state == "post":
+            status_badge = f"<span style='color:#94A3B8;font-weight:700;'>✅ {clock_txt or 'FINAL'}</span>"
+            matchup_line = f"{g['away']}{a_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('h_score','0')}</span>"
+        else:
+            status_badge = f"<b>{g['league']} • {g['start_ct']}</b>"
+            matchup_line = f"{g['away']}{a_rec} vs {g['home']}{h_rec}"
+
         if g["league"] == "GOLF":
             line_txt = f"⛳ Outright Fav: {c_mlh:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
             right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
@@ -217,8 +274,8 @@ with t_games:
         st.markdown(f"""
         <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;'>
             <div style='flex:1.2;min-width:250px;'>
-                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:{v_color};font-weight:700;'>{verd_badge}</span><br>
-                <span style='font-size:1.08rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br>
+                {status_badge} &nbsp;|&nbsp; <span style='color:{v_color};font-weight:700;'>{verd_badge}</span><br>
+                <span style='font-size:1.08rem;font-weight:700;'>{matchup_line}</span><br>
                 <span style='font-size:0.83rem;color:#38BDF8;'>{line_txt}</span>
             </div>
             <div style='flex:1.2;min-width:270px;background:#0B111E;padding:8px 12px;border-radius:10px;border:1px solid #1E293B;'>
@@ -227,7 +284,7 @@ with t_games:
         </div>
         """, unsafe_allow_html=True)
 
-GAMES_DONE = True
+PART3_DONE = True
 
 def sync_gaps_to_tracker(games_list, store):
     if not games_list:
@@ -303,6 +360,8 @@ def match_game_side(team_str, games_list):
         if tk in hm or (hm and hm.split()[-1] in tk):
             return str(gm.get("id", idx)), False
     return None
+
+PART4_DONE = True
 
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
@@ -424,5 +483,20 @@ with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
             json.dump(sp_data, open(sp_file, "w"))
             sync_gaps_to_tracker(all_g, sp_data)
             st.rerun()
+
+with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
+    bk1, bk2 = st.columns(2)
+    with bk1:
+        st.download_button("📥 Download Splits Backup", json.dumps(sp_data, indent=2), "splits_backup.json", "application/json", use_container_width=True)
+    with bk2:
+        up_bk = st.file_uploader("📤 Upload Splits Backup", type=["json"], label_visibility="collapsed")
+        if up_bk is not None:
+            restored = json.load(up_bk)
+            json.dump(restored, open(sp_file, "w"))
+            sync_gaps_to_tracker(all_g, restored)
+            st.success("Splits restored!")
+            st.rerun()
+
+
 
 
