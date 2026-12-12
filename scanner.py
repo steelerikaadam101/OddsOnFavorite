@@ -78,15 +78,16 @@ def save_manual_splits(source_key, raw_text):
         json.dump(existing, f, indent=2)
     return len(existing[source_key])
 
-
 def fetch_espn_scoreboard(league_key, espn_path, now_ct):
-    if league_key in ("NFL", "NCAAF", "UFC", "TENNIS", "GOLF"):
-        end_str = (now_ct + timedelta(days=7)).strftime("%Y%m%d")
-        date_str = f"{now_ct.strftime('%Y%m%d')}-{end_str}"
-    else:
-        date_str = now_ct.strftime("%Y%m%d")
     url = f"{ESPN_BASE}/{espn_path}/scoreboard"
-    params = {"dates": date_str, "limit": 300}
+    params = {"limit": 300}
+    if league_key in ("NFL", "NCAAF"):
+        pass
+    elif league_key in ("UFC", "TENNIS", "GOLF"):
+        end_str = (now_ct + timedelta(days=7)).strftime("%Y%m%d")
+        params["dates"] = f"{now_ct.strftime('%Y%m%d')}-{end_str}"
+    else:
+        params["dates"] = now_ct.strftime("%Y%m%d")
     if league_key == "NCAAB":
         params["groups"] = "50"
     r = safe_get(url, params)
@@ -197,9 +198,18 @@ def match_split_for_game(splits_dict, away_name, home_name, market="spread"):
     for k, v in splits_dict.items():
         if a_last in k or h_last in k:
             side = away_name if a_last in k else home_name
+            other_side = home_name if side == away_name else away_name
             m_data = v.get(market) or v.get("spread") or {}
-            if m_data.get("bet") is not None and m_data.get("money") is not None:
-                return {"live": True, "side": side, "bet_pct": m_data["bet"], "money_pct": m_data["money"], "gap": m_data["gap"]}
+            bet_p, mon_p = m_data.get("bet"), m_data.get("money")
+            if bet_p is not None and mon_p is not None:
+                gap = mon_p - bet_p
+                # Always flip to the positive (+) sharp side of the matchup!
+                if gap < 0:
+                    side = other_side
+                    bet_p = 100 - bet_p
+                    mon_p = 100 - mon_p
+                    gap = mon_p - bet_p
+                return {"live": True, "side": side, "bet_pct": bet_p, "money_pct": mon_p, "gap": gap}
     return {"live": False, "side": home_name, "bet_pct": None, "money_pct": None, "gap": 0}
 
 def american_to_prob(odds):
@@ -300,6 +310,5 @@ def run_scan(manual=False):
 
 if __name__ == "__main__":
     run_scan()
-
 
 
