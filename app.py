@@ -94,13 +94,14 @@ def run_scan():
             old = prev.get(gid, {})
             osp, otot = old.get("open_spread", sp), old.get("open_total", tot)
             fp = max(american_to_prob(mlh), american_to_prob(mla))
+            move_boost = min(14.0, (abs(sp - osp) * 3.0) + (abs(tot - otot) * 2.0))
             verd = "STRONG PLAY" if (abs(sp-osp)>=2 or abs(tot-otot)>=3) else ("LEAN" if (abs(sp-osp)>=1 or fp>=65) else "PASS")
             st_str = "Upcoming"
             try:
                 st_str = datetime.fromisoformat(ev["commence_time"].replace("Z","+00:00")).astimezone(CT).strftime("%a %I:%M %p CT")
             except Exception:
                 pass
-            games.append({"id": gid, "league": lg, "home": home, "away": away, "start_ct": st_str, "open_spread": osp, "current_spread": sp, "open_total": otot, "current_total": tot, "ml_home": mlh, "ml_away": mla, "verdict": verd, "hit_prob": round(min(85.0, fp + 6.0), 1)})
+            games.append({"id": gid, "league": lg, "home": home, "away": away, "start_ct": st_str, "open_spread": osp, "current_spread": sp, "open_total": otot, "current_total": tot, "ml_home": mlh, "ml_away": mla, "verdict": verd, "hit_prob": round(min(88.0, fp + move_boost), 1)})
     payload = {"updated_ct": now.strftime("%b %d • %I:%M %p CT"), "scanned_ts": time.time(), "games": games}
     json.dump(payload, open(SLATE_FILE, "w"))
     if games:
@@ -148,22 +149,31 @@ def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
 
 with t_games:
     only_top = st.toggle("🔥 Top Plays Only", value=False)
-    g_list = [g for g in slate.get("games", []) if (lg_filter == "ALL" or g["league"] == lg_filter)]
-    if only_top:
-        g_list = [g for g in g_list if g["verdict"] in ("STRONG PLAY", "LEAN")]
-    if not g_list:
-        st.info("No games scheduled in this window.")
-
     sp_file = "data/vsin_dk_cleatz_manual.json"
     manual_sp = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 
+    g_list = [g for g in slate.get("games", []) if (lg_filter == "ALL" or g["league"] == lg_filter)]
+    enriched = []
     for idx_g, g in enumerate(g_list):
         gid = str(g.get("id", idx_g))
         sv = manual_sp.get(gid, {})
         sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
         mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
+        max_gap = max(abs(sm - sb), abs(tm - tb), abs(mm - mb))
 
+        base_p = float(g.get("hit_prob", 52.4))
+        dyn_prob = round(min(91.0, base_p + (max_gap * 0.65)), 1)
+        dyn_verd = "STRONG PLAY" if (max_gap >= 15 or g["verdict"] == "STRONG PLAY") else ("LEAN" if (max_gap >= 8 or g["verdict"] == "LEAN") else "PASS")
+        if only_top and dyn_verd not in ("STRONG PLAY", "LEAN"):
+            continue
+        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob))
+
+    if not enriched:
+        st.info("No games scheduled in this window.")
+
+    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob in enriched:
+        v_color = "#34D399" if dyn_verd == "STRONG PLAY" else ("#38BDF8" if dyn_verd == "LEAN" else "#94A3B8")
         if g["league"] == "GOLF":
             line_txt = f"⛳ Outright Fav: {g['ml_home']:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
             right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
@@ -183,7 +193,7 @@ with t_games:
         st.markdown(f"""
         <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;'>
             <div style='flex:1.2;min-width:250px;'>
-                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:#34D399;font-weight:700;'>{g['verdict']} ({g['hit_prob']}%)</span><br>
+                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:{v_color};font-weight:700;'>{dyn_verd} ({dyn_prob}%)</span><br>
                 <span style='font-size:1.08rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br>
                 <span style='font-size:0.83rem;color:#38BDF8;'>{line_txt}</span>
             </div>
