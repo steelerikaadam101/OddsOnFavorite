@@ -385,85 +385,73 @@ with t_games:
 
 PART4_DONE = True
 
-def sync_gaps_to_tracker(games_list, store):
-    if not games_list:
-        return
-    now_ct = datetime.now(CT)
-    rows = []
-    for idx, g in enumerate(games_list):
-        gid = str(g.get("id", idx))
-        sv = store.get(gid, {})
-        max_gap, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g, sv)
-        sp_side = g["away"] if sp_diff > 0 else (g["home"] if sp_diff < 0 else "Even")
-        tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
-        ml_side = g["away"] if ml_diff > 0 else (g["home"] if ml_diff < 0 else "Even")
-        sc_str = f"{g.get('a_score','0')}-{g.get('h_score','0')}" if g.get("state") in ("in", "post") else "Pre"
-        rows.append({
-            "date": now_ct.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}",
-            "score": sc_str, "line_score": g.get("linescore", ""), "pick": best_pick, "result": grade,
-            "spread_gap": f"{abs(sp_diff)}% ({sp_side})", "total_gap": f"{abs(tot_diff)}% ({tot_side})",
-            "ml_gap": f"{abs(ml_diff)}% ({ml_side})", "verdict": dyn_verd, "hit_prob": dyn_prob,
-        })
-    pd.DataFrame(rows).to_csv(LOG_FILE, index=False)
-    save_final_games_history(games_list, store)
-
-with t_props:
-    st.subheader("🎯 Player Props")
-    st.info("Select an active game under Games to view matchup lines, or tap Scan Now to refresh prop feeds.")
-
-with t_parlay:
-    st.subheader("🎰 2–3 Leg Parlay Calculator")
-    legs = st.radio("Legs", [2, 3], horizontal=True)
-    prob = 1.0
-    for i in range(1, legs + 1):
-        ca, cb = st.columns([2, 1])
-        with ca: st.text_input(f"Leg {i}", key=f"p_txt_{i}")
-        with cb:
-            o = st.number_input(f"Odds {i}", value=-110, step=5, key=f"p_od_{i}")
-            prob *= american_to_prob(o) / 100.0
-    st.success(f"🎯 Combined Hit Probability: **{round(prob * 100, 1)}%**")
-
-with t_track:
-    st.subheader("🏆 Auto-Saved Final Scores & Win/Loss Record")
-    if os.path.exists(HISTORY_FILE):
-        hdf = pd.read_csv(HISTORY_FILE)
-        wins = int((hdf["result"] == "✅ WON").sum()) if "result" in hdf.columns else 0
-        losses = int((hdf["result"] == "❌ LOST").sum()) if "result" in hdf.columns else 0
-        win_pct = round((wins / (wins + losses)) * 100.0, 1) if (wins + losses) > 0 else 0.0
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Final Games Saved", len(hdf))
-        m2.metric("Record (W-L)", f"{wins}-{losses}")
-        m3.metric("Win Rate %", f"{win_pct}%")
-        st.dataframe(hdf, use_container_width=True)
-        st.download_button("📥 Export Final Results History (CSV)", hdf.to_csv(index=False), "Final_Results_History.csv", "text/csv")
-    else:
-        st.info("Completed games auto-save here automatically as soon as ESPN marks them FINAL.")
-
-    st.divider()
-    st.subheader("📊 Active Slate Gap & Box-Score Tracker (Threshold = OFF)")
-    if os.path.exists(LOG_FILE):
-        df = pd.read_csv(LOG_FILE)
-        st.dataframe(df, use_container_width=True)
-        st.download_button("📥 Export Active Slate (CSV)", df.to_csv(index=False), "OddsOnFavorite_Gaps.csv", "text/csv")
-
-st.divider()
-st.subheader("📊 All Money Splits & Live Odds Updater (Cleatz • VSiN • DK)")
-sp_data = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
-all_g = slate.get("games", [])
-
-def match_game_side(team_str, games_list):
-    tk = team_str.strip().lower()
-    if not tk: return None
-    for idx, gm in enumerate(games_list):
-        aw, hm = gm.get("away", "").lower(), gm.get("home", "").lower()
-        if tk in aw or (aw and aw.split()[-1] in tk): return str(gm.get("id", idx)), True
-        if tk in hm or (hm and hm.split()[-1] in tk): return str(gm.get("id", idx)), False
-    return None
-
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
-    clean = re.sub(r"\s+", " ", raw_text)
-    cleatz_pat = re.compile(r"([A-Z][a-zA-Z0-9\.\s]{2,26}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%")
+    norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    clean = re.sub(r"\s+", " ", norm_txt)
+
+    # 1. Selection -> Odds -> Handle % -> Bets % (e.g. Texas A&M -257 83% 93% | Texas A&M -5.5 -112 86% 77%)
+    row_odds_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?([+-]\d{3,4})\s+(\d{1,3})%\s+(\d{1,3})%"
+    )
+    for m in row_odds_pat.finditer(clean):
+        tm_raw = m.group(1).strip()
+        for prefix in ("Moneyline ", "Spread ", "Puck Line ", "Point Spread ", "Run Line "):
+            if tm_raw.startswith(prefix): tm_raw = tm_raw[len(prefix):].strip()
+        res = match_game_side(tm_raw, games_list)
+        if not res: continue
+        gid, is_aw = res
+        sp_str, odds_val, han_pct, bet_pct = m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if sp_str:
+            sp_num = float(sp_str)
+            cur["cur_sp"] = -sp_num if is_aw else sp_num
+            cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        else:
+            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
+            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
+        store[gid] = cur
+        updated_ids.add(gid)
+
+    # 2. Total with or without Odds: Over 171.5 [-107] 95% (Handle) 50% (Bets)
+    tot_pat = re.compile(
+        r"Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%"
+    )
+    for tm in tot_pat.finditer(clean):
+        if "Source odds" in clean[tm.end():tm.end()+25]: continue
+        tot_num, th_pct, tb_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
+        before = clean[max(0, tm.start() - 450):tm.start()].lower()
+        for idx, gm in enumerate(games_list):
+            aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
+            hm_last = gm.get("home", "").lower().split()[-1] if gm.get("home") else ""
+            if (aw_last and aw_last in before) or (hm_last and hm_last in before):
+                gid = str(gm.get("id", idx))
+                cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+                cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
+                store[gid] = cur
+                updated_ids.add(gid)
+
+    # 3. Spread without Odds: St. John's Red Storm -3.5 77% 70%
+    dk_sp_pat = re.compile(r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+([+-]\d{1,2}(?:\.5)?)\s+(\d{1,3})%\s+(\d{1,3})%")
+    for m in dk_sp_pat.finditer(clean):
+        if "Source odds" in clean[m.end():m.end()+25]: continue
+        res = match_game_side(m.group(1), games_list)
+        if not res: continue
+        gid, is_aw = res
+        sp_num, han_pct, bet_pct = float(m.group(2)), int(m.group(3)), int(m.group(4))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        cur["cur_sp"] = -sp_num if is_aw else sp_num
+        cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+        cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        store[gid] = cur
+        updated_ids.add(gid)
+
+    # 4. Cleatz Vertical Format: Team [+/-Spread] Source odds [+/-ML] Bet % [B%] Handle % [H%]
+    cleatz_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
+        r"Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
+    )
     for m in cleatz_pat.finditer(clean):
         tm_raw = m.group(1).strip()
         for prefix in ("Moneyline ", "Puck Line ", "Point Spread ", "Run Line ", "Spread "):
@@ -481,20 +469,9 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
         else:
             if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
             else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
-        store[gid] = cur; updated_ids.add(gid)
+        store[gid] = cur
+        updated_ids.add(gid)
 
-    tot_pat = re.compile(r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%")
-    for tm in tot_pat.finditer(clean):
-        tot_num, tb_pct, th_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
-        before = clean[max(0, tm.start() - 350):tm.start()].lower()
-        for idx, gm in enumerate(games_list):
-            aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
-            hm_last = gm.get("home", "").lower().split()[-1] if gm.get("home") else ""
-            if (aw_last and aw_last in before) or (hm_last and hm_last in before):
-                gid = str(gm.get("id", idx))
-                cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-                cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
-                store[gid] = cur; updated_ids.add(gid)
     return len(updated_ids)
 
 with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Splits + Odds)"):
@@ -546,8 +523,5 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
             sync_gaps_to_tracker(all_g, restored)
             st.success("Splits restored!")
             st.rerun()
-
-
-
 
 
