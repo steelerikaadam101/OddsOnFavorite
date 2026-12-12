@@ -86,9 +86,14 @@ with h2:
         with st.spinner("Scanning live odds, injuries, goalies & splits..."):
             st.session_state["slate_cache"] = run_scan()
         st.rerun()
-
-            slate = run_scan()
+              slate = run_scan()
+with h2:
+    st.write("")
+    if st.button("⚡ Scan Now", use_container_width=True, type="primary"):
+        with st.spinner("Scanning live odds, injuries, goalies & splits..."):
+            st.session_state["slate_cache"] = run_scan()
         st.rerun()
+
 
 tab_games, tab_props, tab_parlays, tab_tracker = st.tabs(["⚡ Games", "🎯 Props (80%+)", "🎰 Parlays", "📊 Tracker"])
 
