@@ -5,7 +5,8 @@ import pytz, requests, pandas as pd, streamlit as st
 st.set_page_config(page_title="OddsOnFavorite", page_icon="⚡", layout="wide")
 CT = pytz.timezone("America/Chicago")
 os.makedirs("data", exist_ok=True)
-SLATE_FILE, PROPS_FILE, LOG_FILE = "data/live_slate.json", "data/live_props.json", "data/model_tracker.csv"
+SLATE_FILE, LOG_FILE, HISTORY_FILE = "data/live_slate.json", "data/model_tracker.csv", "data/final_results_history.csv"
+SP_FILE = "data/vsin_dk_cleatz_manual.json"
 
 SPORT_MAP = {
     "NFL": ("americanfootball_nfl", "football", "nfl"),
@@ -27,7 +28,7 @@ def fetch_espn(sp, lg):
     evs, seen, now = [], set(), datetime.now(CT)
     dot = chr(46)
     host = f"https://site{dot}api{dot}espn{dot}com"
-    for d in range(3):
+    for d in (-1, 0, 1, 2):
         ds = (now + timedelta(days=d)).strftime("%Y%m%d")
         try:
             r = requests.get(f"{host}/apis/site/v2/sports/{sp}/{lg}/scoreboard?dates={ds}", timeout=6)
@@ -80,6 +81,104 @@ def parse_espn_live_map(lg, eevs):
     return live_map
 
 PART1_DONE = True
+
+def evaluate_game_pick(g, sv):
+    sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
+    tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
+    mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
+    c_sp = float(sv["cur_sp"]) if "cur_sp" in sv else float(g.get("current_spread", 0))
+    c_tot = float(sv["cur_tot"]) if "cur_tot" in sv else float(g.get("current_total", 0))
+    c_mlh = int(sv["cur_mlh"]) if "cur_mlh" in sv else int(g.get("ml_home", -110))
+    c_mla = int(sv["cur_mla"]) if "cur_mla" in sv else int(g.get("ml_away", -110))
+    o_sp = float(g.get("open_spread", 0)) or c_sp
+    o_tot = float(g.get("open_total", 0)) or c_tot
+
+    sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
+    gaps = [
+        (abs(sp_diff), "SPREAD", "AWAY" if sp_diff > 0 else "HOME", f"{g['away']} {-c_sp:+.1f}" if sp_diff > 0 else f"{g['home']} {c_sp:+.1f}"),
+        (abs(tot_diff), "TOTAL", "OVER" if tot_diff > 0 else "UNDER", f"Over {c_tot}" if tot_diff > 0 else f"Under {c_tot}"),
+        (abs(ml_diff), "ML", "AWAY" if ml_diff > 0 else "HOME", f"{g['away']} ML ({c_mla:+d})" if ml_diff > 0 else f"{g['home']} ML ({c_mlh:+d})"),
+    ]
+    max_gap, mkt_type, side_key, best_pick = max(gaps, key=lambda x: x[0])
+
+    sp_move, tot_move = c_sp - o_sp, c_tot - o_tot
+    if max_gap == 0:
+        if abs(sp_move) >= abs(tot_move) and sp_move != 0:
+            mkt_type = "SPREAD"
+            side_key = "HOME" if sp_move < 0 else "AWAY"
+            best_pick = f"{g['home']} {c_sp:+.1f}" if sp_move < 0 else f"{g['away']} {-c_sp:+.1f}"
+        elif tot_move != 0:
+            mkt_type = "TOTAL"
+            side_key = "OVER" if tot_move > 0 else "UNDER"
+            best_pick = f"Over {c_tot}" if tot_move > 0 else f"Under {c_tot}"
+        else:
+            mkt_type = "ML"
+            side_key = "HOME" if c_mlh < c_mla else "AWAY"
+            best_pick = f"{g['home']} ML ({c_mlh:+d})" if c_mlh < c_mla else f"{g['away']} ML ({c_mla:+d})"
+
+    fp = max(american_to_prob(c_mlh), american_to_prob(c_mla))
+    move_boost = min(14.0, (abs(sp_move) * 3.0) + (abs(tot_move) * 2.0))
+    dyn_prob = round(min(91.0, fp + move_boost + (max_gap * 0.65)), 1)
+    dyn_verd = "STRONG PLAY" if (max_gap >= 15 or abs(sp_move) >= 2 or abs(tot_move) >= 3) else ("LEAN" if (max_gap >= 8 or abs(sp_move) >= 1 or fp >= 65) else "PASS")
+
+    grade = "PENDING"
+    if g.get("state") == "post":
+        try:
+            a_sc, h_sc = float(g.get("a_score", 0)), float(g.get("h_score", 0))
+            if mkt_type == "SPREAD":
+                margin = (h_sc + c_sp) - a_sc
+                if margin == 0: grade = "➖ PUSH"
+                elif (side_key == "HOME" and margin > 0) or (side_key == "AWAY" and margin < 0): grade = "✅ WON"
+                else: grade = "❌ LOST"
+            elif mkt_type == "TOTAL":
+                tot_sc = a_sc + h_sc
+                if tot_sc == c_tot: grade = "➖ PUSH"
+                elif (side_key == "OVER" and tot_sc > c_tot) or (side_key == "UNDER" and tot_sc < c_tot): grade = "✅ WON"
+                else: grade = "❌ LOST"
+            else:
+                if a_sc == h_sc: grade = "➖ PUSH"
+                elif (side_key == "HOME" and h_sc > a_sc) or (side_key == "AWAY" and a_sc > h_sc): grade = "✅ WON"
+                else: grade = "❌ LOST"
+        except Exception:
+            grade = "FINAL"
+    return max_gap, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff
+
+def save_final_games_history(games_list, store):
+    existing = pd.read_csv(HISTORY_FILE) if os.path.exists(HISTORY_FILE) else pd.DataFrame()
+    done_ids = set(existing["game_id"].astype(str)) if (not existing.empty and "game_id" in existing.columns) else set()
+    new_rows = []
+    now_ct = datetime.now(CT)
+    for idx, g in enumerate(games_list):
+        if g.get("state") != "post":
+            continue
+        gid = str(g.get("id", idx))
+        if gid in done_ids:
+            continue
+        sv = store.get(gid, {})
+        max_gap, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g, sv)
+        sp_side = g["away"] if sp_diff > 0 else (g["home"] if sp_diff < 0 else "Even")
+        tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
+        ml_side = g["away"] if ml_diff > 0 else (g["home"] if ml_diff < 0 else "Even")
+        new_rows.append({
+            "game_id": gid,
+            "date": now_ct.strftime("%Y-%m-%d"),
+            "league": g["league"],
+            "matchup": f"{g['away']} @ {g['home']}",
+            "final_score": f"{g.get('a_score','0')}-{g.get('h_score','0')}",
+            "line_score": g.get("linescore", ""),
+            "pick": best_pick,
+            "verdict": dyn_verd,
+            "result": grade,
+            "spread_gap": f"{abs(sp_diff)}% ({sp_side})",
+            "total_gap": f"{abs(tot_diff)}% ({tot_side})",
+            "ml_gap": f"{abs(ml_diff)}% ({ml_side})",
+            "hit_prob": dyn_prob,
+        })
+    if new_rows:
+        combined = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True)
+        combined.to_csv(HISTORY_FILE, index=False)
+
+PART2_DONE = True
 
 def run_scan():
     key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
@@ -156,10 +255,11 @@ def run_scan():
             })
     payload = {"updated_ct": now.strftime("%b %d • %I:%M %p CT"), "scanned_ts": time.time(), "games": games}
     json.dump(payload, open(SLATE_FILE, "w"))
+    store = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+    save_final_games_history(games, store)
     return payload
 
-PART2_DONE = True
-
+PART3_DONE = True
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}.card{background:#131A2A;border:1px solid #1E293B;border-radius:12px;padding:12px;margin-bottom:8px;}</style>", unsafe_allow_html=True)
 
 saved = st.session_state.get("slate") or (json.load(open(SLATE_FILE)) if os.path.exists(SLATE_FILE) else {})
@@ -204,9 +304,7 @@ with t_games:
     with f2:
         only_live = st.toggle("🔴 Live Games Only", value=False)
 
-    sp_file = "data/vsin_dk_cleatz_manual.json"
-    manual_sp = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
-
+    manual_sp = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
     g_list = [g for g in slate.get("games", []) if (lg_filter == "ALL" or g["league"] == lg_filter)]
     enriched = []
     for idx_g, g in enumerate(g_list):
@@ -214,7 +312,6 @@ with t_games:
         state = g.get("state", "pre")
         if only_live and state != "in":
             continue
-
         sv = manual_sp.get(gid, {})
         sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
@@ -227,37 +324,18 @@ with t_games:
         o_sp = float(g["open_spread"]) if float(g["open_spread"]) != 0 else c_sp
         o_tot = float(g["open_total"]) if float(g["open_total"]) != 0 else c_tot
 
-        sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
-        gaps = [
-            (abs(sp_diff), f"{g['away']} {-c_sp:+.1f}" if sp_diff > 0 else f"{g['home']} {c_sp:+.1f}"),
-            (abs(tot_diff), f"Over {c_tot}" if tot_diff > 0 else f"Under {c_tot}"),
-            (abs(ml_diff), f"{g['away']} ML ({c_mla:+d})" if ml_diff > 0 else f"{g['home']} ML ({c_mlh:+d})"),
-        ]
-        max_gap, best_pick = max(gaps, key=lambda x: x[0])
-
-        sp_move, tot_move = c_sp - o_sp, c_tot - o_tot
-        if max_gap == 0:
-            if abs(sp_move) >= abs(tot_move) and sp_move != 0:
-                best_pick = f"{g['home']} {c_sp:+.1f}" if sp_move < 0 else f"{g['away']} {-c_sp:+.1f}"
-            elif tot_move != 0:
-                best_pick = f"Over {c_tot}" if tot_move > 0 else f"Under {c_tot}"
-            else:
-                best_pick = f"{g['home']} ML ({c_mlh:+d})" if c_mlh < c_mla else f"{g['away']} ML ({c_mla:+d})"
-
-        fp = max(american_to_prob(c_mlh), american_to_prob(c_mla))
-        move_boost = min(14.0, (abs(sp_move) * 3.0) + (abs(tot_move) * 2.0))
-        dyn_prob = round(min(91.0, fp + move_boost + (max_gap * 0.65)), 1)
-        dyn_verd = "STRONG PLAY" if (max_gap >= 15 or abs(sp_move) >= 2 or abs(tot_move) >= 3) else ("LEAN" if (max_gap >= 8 or abs(sp_move) >= 1 or fp >= 65) else "PASS")
+        max_gap, best_pick, dyn_verd, dyn_prob, grade, _, _, _ = evaluate_game_pick(g, sv)
         if only_top and dyn_verd not in ("STRONG PLAY", "LEAN"):
             continue
-        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla))
+        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, grade, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla))
 
     if not enriched:
         st.info("No games scheduled in this window.")
 
-    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla in enriched:
+    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, grade, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla in enriched:
         v_color = "#34D399" if dyn_verd == "STRONG PLAY" else ("#38BDF8" if dyn_verd == "LEAN" else "#94A3B8")
-        verd_badge = f"{dyn_verd} • {best_pick} ({dyn_prob}%)" if dyn_verd != "PASS" else f"PASS ({dyn_prob}%)"
+        res_tag = f" &nbsp;[{grade}]" if grade not in ("PENDING", "FINAL") else ""
+        verd_badge = f"{dyn_verd} • {best_pick} ({dyn_prob}%){res_tag}" if dyn_verd != "PASS" else f"PASS ({dyn_prob}%){res_tag}"
 
         state = g.get("state", "pre")
         clock_txt = g.get("clock", "")
@@ -305,7 +383,7 @@ with t_games:
         </div>
         """, unsafe_allow_html=True)
 
-PART3_DONE = True
+PART4_DONE = True
 
 def sync_gaps_to_tracker(games_list, store):
     if not games_list:
@@ -315,32 +393,19 @@ def sync_gaps_to_tracker(games_list, store):
     for idx, g in enumerate(games_list):
         gid = str(g.get("id", idx))
         sv = store.get(gid, {})
-        sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
-        tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
-        mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
-
-        sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
+        max_gap, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g, sv)
         sp_side = g["away"] if sp_diff > 0 else (g["home"] if sp_diff < 0 else "Even")
         tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
         ml_side = g["away"] if ml_diff > 0 else (g["home"] if ml_diff < 0 else "Even")
-
-        max_gap = max(abs(sp_diff), abs(tot_diff), abs(ml_diff))
-        verd = "STRONG PLAY" if max_gap >= 15 else ("LEAN" if max_gap >= 8 else g.get("verdict", "PASS"))
         sc_str = f"{g.get('a_score','0')}-{g.get('h_score','0')}" if g.get("state") in ("in", "post") else "Pre"
-
         rows.append({
-            "date": now_ct.strftime("%Y-%m-%d"),
-            "league": g["league"],
-            "matchup": f"{g['away']} @ {g['home']}",
-            "score": sc_str,
-            "line_score": g.get("linescore", ""),
-            "spread_gap": f"{abs(sp_diff)}% ({sp_side})",
-            "total_gap": f"{abs(tot_diff)}% ({tot_side})",
-            "ml_gap": f"{abs(ml_diff)}% ({ml_side})",
-            "verdict": verd,
-            "hit_prob": round(min(91.0, float(g.get("hit_prob", 52.4)) + (max_gap * 0.65)), 1),
+            "date": now_ct.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}",
+            "score": sc_str, "line_score": g.get("linescore", ""), "pick": best_pick, "result": grade,
+            "spread_gap": f"{abs(sp_diff)}% ({sp_side})", "total_gap": f"{abs(tot_diff)}% ({tot_side})",
+            "ml_gap": f"{abs(ml_diff)}% ({ml_side})", "verdict": dyn_verd, "hit_prob": dyn_prob,
         })
     pd.DataFrame(rows).to_csv(LOG_FILE, index=False)
+    save_final_games_history(games_list, store)
 
 with t_props:
     st.subheader("🎯 Player Props")
@@ -359,52 +424,52 @@ with t_parlay:
     st.success(f"🎯 Combined Hit Probability: **{round(prob * 100, 1)}%**")
 
 with t_track:
-    st.subheader("📊 Full-Slate Individual Gap & Box-Score Tracker (Threshold = OFF)")
+    st.subheader("🏆 Auto-Saved Final Scores & Win/Loss Record")
+    if os.path.exists(HISTORY_FILE):
+        hdf = pd.read_csv(HISTORY_FILE)
+        wins = int((hdf["result"] == "✅ WON").sum()) if "result" in hdf.columns else 0
+        losses = int((hdf["result"] == "❌ LOST").sum()) if "result" in hdf.columns else 0
+        win_pct = round((wins / (wins + losses)) * 100.0, 1) if (wins + losses) > 0 else 0.0
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Final Games Saved", len(hdf))
+        m2.metric("Record (W-L)", f"{wins}-{losses}")
+        m3.metric("Win Rate %", f"{win_pct}%")
+        st.dataframe(hdf, use_container_width=True)
+        st.download_button("📥 Export Final Results History (CSV)", hdf.to_csv(index=False), "Final_Results_History.csv", "text/csv")
+    else:
+        st.info("Completed games auto-save here automatically as soon as ESPN marks them FINAL.")
+
+    st.divider()
+    st.subheader("📊 Active Slate Gap & Box-Score Tracker (Threshold = OFF)")
     if os.path.exists(LOG_FILE):
         df = pd.read_csv(LOG_FILE)
-        st.metric("Total Games Logged", len(df))
         st.dataframe(df, use_container_width=True)
-        st.download_button("📥 Export Individual Gap Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Gaps.csv", "text/csv")
+        st.download_button("📥 Export Active Slate (CSV)", df.to_csv(index=False), "OddsOnFavorite_Gaps.csv", "text/csv")
 
 st.divider()
 st.subheader("📊 All Money Splits & Live Odds Updater (Cleatz • VSiN • DK)")
-sp_file = "data/vsin_dk_cleatz_manual.json"
-sp_data = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
+sp_data = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
 all_g = slate.get("games", [])
 
 def match_game_side(team_str, games_list):
     tk = team_str.strip().lower()
-    if not tk:
-        return None
+    if not tk: return None
     for idx, gm in enumerate(games_list):
-        aw = gm.get("away", "").lower()
-        hm = gm.get("home", "").lower()
-        if tk in aw or (aw and aw.split()[-1] in tk):
-            return str(gm.get("id", idx)), True
-        if tk in hm or (hm and hm.split()[-1] in tk):
-            return str(gm.get("id", idx)), False
+        aw, hm = gm.get("away", "").lower(), gm.get("home", "").lower()
+        if tk in aw or (aw and aw.split()[-1] in tk): return str(gm.get("id", idx)), True
+        if tk in hm or (hm and hm.split()[-1] in tk): return str(gm.get("id", idx)), False
     return None
-
-PART4_DONE = True
 
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     clean = re.sub(r"\s+", " ", raw_text)
-
-    cleatz_pat = re.compile(
-        r"([A-Z][a-zA-Z0-9\.\s]{2,26}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
-        r"Source odds\s*([+-]\d{3,4})\s*"
-        r"Bet %\s*(\d{1,3})%\s*"
-        r"Handle %\s*(\d{1,3})%"
-    )
+    cleatz_pat = re.compile(r"([A-Z][a-zA-Z0-9\.\s]{2,26}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*Source odds\s*([+-]\d{3,4})\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%")
     for m in cleatz_pat.finditer(clean):
         tm_raw = m.group(1).strip()
         for prefix in ("Moneyline ", "Puck Line ", "Point Spread ", "Run Line ", "Spread "):
-            if tm_raw.startswith(prefix):
-                tm_raw = tm_raw[len(prefix):].strip()
+            if tm_raw.startswith(prefix): tm_raw = tm_raw[len(prefix):].strip()
         res = match_game_side(tm_raw, games_list)
-        if not res:
-            continue
+        if not res: continue
         gid, is_aw = res
         sp_str, odds_val, bet_pct, han_pct = m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))
         cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
@@ -414,16 +479,11 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
             cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
             cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
         else:
-            if is_aw:
-                cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
-            else:
-                cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
-        store[gid] = cur
-        updated_ids.add(gid)
+            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
+            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
+        store[gid] = cur; updated_ids.add(gid)
 
-    tot_pat = re.compile(
-        r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
-    )
+    tot_pat = re.compile(r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%")
     for tm in tot_pat.finditer(clean):
         tot_num, tb_pct, th_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
         before = clean[max(0, tm.start() - 350):tm.start()].lower()
@@ -434,48 +494,14 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
                 gid = str(gm.get("id", idx))
                 cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
                 cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
-                store[gid] = cur
-                updated_ids.add(gid)
-
-    vsin_pat = re.compile(
-        r"([A-Z][a-zA-Z0-9\.\s]{2,22}?)\s+([+-]\d{1,4}(?:\.5)?)?\s*(\d{1,3})%\s+(\d{1,3})%(?:\s+(?:[OUou]\s*)?(\d{2,3}(?:\.5)?)\s+(\d{1,3})%\s+(\d{1,3})%)?"
-    )
-    for vm in vsin_pat.finditer(clean):
-        if "Source odds" in vm.group(0) or "Bet %" in vm.group(0):
-            continue
-        res = match_game_side(vm.group(1), games_list)
-        if not res:
-            continue
-        gid, is_aw = res
-        line_val, b1, m1 = vm.group(2), int(vm.group(3)), int(vm.group(4))
-        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-        if line_val:
-            lv = float(line_val)
-            if abs(lv) >= 100:
-                if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = int(lv), b1, m1
-                else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = int(lv), 100 - b1, 100 - m1
-            else:
-                cur["cur_sp"] = -lv if is_aw else lv
-                cur["sp_b"] = b1 if is_aw else (100 - b1)
-                cur["sp_m"] = m1 if is_aw else (100 - m1)
-        else:
-            cur["sp_b"] = b1 if is_aw else (100 - b1)
-            cur["sp_m"] = m1 if is_aw else (100 - m1)
-            cur["ml_b"], cur["ml_m"] = cur["sp_b"], cur["sp_m"]
-        if vm.group(5) and vm.group(6) and vm.group(7):
-            cur["cur_tot"] = float(vm.group(5))
-            cur["tot_b"] = int(vm.group(6))
-            cur["tot_m"] = int(vm.group(7))
-        store[gid] = cur
-        updated_ids.add(gid)
-
+                store[gid] = cur; updated_ids.add(gid)
     return len(updated_ids)
 
 with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Splits + Odds)"):
     raw_txt = st.text_area("Copy & paste splits text from Cleatz, VSiN, or DK Network here:", height=100)
     if st.button("⚡ Apply Pasted Splits & Odds", use_container_width=True) and raw_txt.strip():
         cnt = parse_cleatz_and_tables(raw_txt, all_g, sp_data)
-        json.dump(sp_data, open(sp_file, "w"))
+        json.dump(sp_data, open(SP_FILE, "w"))
         sync_gaps_to_tracker(all_g, sp_data)
         st.success(f"Updated splits, odds & individual gaps for {cnt} game(s)!")
         st.rerun()
@@ -504,7 +530,7 @@ with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
             mm = st.number_input("ML Money ($) %", 0, 100, int(cur.get("ml_m", 50)))
         if st.button("💾 Save Odds & Splits to Game Card", use_container_width=True, type="primary"):
             sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm, "cur_sp": in_sp, "cur_tot": in_tot, "cur_mla": in_mla, "cur_mlh": in_mlh}
-            json.dump(sp_data, open(sp_file, "w"))
+            json.dump(sp_data, open(SP_FILE, "w"))
             sync_gaps_to_tracker(all_g, sp_data)
             st.rerun()
 
@@ -516,10 +542,11 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
         up_bk = st.file_uploader("📤 Upload Splits Backup", type=["json"], label_visibility="collapsed")
         if up_bk is not None:
             restored = json.load(up_bk)
-            json.dump(restored, open(sp_file, "w"))
+            json.dump(restored, open(SP_FILE, "w"))
             sync_gaps_to_tracker(all_g, restored)
             st.success("Splits restored!")
             st.rerun()
+
 
 
 
