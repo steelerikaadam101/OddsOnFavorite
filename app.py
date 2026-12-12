@@ -160,20 +160,39 @@ with t_games:
         sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
         mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
-        max_gap = max(abs(sm - sb), abs(tm - tb), abs(mm - mb))
+
+        sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
+        gaps = [
+            (abs(sp_diff), f"{g['away']} {-g['current_spread']:+.1f}" if sp_diff > 0 else f"{g['home']} {g['current_spread']:+.1f}"),
+            (abs(tot_diff), f"Over {g['current_total']}" if tot_diff > 0 else f"Under {g['current_total']}"),
+            (abs(ml_diff), f"{g['away']} ML" if ml_diff > 0 else f"{g['home']} ML"),
+        ]
+        max_gap, best_pick = max(gaps, key=lambda x: x[0])
+
+        if max_gap == 0:
+            sp_move = g["current_spread"] - g["open_spread"]
+            tot_move = g["current_total"] - g["open_total"]
+            if abs(sp_move) >= abs(tot_move) and sp_move != 0:
+                best_pick = f"{g['home']} {g['current_spread']:+.1f}" if sp_move < 0 else f"{g['away']} {-g['current_spread']:+.1f}"
+            elif tot_move != 0:
+                best_pick = f"Over {g['current_total']}" if tot_move > 0 else f"Under {g['current_total']}"
+            else:
+                best_pick = f"{g['home']} ML" if g["ml_home"] < g["ml_away"] else f"{g['away']} ML"
 
         base_p = float(g.get("hit_prob", 52.4))
         dyn_prob = round(min(91.0, base_p + (max_gap * 0.65)), 1)
         dyn_verd = "STRONG PLAY" if (max_gap >= 15 or g["verdict"] == "STRONG PLAY") else ("LEAN" if (max_gap >= 8 or g["verdict"] == "LEAN") else "PASS")
         if only_top and dyn_verd not in ("STRONG PLAY", "LEAN"):
             continue
-        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob))
+        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick))
 
     if not enriched:
         st.info("No games scheduled in this window.")
 
-    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob in enriched:
+    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick in enriched:
         v_color = "#34D399" if dyn_verd == "STRONG PLAY" else ("#38BDF8" if dyn_verd == "LEAN" else "#94A3B8")
+        verd_badge = f"{dyn_verd} • {best_pick} ({dyn_prob}%)" if dyn_verd != "PASS" else f"PASS ({dyn_prob}%)"
+
         if g["league"] == "GOLF":
             line_txt = f"⛳ Outright Fav: {g['ml_home']:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
             right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
@@ -193,7 +212,7 @@ with t_games:
         st.markdown(f"""
         <div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;'>
             <div style='flex:1.2;min-width:250px;'>
-                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:{v_color};font-weight:700;'>{dyn_verd} ({dyn_prob}%)</span><br>
+                <b>{g['league']} • {g['start_ct']}</b> &nbsp;|&nbsp; <span style='color:{v_color};font-weight:700;'>{verd_badge}</span><br>
                 <span style='font-size:1.08rem;font-weight:700;'>{g['away']} vs {g['home']}</span><br>
                 <span style='font-size:0.83rem;color:#38BDF8;'>{line_txt}</span>
             </div>
@@ -202,6 +221,8 @@ with t_games:
             </div>
         </div>
         """, unsafe_allow_html=True)
+
+GAMES_DONE = True
 
 with t_props:
     st.subheader("🎯 Player Props")
@@ -277,4 +298,5 @@ with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money 
             sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm}
             json.dump(sp_data, open(sp_file, "w"))
             st.rerun()
+
 
