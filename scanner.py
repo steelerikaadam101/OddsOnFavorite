@@ -260,3 +260,23 @@ def run_scan():
         combined.to_csv(LOG_FILE, index=False)
 
     return slate_payload
+
+
+def scan_player_props(games):
+    now_ct = datetime.now(CT)
+    props_out = []
+    if os.path.exists(PROPS_FILE):
+        try:
+            with open(PROPS_FILE, "r") as f:
+                props_out = json.load(f).get("props", [])
+        except Exception:
+            pass
+
+    payload = {
+        "updated_ct": now_ct.strftime("%b %d • %I:%M %p CT"),
+        "props": props_out,
+    }
+    with open(PROPS_FILE, "w") as f:
+        json.dump(payload, f, indent=2)
+    return payload
+
