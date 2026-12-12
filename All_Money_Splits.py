@@ -3,7 +3,13 @@ import json, os, re, requests, streamlit as st
 st.set_page_config(page_title="All Money Splits", page_icon="📊", layout="wide")
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}</style>", unsafe_allow_html=True)
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+dot = chr(46)
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Referer": f"https://www{dot}actionnetwork{dot}com/",
+    "Origin": f"https://www{dot}actionnetwork{dot}com",
+}
 MANUAL_FILE = "data/vsin_dk_cleatz_manual.json"
 SLATE_FILE = "data/live_slate.json"
 LEAGUE_SLUGS = {
@@ -32,18 +38,17 @@ def fetch_live_market_splits(league_code):
     info = LEAGUE_SLUGS.get(league_code)
     if not info:
         return {}
-    an_slug, espn_sp, espn_lg = info
+    an_slug, _, _ = info
     results = {}
-    dot = chr(46)
     an_host = f"https://api{dot}actionnetwork{dot}com"
     try:
-        r = requests.get(f"{an_host}/web/v1/scoreboard/{an_slug}", headers=HEADERS, timeout=6)
+        r = requests.get(f"{an_host}/web/v1/scoreboard/{an_slug}", headers=HEADERS, timeout=7)
         if r.status_code == 200:
             for gm in r.json().get("games", []):
                 teams = gm.get("teams") or []
                 away_id = gm.get("away_team_id")
                 away_t = next((t for t in teams if t.get("id") == away_id), teams[0] if teams else {})
-                t_name = (away_t.get("full_name") or away_t.get("display_name") or "").lower()
+                t_name = (away_t.get("full_name") or away_t.get("display_name") or away_t.get("short_name") or "").lower()
                 odds_list = gm.get("odds") or []
                 bk = next((o for o in odds_list if o.get("ml_away_public") or o.get("spread_away_public")), odds_list[0] if odds_list else {})
                 sb = int(bk.get("spread_away_public") or 0)
@@ -64,7 +69,6 @@ def fetch_live_market_splits(league_code):
     return results
 
 def fetch_espn_fallback(espn_sp, espn_lg, gid, sp_move, tot_move):
-    dot = chr(46)
     host = f"https://site{dot}api{dot}espn{dot}com"
     try:
         r = requests.get(f"{host}/apis/site/v2/sports/{espn_sp}/{espn_lg}/summary?event={gid}", timeout=4)
@@ -95,7 +99,7 @@ with c_top2:
 
 all_games = json.load(open(SLATE_FILE)).get("games", []) if os.path.exists(SLATE_FILE) else []
 manual = load_manual()
-synced_any = False
+synced_count = 0
 
 for idx, g in enumerate(all_games):
     lg = g.get("league", "")
@@ -103,6 +107,7 @@ for idx, g in enumerate(all_games):
         continue
     gid = str(g.get("id", idx))
     if gid in manual and manual[gid].get("locked_manual"):
+        synced_count += 1
         continue
     _, espn_sp, espn_lg = LEAGUE_SLUGS[lg]
     away_name = g.get("away", "Away")
@@ -120,10 +125,10 @@ for idx, g in enumerate(all_games):
             "ml_b": matched["ml_b"], "ml_m": matched["ml_m"],
             "source": matched["source"], "locked_manual": False,
         }
-        synced_any = True
+        synced_count += 1
 
-if synced_any:
-    save_manual(manual)
+save_manual(manual)
+st.info(f"📡 **Sync Status:** {synced_count} of {len(all_games)} games synced with live/pasted splits. (Games still at 50/50 can be bulk-pasted below from VSiN, DraftKings Network, or Cleatz.)")
 
 games = all_games if lg_pick == "ALL" else [g for g in all_games if g.get("league") == lg_pick]
 
