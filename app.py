@@ -962,6 +962,152 @@ with t_props:
 
 PART10_DONE = True
 
+PRED_COMPARE_FILE = "data/predicted_vs_actual_scores.csv"
+
+def project_game_scores(g, sv):
+    lg = g.get("league", "")
+    c_sp = float(sv["cur_sp"]) if "cur_sp" in sv else float(g.get("current_spread", 0))
+    c_tot = float(sv["cur_tot"]) if "cur_tot" in sv else float(g.get("current_total", 0))
+    if c_tot <= 0:
+        defaults = {"NFL": 44.5, "NBA": 224.5, "NHL": 6.0, "MLB": 8.5, "NCAAF": 52.5, "NCAAB": 144.5}
+        c_tot = defaults.get(lg, 0.0)
+    if c_tot <= 0:
+        return None
+
+    # Adjust projected total & margin slightly using sharp handle-vs-ticket gaps
+    sp_gap = (sv.get("sp_m", 50) - sv.get("sp_b", 50)) / 100.0
+    tot_gap = (sv.get("tot_m", 50) - sv.get("tot_b", 50)) / 100.0
+    adj_tot = round(c_tot + (tot_gap * 4.5), 1)
+    adj_home_margin = round((-c_sp) - (sp_gap * 3.0), 1)
+
+    proj_h = round(max(0.0, (adj_tot + adj_home_margin) / 2.0), 1)
+    proj_a = round(max(0.0, (adj_tot - adj_home_margin) / 2.0), 1)
+
+    if lg == "MLB":
+        # 9 innings weighted slightly toward early/middle innings
+        w = [0.12, 0.11, 0.12, 0.12, 0.11, 0.11, 0.11, 0.10, 0.10]
+        a_segs = [round(proj_a * x, 1) for x in w]
+        h_segs = [round(proj_h * x, 1) for x in w]
+        seg_str = f"Proj Innings: Away [{'-'.join(str(x) for x in a_segs)}] vs Home [{'-'.join(str(x) for x in h_segs)}]"
+    elif lg == "NHL":
+        w = [0.30, 0.35, 0.35]
+        seg_str = " | ".join([f"P{i+1}: {round(proj_a*w[i],1)}-{round(proj_h*w[i],1)}" for i in range(3)])
+    elif lg == "NCAAB":
+        w = [0.48, 0.52]
+        seg_str = " | ".join([f"H{i+1}: {round(proj_a*w[i],1)}-{round(proj_h*w[i],1)}" for i in range(2)])
+    else:
+        w = [0.23, 0.27, 0.24, 0.26]
+        seg_str = " | ".join([f"Q{i+1}: {round(proj_a*w[i],1)}-{round(proj_h*w[i],1)}" for i in range(4)])
+
+    return {
+        "proj_a": proj_a, "proj_h": proj_h, "proj_tot": round(proj_a + proj_h, 1),
+        "seg_str": seg_str,
+        "summary": f"🔮 Model Proj: {g['away']} {proj_a} - {g['home']} {proj_h} (Total {round(proj_a + proj_h, 1)}) | {seg_str}"
+    }
+
+def log_predicted_vs_actual(games_list, store):
+    existing = pd.read_csv(PRED_COMPARE_FILE) if os.path.exists(PRED_COMPARE_FILE) else pd.DataFrame()
+    done_ids = set(existing["game_id"].astype(str)) if (not existing.empty and "game_id" in existing.columns) else set()
+    new_rows = []
+    now_ct = datetime.now(CT)
+    for idx, g in enumerate(games_list):
+        if g.get("state") != "post":
+            continue
+        gid = str(g.get("id", idx))
+        if gid in done_ids:
+            continue
+        sv = store.get(gid, {})
+        proj = project_game_scores(g, sv)
+        if not proj:
+            continue
+        a_sc, h_sc = float(g.get("a_score", 0)), float(g.get("h_score", 0))
+        act_tot = a_sc + h_sc
+        _, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g, sv)
+        new_rows.append({
+            "game_id": gid,
+            "date": now_ct.strftime("%Y-%m-%d"),
+            "league": g["league"],
+            "matchup": f"{g['away']} @ {g['home']}",
+            "pred_final": f"{proj['proj_a']}-{proj['proj_h']} (Tot {proj['proj_tot']})",
+            "actual_final": f"{int(a_sc)}-{int(h_sc)} (Tot {int(act_tot)})",
+            "total_diff_err": round(abs(act_tot - proj["proj_tot"]), 1),
+            "pred_splits": proj["seg_str"],
+            "actual_splits": g.get("linescore", ""),
+            "model_pick": best_pick,
+            "verdict": dyn_verd,
+            "sharp_gaps": f"Sp:{abs(sp_diff)}% | Tot:{abs(tot_diff)}% | ML:{abs(ml_diff)}%",
+            "pick_result": grade,
+        })
+    if new_rows:
+        pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True).to_csv(PRED_COMPARE_FILE, index=False)
+
+log_predicted_vs_actual(all_g, sp_data)
+
+PART11_DONE = True
+
+with t_games:
+    with st.expander("🔮 Model Score Projections (Final Score + Quarter / Period / Inning Breakdown)", expanded=False):
+        proj_games = [g for g in all_g if (lg_filter == "ALL" or g["league"] == lg_filter) and g["league"] in ("NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB")]
+        if not proj_games:
+            st.info("No team games in this filter.")
+        for idx_p, g in enumerate(proj_games[:30]):
+            gid = str(g.get("id", idx_p))
+            sv = sp_data.get(gid, {})
+            proj = project_game_scores(g, sv)
+            if not proj:
+                continue
+            _, best_pick, dyn_verd, dyn_prob, _, _, _, _ = evaluate_game_pick(g, sv)
+            act_ls = f"<br><span style='color:#34D399;'>✅ Actual: {g.get('a_score','0')}-{g.get('h_score','0')} | {g.get('linescore','')}</span>" if g.get("state") in ("in", "post") else ""
+            st.markdown(f"""
+            <div class='card' style='padding:10px 12px;margin-bottom:6px;'>
+                <b>{g['league']} • {g['away']} vs {g['home']}</b> &nbsp;|&nbsp; <span style='color:#38BDF8;font-weight:700;'>{dyn_verd}: {best_pick} ({dyn_prob}%)</span><br>
+                <span style='color:#FBBF24;font-size:0.86rem;font-weight:600;'>{proj['summary']}</span>{act_ls}
+            </div>
+            """, unsafe_allow_html=True)
+
+with t_track:
+    st.divider()
+    st.subheader("🔮 Predicted vs. Actual Final Score & Quarter/Period/Inning Comparison")
+    if os.path.exists(PRED_COMPARE_FILE):
+        cdf = pd.read_csv(PRED_COMPARE_FILE)
+        if not cdf.empty:
+            avg_err = round(float(cdf["total_diff_err"].mean()), 1) if "total_diff_err" in cdf.columns else 0.0
+            c_m1, c_m2 = st.columns(2)
+            c_m1.metric("Games Compared (Pred vs Actual)", len(cdf))
+            c_m2.metric("Avg Total Points/Goals/Runs Error", f"±{avg_err}")
+            st.dataframe(cdf, use_container_width=True, hide_index=True)
+            st.download_button("📥 Export Predicted vs. Actual Comparison (CSV)", cdf.to_csv(index=False), "Predicted_vs_Actual_Scores.csv", "text/csv")
+    else:
+        st.info("Completed games automatically compare Predicted vs. Actual final scores & quarter/period/inning splits here.")
+
+with st.expander("💾 Backup & Restore Predicted vs. Actual Comparison History"):
+    p_bk1, p_bk2 = st.columns(2)
+    with p_bk1:
+        if os.path.exists(PRED_COMPARE_FILE):
+            st.download_button(
+                "📥 Download Comparison History",
+                open(PRED_COMPARE_FILE).read(),
+                "predicted_vs_actual_backup.csv",
+                "text/csv",
+                use_container_width=True,
+            )
+        else:
+            st.caption("No comparison games saved yet.")
+    with p_bk2:
+        up_cmp = st.file_uploader("📤 Upload Comparison History", type=["csv"], label_visibility="collapsed")
+        if up_cmp is not None:
+            new_cdf = pd.read_csv(up_cmp)
+            old_cdf = pd.read_csv(PRED_COMPARE_FILE) if os.path.exists(PRED_COMPARE_FILE) else pd.DataFrame()
+            merged_cdf = pd.concat([old_cdf, new_cdf], ignore_index=True).drop_duplicates(subset=["game_id"])
+            merged_cdf.to_csv(PRED_COMPARE_FILE, index=False)
+            st.success("Comparison history restored!")
+            st.rerun()
+
+# === OPEN ADD-ON HOOK: Paste future modules directly below PART12_DONE = True ===
+PART12_DONE = True
+
+
+
 
 
 
