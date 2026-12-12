@@ -229,7 +229,37 @@ with t_games:
         </div>
         """, unsafe_allow_html=True)
 
-GAMES_DONE = True
+def sync_gaps_to_tracker(games_list, store):
+    if not games_list:
+        return
+    now_ct = datetime.now(CT)
+    rows = []
+    for idx, g in enumerate(games_list):
+        gid = str(g.get("id", idx))
+        sv = store.get(gid, {})
+        sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
+        tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
+        mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
+
+        sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
+        sp_side = g["away"] if sp_diff > 0 else (g["home"] if sp_diff < 0 else "Even")
+        tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
+        ml_side = g["away"] if ml_diff > 0 else (g["home"] if ml_diff < 0 else "Even")
+
+        max_gap = max(abs(sp_diff), abs(tot_diff), abs(ml_diff))
+        verd = "STRONG PLAY" if max_gap >= 15 else ("LEAN" if max_gap >= 8 else g.get("verdict", "PASS"))
+
+        rows.append({
+            "date": now_ct.strftime("%Y-%m-%d"),
+            "league": g["league"],
+            "matchup": f"{g['away']} @ {g['home']}",
+            "spread_gap": f"{abs(sp_diff)}% ({sp_side})",
+            "total_gap": f"{abs(tot_diff)}% ({tot_side})",
+            "ml_gap": f"{abs(ml_diff)}% ({ml_side})",
+            "verdict": verd,
+            "hit_prob": round(min(91.0, float(g.get("hit_prob", 52.4)) + (max_gap * 0.65)), 1),
+        })
+    pd.DataFrame(rows).to_csv(LOG_FILE, index=False)
 
 with t_props:
     st.subheader("🎯 Player Props")
@@ -248,12 +278,12 @@ with t_parlay:
     st.success(f"🎯 Combined Hit Probability: **{round(prob * 100, 1)}%**")
 
 with t_track:
-    st.subheader("📊 Full-Slate Tracker (Threshold = OFF)")
+    st.subheader("📊 Full-Slate Individual Gap Tracker (Threshold = OFF)")
     if os.path.exists(LOG_FILE):
         df = pd.read_csv(LOG_FILE)
         st.metric("Total Games Logged", len(df))
         st.dataframe(df, use_container_width=True)
-        st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
+        st.download_button("📥 Export Individual Gap Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Gaps.csv", "text/csv")
 
 st.divider()
 st.subheader("📊 All Money Splits & Live Odds Updater (Cleatz • VSiN • DK)")
@@ -265,7 +295,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     clean = re.sub(r"\s+", " ", raw_text)
 
-    # 1. Cleatz Vertical Blocks: Team [+/-Spread] Source odds [+/-ML] Bet % [B%] Handle % [H%]
     cleatz_pat = re.compile(
         r"([A-Z][a-zA-Z0-9\.\s]{2,26}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
         r"Source odds\s*([+-]\d{3,4})\s*"
@@ -309,7 +338,6 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
             store[gid] = cur
             updated_ids.add(gid)
 
-    # 2. Cleatz Total Block: Over [6.5] Source odds [+102] Bet % [66%] Handle % [89%]
     tot_pat = re.compile(
         r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
     )
@@ -337,7 +365,8 @@ with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Sp
     if st.button("⚡ Apply Pasted Splits & Odds", use_container_width=True) and raw_txt.strip():
         cnt = parse_cleatz_and_tables(raw_txt, all_g, sp_data)
         json.dump(sp_data, open(sp_file, "w"))
-        st.success(f"Updated splits & live odds for {cnt} game(s)!")
+        sync_gaps_to_tracker(all_g, sp_data)
+        st.success(f"Updated splits, odds & individual gaps for {cnt} game(s)!")
         st.rerun()
 
 with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
@@ -365,6 +394,7 @@ with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
         if st.button("💾 Save Odds & Splits to Game Card", use_container_width=True, type="primary"):
             sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm, "cur_sp": in_sp, "cur_tot": in_tot, "cur_mla": in_mla, "cur_mlh": in_mlh}
             json.dump(sp_data, open(sp_file, "w"))
+            sync_gaps_to_tracker(all_g, sp_data)
             st.rerun()
 
 
