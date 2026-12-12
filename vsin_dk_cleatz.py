@@ -170,3 +170,72 @@ def show_vsin_dk_cleatz():
 
     if shown == 0:
         st.info("No team-sport games loaded yet—tap **⚡ Scan Now** above.")
+
+def render_game_splits_drawer(g, idx=0):
+    lg = g.get("league", "")
+    if lg not in LEAGUES:
+        return
+    gid = str(g.get("id", idx))
+    away_name = g.get("away", "Away")
+    home_name = g.get("home", "Home")
+    manual = load_manual()
+
+    feed_map = pull_vsin_dk_cleatz_only(lg)
+    matched = next((v for k, v in feed_map.items() if k in away_name.lower() or away_name.lower().split()[-1] in k), None)
+
+    if matched:
+        src_label = matched["source"]
+        sb_a, sm_val, tb_a, tm_val, mb_a, mm_val = matched["sp_b"], matched["sp_m"], matched["tot_b"], matched["tot_m"], matched["ml_b"], matched["ml_m"]
+    else:
+        src_label = "VSiN / DK / Cleatz"
+        sb_a, sm_val, tb_a, tm_val, mb_a, mm_val = 50, 50, 50, 50, 50, 50
+
+    if gid in manual:
+        sv = manual[gid]
+        src_label = "MANUAL"
+        sb_a, sm_val, tb_a, tm_val, mb_a, mm_val = sv["sp_b"], sv["sp_m"], sv["tot_b"], sv["tot_m"], sv["ml_b"], sv["ml_m"]
+
+    max_gap = max(abs(sb_a - sm_val), abs(tb_a - tm_val), abs(mb_a - mm_val))
+    badge = f"🔥 {max_gap}% SHARP GAP" if max_gap >= 15 else f"{max_gap}% Gap"
+
+    with st.expander(f"📊 {away_name} vs {home_name} — Tickets % vs. Money ($) % • {badge} [{src_label}]"):
+        for label, b_a, m_a in [("Spread", sb_a, sm_val), ("Total (O/U)", tb_a, tm_val), ("Moneyline", mb_a, mm_val)]:
+            b_h, m_h = 100 - b_a, 100 - m_a
+            gap = abs(b_a - m_a)
+            tag = f"🔥 {gap}% GAP" if gap >= 15 else f"{gap}% Gap"
+            st.markdown(f"""
+            <div style="margin:6px 0 10px 0; font-size:0.84rem;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span><b>{label} Tickets ({away_name}):</b> {b_a}% / {b_h}%</span>
+                    <span><b>Money ($):</b> {m_a}% / {m_h}% ({tag})</span>
+                </div>
+                <div style="width:100%; height:10px; background:#1E293B; border-radius:99px; overflow:hidden; display:flex; margin-top:3px;">
+                    <div style="background:#38BDF8; height:100%; width:{m_a}%"></div>
+                    <div style="background:#818CF8; height:100%; width:{m_h}%"></div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown(f"**✏️ Manual Entry ({away_name} / Over % — Home / Under auto-calculates):**")
+        c1, c2 = st.columns(2)
+        with c1:
+            in_sp_b = st.number_input("Spread Tickets %", 0, 100, int(sb_a), key=f"g_spb_{gid}_{idx}")
+            in_tot_b = st.number_input("Over Tickets %", 0, 100, int(tb_a), key=f"g_totb_{gid}_{idx}")
+            in_ml_b = st.number_input("ML Tickets %", 0, 100, int(mb_a), key=f"g_mlb_{gid}_{idx}")
+        with c2:
+            in_sp_m = st.number_input("Spread Money ($) %", 0, 100, int(sm_val), key=f"g_spm_{gid}_{idx}")
+            in_tot_m = st.number_input("Over Money ($) %", 0, 100, int(tm_val), key=f"g_totm_{gid}_{idx}")
+            in_ml_m = st.number_input("ML Money ($) %", 0, 100, int(mm_val), key=f"g_mlm_{gid}_{idx}")
+
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("💾 Save Splits", key=f"g_save_{gid}_{idx}", use_container_width=True):
+                manual[gid] = {"sp_b": in_sp_b, "sp_m": in_sp_m, "tot_b": in_tot_b, "tot_m": in_tot_m, "ml_b": in_ml_b, "ml_m": in_ml_m}
+                save_manual(manual)
+                st.rerun()
+        with b2:
+            if st.button("🔄 Reset Auto", key=f"g_rst_{gid}_{idx}", use_container_width=True):
+                manual.pop(gid, None)
+                save_manual(manual)
+                st.rerun()
+
