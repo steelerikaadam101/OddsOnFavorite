@@ -1,7 +1,7 @@
 import os, json
 import pandas as pd
 import streamlit as st
-from scanner import run_scan, american_to_prob
+from scanner import run_scan, american_to_prob, save_manual_splits
 
 st.set_page_config(page_title="OddsOnFavorite", page_icon="💵", layout="centered")
 
@@ -66,6 +66,15 @@ if not is_owner and not st.session_state.get("unlocked", False):
             st.error("Invalid 4-digit PIN.")
     st.stop()
 
+def render_split_bars(split_bundle):
+    for idx_lbl, key_lbl in [("#1 VSiN (Circa)", "vsin"), ("#2 Cleatz", "cleatz"), ("#3 DraftKings", "dk")]:
+        sp = split_bundle.get(key_lbl, {})
+        if sp.get("live"):
+            st.markdown(f"🟢 **{idx_lbl}** — {sp['side']}: Bets `{sp['bet_pct']}%` vs Money `{sp['money_pct']}%` (**Gap: `{sp['gap']:+d}%`**)")
+            st.markdown(f'<div class="gap-bar-bg"><div class="gap-bar-fill" style="width:{min(100, max(5, sp["money_pct"]))}%"></div></div>', unsafe_allow_html=True)
+        else:
+            st.markdown(f"🟡 **{idx_lbl}** — *Awaiting live split (use 📋 Smart Paste Splits above if site blocked cloud scan)*")
+
 col1, col2 = st.columns([2, 1])
 with col1:
     league_filter = st.selectbox("League", ["ALL", "NFL", "NBA", "NHL", "NCAAB", "NCAAF", "MLB", "UFC", "TENNIS", "GOLF"], label_visibility="collapsed")
@@ -73,6 +82,15 @@ with col2:
     if st.button("⚡ Scan Now", use_container_width=True):
         with st.spinner("Scanning live odds, splits & injuries..."):
             run_scan(manual=True)
+        st.rerun()
+
+with st.expander("📋 Smart Paste Splits (100% Exact Override for VSiN / Cleatz / DraftKings)"):
+    paste_src = st.selectbox("Select Split Source", ["vsin", "cleatz", "dk"], format_func=lambda x: {"vsin": "#1 VSiN (Circa)", "cleatz": "#2 Cleatz", "dk": "#3 DraftKings"}[x])
+    raw_paste = st.text_area("Copy & paste any table or text from that split site:", height=110, placeholder="Paste VSiN, Cleatz, or DraftKings splits here...")
+    if st.button("Apply & Recalculate Gaps", use_container_width=True):
+        matched = save_manual_splits(paste_src, raw_paste)
+        run_scan(manual=False)
+        st.success(f"Parsed {matched} team split rows and updated all game verdicts!")
         st.rerun()
 
 SLATE_FILE = "data/live_slate.json"
@@ -122,16 +140,15 @@ with tab_games:
             with m1:
                 st.write(f"**Verdict:** {g['spread_verdict']} ({g['hit_prob']}% Est. Hit Prob)")
                 st.write(g["spread_reason"])
-                for idx_lbl, key_lbl in [("#1 VSiN (Circa)", "vsin"), ("#2 Cleatz", "cleatz"), ("#3 DraftKings", "dk")]:
-                    sp = g["splits"][key_lbl]
-                    st.markdown(f"**{idx_lbl}** — {sp['side']}: Bets `{sp['bet_pct']}%` vs Money `{sp['money_pct']}%` (**Gap: `{sp['gap']:+d}%`**)")
-                    st.markdown(f'<div class="gap-bar-bg"><div class="gap-bar-fill" style="width:{min(100, max(5, sp["money_pct"]))}%"></div></div>', unsafe_allow_html=True)
+                render_split_bars(g.get("splits", {}))
             with m2:
                 st.write(f"**Verdict:** {g['total_verdict']} • Open: `{g['open_total']}` → Now: `{g['current_total']}`")
                 st.write(g["total_reason"])
+                render_split_bars(g.get("total_splits", g.get("splits", {})))
             with m3:
                 st.write(f"**Verdict:** {g['ml_verdict']} • Away `{g['ml_away']:+d}` | Home `{g['ml_home']:+d}`")
                 st.write(g["ml_reason"])
+                render_split_bars(g.get("ml_splits", g.get("splits", {})))
 
             if g.get("goalies"):
                 gl = g["goalies"]
@@ -175,6 +192,8 @@ with tab_tracker:
         st.download_button("📥 Export Full Tracker (CSV)", df.to_csv(index=False), "OddsOnFavorite_Tracker.csv", "text/csv", use_container_width=True)
     else:
         st.info("Your full-slate tracker will appear automatically right after your first scan!")
+
+        
 
 
 
