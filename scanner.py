@@ -95,6 +95,39 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
         return []
     games = []
     for ev in r.json().get("events", []):
+        if league_key == "GOLF":
+            comp = (ev.get("competitions") or [{}])[0]
+            competitors = comp.get("competitors", [])
+            if not competitors:
+                continue
+            top_players = []
+            for idx_p, p in enumerate(competitors[:12], start=1):
+                ath = p.get("athlete") or {}
+                p_name = ath.get("displayName", f"Golfer {idx_p}")
+                sc = p.get("score", "E")
+                top_players.append({"rank": idx_p, "name": p_name, "score": str(sc)})
+            p1 = top_players[0]["name"] if len(top_players) > 0 else "Tournament Field"
+            p2 = top_players[1]["name"] if len(top_players) > 1 else "Top Contenders"
+            start_ct = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(CT)
+            mins_to_start = (start_ct - now_ct).total_seconds() / 60.0
+            games.append({
+                "game_id": ev["id"], "league": "GOLF",
+                "away": ev.get("name", "PGA Tour Event"), "home": f"Leader: {p1}",
+                "away_abbr": "PGA", "home_abbr": p1.split()[-1].upper()[:4],
+                "away_record": f"Field: {len(competitors)}", "home_record": top_players[0]["score"],
+                "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
+                "mins_to_start": round(mins_to_start, 1),
+                "status": ev.get("status", {}).get("type", {}).get("state", "pre"),
+                "away_score": 0, "home_score": 0,
+                "away_linescores": [], "home_linescores": [],
+                "matchup_tag": "PGA TOURNAMENT • OUTRIGHT / TOP-10 / H2H",
+                "weather": {"tag": "OUTDOOR • COURSE WIND / TEE TIMES"},
+                "espn_spread": 0.0, "espn_total": 70.5,
+                "golf_leaderboard": top_players,
+                "injuries": [], "goalies": {},
+            })
+            continue
+
         for comp in ev.get("competitions", []):
             competitors = comp.get("competitors", [])
             if len(competitors) < 2:
@@ -114,6 +147,9 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
             if league_key == "UFC":
                 sched_rds = comp.get("format", {}).get("regulation", {}).get("periods", 3)
                 matchup_tag = f"UFC • {sched_rds}-ROUND BOUT"
+            elif league_key == "TENNIS":
+                surf = comp.get("venue", {}).get("surface", "HARD COURT")
+                matchup_tag = f"ATP / WTA • {str(surf).upper()}"
             elif neutral:
                 matchup_tag = "NEUTRAL SITE"
             elif h_div and a_div and h_div == a_div:
@@ -129,7 +165,8 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
             espn_odds = (comp.get("odds") or [{}])[0]
             games.append({
                 "game_id": comp.get("id", ev["id"]), "league": league_key, "away": a_name, "home": h_name,
-                "away_abbr": a_obj.get("abbreviation", a_name[:3].upper()), "home_abbr": h_obj.get("abbreviation", h_name[:3].upper()),
+                "away_abbr": a_obj.get("abbreviation", a_name.split()[-1].upper()[:4]),
+                "home_abbr": h_obj.get("abbreviation", h_name.split()[-1].upper()[:4]),
                 "away_record": a_rec, "home_record": h_rec, "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
                 "mins_to_start": round(mins_to_start, 1), "status": comp.get("status", ev.get("status", {})).get("type", {}).get("state", "pre"),
                 "away_score": int(away.get("score", 0) or 0), "home_score": int(home.get("score", 0) or 0),
@@ -137,7 +174,7 @@ def fetch_espn_scoreboard(league_key, espn_path, now_ct):
                 "home_linescores": [ls.get("value", 0) for ls in home.get("linescores", [])],
                 "matchup_tag": matchup_tag, "weather": {"tag": "OCTAGON / INDOOR" if league_key == "UFC" else ("DOME / INDOOR" if indoor else "OUTDOOR • CLEAR")},
                 "espn_spread": espn_odds.get("spread"), "espn_total": espn_odds.get("overUnder"),
-                "injuries": [] if league_key == "UFC" else fetch_game_injuries(espn_path, ev["id"]),
+                "injuries": [] if league_key in ("UFC", "TENNIS") else fetch_game_injuries(espn_path, ev["id"]),
                 "goalies": fetch_nhl_goalies(h_name, a_name) if league_key == "NHL" else {},
             })
     return games
@@ -174,7 +211,7 @@ def fetch_odds_api(odds_sport_key):
     api_key = get_api_key()
     if not api_key:
         return {}
-    mkts = "h2h,totals" if "mma" in odds_sport_key else "h2h,spreads,totals"
+    mkts = "h2h" if "golf" in odds_sport_key else ("h2h,totals" if "mma" in odds_sport_key else "h2h,spreads,totals")
     r = safe_get(f"{ODDS_BASE}/{odds_sport_key}/odds", {"apiKey": api_key, "regions": "us,us2", "markets": mkts, "oddsFormat": "american"})
     if not r:
         return {}
@@ -227,24 +264,30 @@ def american_to_prob(odds):
     if odds is None:
         return 50.0
     return round((-odds) / (-odds + 100) * 100, 1) if odds < 0 else round(100 / (odds + 100) * 100, 1)
-
 def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
     prev = prior_slate.get(game["game_id"], {})
-    is_ufc = (game["league"] == "UFC")
-    default_rounds = 4.5 if "5-ROUND" in game["matchup_tag"] else 2.5
-    default_totals = {"NHL": 6.0, "MLB": 8.5, "NFL": 44.5, "NCAAF": 51.5, "NBA": 224.5, "NCAAB": 144.5, "UFC": default_rounds}
+    lg = game["league"]
+    is_ufc = (lg == "UFC")
+    is_tennis = (lg == "TENNIS")
+    is_golf = (lg == "GOLF")
 
-    best_spread = 0.0 if is_ufc else (game.get("espn_spread") if game.get("espn_spread") is not None else (-1.5 if game["league"] in ("NHL", "MLB") else -3.0))
-    best_total = game.get("espn_total") if game.get("espn_total") is not None else default_totals.get(game["league"], 0.0)
-    best_ml_away, best_ml_home, best_book = +135, -160, "ESPN / Consensus"
+    default_rounds = 4.5 if "5-ROUND" in game["matchup_tag"] else 2.5
+    default_totals = {"NHL": 6.0, "MLB": 8.5, "NFL": 44.5, "NCAAF": 51.5, "NBA": 224.5, "NCAAB": 144.5, "UFC": default_rounds, "TENNIS": 22.5, "GOLF": 70.5}
+    default_spread = 0.0 if (is_ufc or is_golf) else (-2.5 if is_tennis else (-1.5 if lg in ("NHL", "MLB") else -3.0))
+
+    best_spread = game.get("espn_spread") if game.get("espn_spread") is not None else default_spread
+    best_total = game.get("espn_total") if game.get("espn_total") is not None else default_totals.get(lg, 0.0)
+    best_ml_away = +120 if is_tennis else (+135 if is_ufc else +115)
+    best_ml_home = +650 if is_golf else (-145 if is_tennis else (-160 if is_ufc else -135))
+    best_book = "ESPN / Consensus"
 
     for bk in ["circa", "draftkings", "fanduel", "betmgm", "caesars"]:
         if bk in odds_books:
             best_book = bk.upper()
-            if "spreads" in odds_books[bk] and not is_ufc:
+            if "spreads" in odds_books[bk] and not (is_ufc or is_golf):
                 outs = odds_books[bk]["spreads"]
                 best_spread = next((o for o in outs if o["name"] == game["home"]), outs[0]).get("point", best_spread)
-            if "totals" in odds_books[bk]:
+            if "totals" in odds_books[bk] and not is_golf:
                 outs = odds_books[bk]["totals"]
                 best_total = next((o for o in outs if o["name"] == "Over"), outs[0]).get("point", best_total)
             if "h2h" in odds_books[bk]:
@@ -258,17 +301,17 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
     open_ml_away = prev.get("open_ml_away", best_ml_away)
     open_ml_home = prev.get("open_ml_home", best_ml_home)
 
-    sp_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "ml" if is_ufc else "spread") for src in ("vsin", "cleatz", "dk")}
+    sp_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "ml" if (is_ufc or is_golf) else "spread") for src in ("vsin", "cleatz", "dk")}
     tot_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "total") for src in ("vsin", "cleatz", "dk")}
     ml_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "ml") for src in ("vsin", "cleatz", "dk")}
 
     max_gap = max(sp_splits["vsin"]["gap"], sp_splits["cleatz"]["gap"], sp_splits["dk"]["gap"])
     star_inj = any(i["impact"] == "HIGH STAR IMPACT" and i["status"] in ("OUT", "QUESTIONABLE") for i in game["injuries"])
-    goalie_warn = game["league"] == "NHL" and game["goalies"].get("home_status") == "UNCONFIRMED"
+    goalie_warn = lg == "NHL" and game["goalies"].get("home_status") == "UNCONFIRMED"
 
     if star_inj or goalie_warn:
         verdict, reason = "ALERT / WAIT", f"Injury/Goalie flag active despite {max_gap:+d}% gap. Wait for warmup confirmation."
-    elif sp_splits["vsin"]["gap"] >= 20 and (best_ml_home != open_ml_home if is_ufc else best_spread != open_spread):
+    elif sp_splits["vsin"]["gap"] >= 20 and (best_ml_home != open_ml_home if (is_ufc or is_golf) else best_spread != open_spread):
         verdict, reason = "STRONG PLAY", f"#1 VSiN (Circa) {sp_splits['vsin']['gap']:+d}% sharp gap on {sp_splits['vsin']['side']} + confirmed steam on {best_book}."
     elif max_gap >= 15:
         verdict, reason = "LEAN", f"Positive {max_gap:+d}% sharp handle gap detected on {sp_splits['vsin']['side']} ({best_book})."
@@ -276,6 +319,7 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
         verdict, reason = "PASS", "No strong sharp handle divergence yet (or paste splits above if source blocked)."
 
     hit_prob = min(88.0, max(51.0, round(52.4 + (max_gap * 0.45), 1)))
+    unit_lbl = "Rounds" if is_ufc else ("Games" if is_tennis else ("Round Score" if is_golf else "Total"))
     return {
         **game, "open_spread": open_spread, "current_spread": best_spread,
         "open_total": open_total, "current_total": best_total,
@@ -284,7 +328,7 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
         "splits": sp_splits, "total_splits": tot_splits, "ml_splits": ml_splits,
         "max_gap": max_gap, "spread_verdict": verdict, "spread_reason": reason,
         "total_verdict": "LEAN OVER" if best_total > open_total else ("LEAN UNDER" if best_total < open_total else "PASS"),
-        "total_reason": f"{'Rounds' if is_ufc else 'Total'} opened {open_total}, now {best_total}. Weather: {game['weather']['tag']}.",
+        "total_reason": f"{unit_lbl} opened {open_total}, now {best_total}. Weather: {game['weather']['tag']}.",
         "ml_verdict": "LEAN ML" if max_gap >= 15 and not star_inj else "PASS",
         "ml_reason": f"{game['away_abbr']} ML: {open_ml_away:+d} -> {best_ml_away:+d} ({american_to_prob(best_ml_away)}%) | {game['home_abbr']} ML: {open_ml_home:+d} -> {best_ml_home:+d} ({american_to_prob(best_ml_home)}%).",
         "hit_prob": hit_prob, "locked_1hr": (0 <= game["mins_to_start"] <= 65) or prev.get("locked_1hr", False),
