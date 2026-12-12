@@ -196,4 +196,72 @@ def run_scan():
             away = ev.get("away_team") or ("PGA Tour" if lg_code == "GOLF" else "Opponent")
             c_sp, c_tot, c_ml_h, c_ml_a = parse_book_markets(ev, lg_code)
 
+            old = prev_games.get(gid, {})
+            o_sp = old.get("open_spread", c_sp)
+            o_tot = old.get("open_total", c_tot)
+            o_ml_h = old.get("open_ml_home", c_ml_h)
+            o_ml_a = old.get("open_ml_away", c_ml_a)
+
+            commence_str = ev.get("commence_time", "")
+            locked_1hr = False
+            start_ct_str = "Today"
+            if commence_str:
+                try:
+                    dt_utc = datetime.fromisoformat(commence_str.replace("Z", "+00:00"))
+                    dt_ct = dt_utc.astimezone(CT)
+                    start_ct_str = dt_ct.strftime("%a %I:%M %p CT")
+                    mins_to_start = (dt_ct - now_ct).total_seconds() / 60.0
+                    locked_1hr = (0 <= mins_to_start <= 60)
+                except Exception:
+                    pass
+
+            verdict, hit_prob, reason = evaluate_signal(lg_code, o_sp, c_sp, o_tot, c_tot, c_ml_h, c_ml_a)
+            ext = espn_extras.get(f"{away}@{home}", {})
+            if lg_code == "GOLF" and espn_extras:
+                ext = next(iter(espn_extras.values()))
+
+            tag = "5-ROUND MAIN" if lg_code == "UFC" else ("PGA TOURNAMENT" if lg_code == "GOLF" else "FULL SLATE")
+            all_games.append({
+                "id": gid, "league": lg_code, "home": home, "away": away,
+                "home_abbr": home[:3].upper(), "away_abbr": away[:3].upper(),
+                "home_record": ext.get("home_record", ""), "away_record": ext.get("away_record", ""),
+                "home_linescores": ext.get("home_linescores", []), "away_linescores": ext.get("away_linescores", []),
+                "golf_leaderboard": ext.get("golf_leaderboard", []),
+                "start_ct": start_ct_str, "locked_1hr": locked_1hr,
+                "open_spread": o_sp, "current_spread": c_sp,
+                "open_total": o_tot, "current_total": c_tot,
+                "open_ml_home": o_ml_h, "ml_home": c_ml_h,
+                "open_ml_away": o_ml_a, "ml_away": c_ml_a,
+                "spread_verdict": verdict,
+                "total_verdict": "LEAN OVER" if c_tot > o_tot else ("LEAN UNDER" if c_tot < o_tot else "PASS"),
+                "ml_verdict": verdict, "hit_prob": hit_prob,
+                "max_gap": int(abs(c_sp - o_sp) * 8),
+                "spread_reason": reason,
+                "total_reason": f"Total opened {o_tot}, currently {c_tot}.",
+                "ml_reason": f"Moneyline implied {max(american_to_prob(c_ml_h), american_to_prob(c_ml_a))}%.",
+                "matchup_tag": tag, "weather": {"tag": "Dome / Clear"},
+                "splits": {"available": False}, "injuries": [],
+            })
+
+    slate_payload = {"updated_ct": now_ct.strftime("%b %d • %I:%M %p CT"), "scanned_ts": now_ct.timestamp(), "games": all_games, "counts": counts}
+    with open(SLATE_FILE, "w") as f:
+        json.dump(slate_payload, f, indent=2)
+
+    if all_games:
+        rows = [{"date": now_ct.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}", "max_gap": g["max_gap"], "spread_result": g["spread_verdict"], "total_result": g["total_verdict"], "ml_result": g["ml_verdict"], "graded": False} for g in all_games]
+        new_df = pd.DataFrame(rows)
+        combined = pd.concat([pd.read_csv(LOG_FILE), new_df], ignore_index=True).drop_duplicates(subset=["date", "league", "matchup"], keep="last") if os.path.exists(LOG_FILE) else new_df
+        combined.to_csv(LOG_FILE, index=False)
+
+    return slate_payload
+
+def scan_player_props(games):
+    now_ct = datetime.now(CT)
+    props_out = json.load(open(PROPS_FILE)).get("props", []) if os.path.exists(PROPS_FILE) else []
+    payload = {"updated_ct": now_ct.strftime("%b %d • %I:%M %p CT"), "props": props_out}
+    with open(PROPS_FILE, "w") as f:
+        json.dump(payload, f, indent=2)
+    return payload
+
+
 
