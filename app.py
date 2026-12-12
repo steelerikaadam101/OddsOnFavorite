@@ -606,24 +606,6 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
             st.rerun()
 
 PART6_DONE = True
-
-def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
-    diff = mon_a - tix_a
-    gap = abs(diff)
-    lean = side_a if diff > 0 else side_h
-    a_lbl = side_a.split()[-1]
-    h_lbl = side_h.split()[-1]
-    if gap >= 15:
-        tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
-    elif gap >= 8:
-        tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
-    else:
-        tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
-    return (
-        f"<div><b>{name}:</b> {a_lbl} {tix_a}% Tix / {mon_a}% $ &nbsp;•&nbsp; "
-        f"{h_lbl} {100-tix_a}% Tix / {100-mon_a}% $ &nbsp;|&nbsp; {tag}</div>"
-    )
-
 def smart_match_team(raw_name, games_list):
     tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", raw_name.strip(), flags=re.I).strip().lower()
     tk = tk.replace("’", "'")
@@ -646,16 +628,19 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
     norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
     lines = [ln.strip() for ln in norm_txt.splitlines() if ln.strip()]
 
-    # Group stacked cell lines into horizontal rows (stopping immediately at the next team/header)
     rows = []
     cur_row = []
+    headers = {"moneyline", "spread", "total", "puck line", "point spread", "run line", "selection", "odds", "handle", "bets", "gap"}
     for ln in lines:
-        is_header = ln.lower() in ("moneyline", "spread", "total", "puck line", "point spread", "run line", "selection", "odds", "handle", "bets", "gap")
-        starts_with_team = bool(re.match(r"^[A-Z][a-zA-Z0-9\.'’&\-\s]{2,}", ln)) and not ln.lower().startswith(("source odds", "bet %", "handle %"))
-        if is_header:
+        low = ln.lower()
+        if low in headers:
             if cur_row: rows.append(" ".join(cur_row)); cur_row = []
             continue
-        if starts_with_team and cur_row:
+        is_new_item = (
+            low.startswith("over ") or low.startswith("under ") or
+            (bool(re.match(r"^[A-Z][a-zA-Z0-9\.'’&\-\s]{2,}", ln)) and not low.startswith(("source odds", "bet %", "handle %")))
+        )
+        if is_new_item and cur_row:
             rows.append(" ".join(cur_row))
             cur_row = [ln]
         else:
@@ -665,7 +650,7 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
 
     last_gid = None
     for r_str in rows:
-        # Check Total Row first: Over 215.5 [-111] 73% 59%
+        # 1. Total Over Row: Over 215.5 [-111] 73% 59%
         tm = re.match(r"^Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str, flags=re.I)
         if tm and last_gid:
             tot_num, th_pct, tb_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
@@ -675,7 +660,17 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
             updated_ids.add(last_gid)
             continue
 
-        # Team Row (strictly left-to-right): Team [+/-Spread] [+/-Odds] Handle% Bets%
+        # 2. Total Under Row: Under 215.5 [-109] 27% 41%
+        um = re.match(r"^Under\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str, flags=re.I)
+        if um and last_gid:
+            tot_num, uh_pct, ub_pct = float(um.group(1)), int(um.group(2)), int(um.group(3))
+            cur = store.get(last_gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+            cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, 100 - ub_pct, 100 - uh_pct
+            store[last_gid] = cur
+            updated_ids.add(last_gid)
+            continue
+
+        # 3. Team Row (strictly left-to-right): Team [+/-Spread] [+/-Odds] Handle% Bets%
         rm = re.match(r"^([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str)
         if not rm:
             continue
