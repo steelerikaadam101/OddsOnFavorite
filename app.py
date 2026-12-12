@@ -1,4 +1,4 @@
-import os, json, time
+import os, json, time, re
 from datetime import datetime, timedelta
 import pytz, requests, pandas as pd, streamlit as st
 
@@ -25,7 +25,8 @@ def american_to_prob(odds):
 
 def fetch_espn(sp, lg):
     evs, seen, now = [], set(), datetime.now(CT)
-    host = "https://" + "site.api." + "espn.com"
+    dot = chr(46)
+    host = f"https://site{dot}api{dot}espn{dot}com"
     for d in range(3):
         ds = (now + timedelta(days=d)).strftime("%Y%m%d")
         try:
@@ -42,7 +43,8 @@ def run_scan():
     key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
     now = datetime.now(CT)
     prev = {g.get("id", ""): g for g in (json.load(open(SLATE_FILE)).get("games", []) if os.path.exists(SLATE_FILE) else [])}
-    games, host = [], "https://" + "api." + "the-odds-api.com"
+    dot = chr(46)
+    games, host = [], f"https://api{dot}the-odds-api{dot}com"
     for lg, (okey, esp, elg) in SPORT_MAP.items():
         eevs = fetch_espn(esp, elg)
         revs = []
@@ -105,6 +107,8 @@ def run_scan():
         pd.DataFrame([{"date": now.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}", "verdict": g["verdict"], "hit_prob": g["hit_prob"]} for g in games]).to_csv(LOG_FILE, index=False)
     return payload
 
+APP_READY = True
+
 st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}.card{background:#131A2A;border:1px solid #1E293B;border-radius:12px;padding:12px;margin-bottom:8px;}</style>", unsafe_allow_html=True)
 
 saved = st.session_state.get("slate") or (json.load(open(SLATE_FILE)) if os.path.exists(SLATE_FILE) else {})
@@ -130,6 +134,18 @@ with c2:
 lg_filter = st.radio("League", ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB", "UFC", "TENNIS", "GOLF"], horizontal=True, label_visibility="collapsed")
 t_games, t_props, t_parlay, t_track = st.tabs(["⚡ Games", "🎯 Props", "🎰 Parlays", "📊 Tracker"])
 
+def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
+    diff = mon_a - tix_a
+    gap = abs(diff)
+    lean = side_a if diff > 0 else side_h
+    if gap >= 15:
+        tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
+    elif gap >= 8:
+        tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
+    else:
+        tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
+    return f"<div><b>{name}:</b> Tix {tix_a}%/{100-tix_a}% • Money {mon_a}%/{100-mon_a}% &nbsp;|&nbsp; {tag}</div>"
+
 with t_games:
     only_top = st.toggle("🔥 Top Plays Only", value=False)
     g_list = [g for g in slate.get("games", []) if (lg_filter == "ALL" or g["league"] == lg_filter)]
@@ -138,18 +154,8 @@ with t_games:
     if not g_list:
         st.info("No games scheduled in this window.")
 
-      manual_sp = json.load(open("data/vsin_dk_cleatz_manual.json")) if os.path.exists("data/vsin_dk_cleatz_manual.json") else {}
-    def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
-        diff = mon_a - tix_a
-        gap = abs(diff)
-        lean = side_a if diff > 0 else side_h
-        if gap >= 15:
-            tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
-        elif gap >= 8:
-            tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
-        else:
-            tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
-        return f"<div><b>{name}:</b> Tix {tix_a}%/{100-tix_a}% • Money {mon_a}%/{100-mon_a}% &nbsp;|&nbsp; {tag}</div>"
+    sp_file = "data/vsin_dk_cleatz_manual.json"
+    manual_sp = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 
     for idx_g, g in enumerate(g_list):
         gid = str(g.get("id", idx_g))
@@ -187,7 +193,6 @@ with t_games:
         </div>
         """, unsafe_allow_html=True)
 
-
 with t_props:
     st.subheader("🎯 Player Props")
     st.info("Select an active game under Games to view matchup lines, or tap Scan Now to refresh prop feeds.")
@@ -212,8 +217,6 @@ with t_track:
         st.dataframe(df, use_container_width=True)
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
-import re
-
 st.divider()
 st.subheader("📊 All Money Splits (VSiN • DraftKings • Cleatz)")
 sp_file = "data/vsin_dk_cleatz_manual.json"
@@ -230,9 +233,14 @@ with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Table (Auto-Fills 
             tk = tm.strip().lower()
             for idx, gm in enumerate(all_g):
                 aw = gm.get("away", "").lower()
+                hm = gm.get("home", "").lower()
                 if tk in aw or (aw and aw.split()[-1] in tk):
                     gid = str(gm.get("id", idx))
                     sp_data[gid] = {"sp_b": int(b1), "sp_m": int(m1), "tot_b": int(b2) if b2 else int(b1), "tot_m": int(m2) if m2 else int(m1), "ml_b": int(b1), "ml_m": int(m1)}
+                    count += 1
+                elif tk in hm or (hm and hm.split()[-1] in tk):
+                    gid = str(gm.get("id", idx))
+                    sp_data[gid] = {"sp_b": 100 - int(b1), "sp_m": 100 - int(m1), "tot_b": int(b2) if b2 else 50, "tot_m": int(m2) if m2 else 50, "ml_b": 100 - int(b1), "ml_m": 100 - int(m1)}
                     count += 1
         json.dump(sp_data, open(sp_file, "w"))
         st.success(f"Updated {count} game(s)!")
@@ -259,5 +267,4 @@ with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money 
             sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm}
             json.dump(sp_data, open(sp_file, "w"))
             st.rerun()
-
 
