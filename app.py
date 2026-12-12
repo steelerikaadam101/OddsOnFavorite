@@ -208,7 +208,7 @@ with tab_games:
                         hp = h_ls[s_i - 1] if (s_i - 1) < len(h_ls) else "—"
                         st.markdown(f"• **Set {s_i}:** {g['away_abbr']} `{ap}` vs {g['home_abbr']} `{hp}`")
 
-                                else:
+        else:
             with st.expander(f"Open {g['away_abbr']} vs {g['home_abbr']} Breakdown (1→2→3 Gaps, Quarters & Injuries)"):
                 m1, m2, m3, m4 = st.tabs(["Spread", "Total", "Moneyline", "⏱️ Quarters / Periods"])
                 with m1:
