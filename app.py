@@ -256,60 +256,88 @@ with t_track:
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
 st.divider()
-st.subheader("📊 All Money Splits & Live Odds Updater (VSiN • DK • Cleatz)")
+st.subheader("📊 All Money Splits & Live Odds Updater (Cleatz • VSiN • DK)")
 sp_file = "data/vsin_dk_cleatz_manual.json"
 sp_data = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 all_g = slate.get("games", [])
 
-def extract_pasted_odds(snippet, is_away):
-    out = {}
-    sp_m = re.search(r"(?<!\d)([+-]\d{1,2}(?:\.5)?)(?!\d|%)", snippet)
-    tot_m = re.search(r"(?:[OUou]\s*)?(\d{2,3}(?:\.5)?)(?!\d|%)", snippet)
-    mls = re.findall(r"(?<!\d)([+-]\d{3,4})(?!\d|%)", snippet)
-    if sp_m:
-        val = float(sp_m.group(1))
-        out["cur_sp"] = -val if is_away else val
-    if tot_m:
-        tv = float(tot_m.group(1))
-        if 25.0 <= tv <= 300.0:
-            out["cur_tot"] = tv
-    if len(mls) >= 2:
-        out["cur_mla"] = int(mls[0])
-        out["cur_mlh"] = int(mls[1])
-    elif len(mls) == 1:
-        if is_away: out["cur_mla"] = int(mls[0])
-        else: out["cur_mlh"] = int(mls[0])
-    return out
+def parse_cleatz_and_tables(raw_text, games_list, store):
+    updated_ids = set()
+    clean = re.sub(r"\s+", " ", raw_text)
 
-with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Table (Updates Splits + Odds)"):
-    raw_txt = st.text_area("Copy & paste splits text from VSiN, DK Network, or Cleatz here:", height=95)
+    # 1. Cleatz Vertical Blocks: Team [+/-Spread] Source odds [+/-ML] Bet % [B%] Handle % [H%]
+    cleatz_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.\s]{2,26}?)\s*([+-]\d{1,2}(?:\.5)?)?\s*"
+        r"Source odds\s*([+-]\d{3,4})\s*"
+        r"Bet %\s*(\d{1,3})%\s*"
+        r"Handle %\s*(\d{1,3})%"
+    )
+    for m in cleatz_pat.finditer(clean):
+        tm_raw = m.group(1).strip()
+        for prefix in ("Moneyline ", "Puck Line ", "Point Spread ", "Run Line ", "Spread "):
+            if tm_raw.startswith(prefix):
+                tm_raw = tm_raw[len(prefix):].strip()
+        tk = tm_raw.lower()
+        sp_str = m.group(2)
+        odds_val = int(m.group(3))
+        bet_pct = int(m.group(4))
+        han_pct = int(m.group(5))
+
+        for idx, gm in enumerate(games_list):
+            aw = gm.get("away", "").lower()
+            hm = gm.get("home", "").lower()
+            is_aw = bool(tk and (tk in aw or (aw and aw.split()[-1] in tk)))
+            is_hm = bool(tk and (tk in hm or (hm and hm.split()[-1] in tk)))
+            if not (is_aw or is_hm):
+                continue
+            gid = str(gm.get("id", idx))
+            cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+            if sp_str:
+                sp_num = float(sp_str)
+                cur["cur_sp"] = -sp_num if is_aw else sp_num
+                cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+                cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+            else:
+                if is_aw:
+                    cur["cur_mla"] = odds_val
+                    cur["ml_b"] = bet_pct
+                    cur["ml_m"] = han_pct
+                else:
+                    cur["cur_mlh"] = odds_val
+                    cur["ml_b"] = 100 - bet_pct
+                    cur["ml_m"] = 100 - han_pct
+            store[gid] = cur
+            updated_ids.add(gid)
+
+    # 2. Cleatz Total Block: Over [6.5] Source odds [+102] Bet % [66%] Handle % [89%]
+    tot_pat = re.compile(
+        r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
+    )
+    for tm in tot_pat.finditer(clean):
+        tot_num = float(tm.group(1))
+        tb_pct = int(tm.group(2))
+        th_pct = int(tm.group(3))
+        before = clean[max(0, tm.start() - 350):tm.start()].lower()
+        for idx, gm in enumerate(games_list):
+            aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
+            hm_last = gm.get("home", "").lower().split()[-1] if gm.get("home") else ""
+            if (aw_last and aw_last in before) or (hm_last and hm_last in before):
+                gid = str(gm.get("id", idx))
+                cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+                cur["cur_tot"] = tot_num
+                cur["tot_b"] = tb_pct
+                cur["tot_m"] = th_pct
+                store[gid] = cur
+                updated_ids.add(gid)
+
+    return len(updated_ids)
+
+with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Splits + Odds)"):
+    raw_txt = st.text_area("Copy & paste splits text from Cleatz, VSiN, or DK Network here:", height=100)
     if st.button("⚡ Apply Pasted Splits & Odds", use_container_width=True) and raw_txt.strip():
-        clean = re.sub(r"\s+", " ", raw_txt)
-        pat = re.compile(r"([A-Za-z][A-Za-z\.\s]{2,20})\s+(\d{1,2})%\s+(\d{1,2})%(?:\s+(\d{1,2})%\s+(\d{1,2})%)?")
-        count = 0
-        for m in pat.finditer(clean):
-            tk = m.group(1).strip().lower()
-            b1, m1 = int(m.group(2)), int(m.group(3))
-            b2 = int(m.group(4)) if m.group(4) else b1
-            m2 = int(m.group(5)) if m.group(5) else m1
-            window = clean[max(0, m.start() - 25):min(len(clean), m.end() + 45)]
-            for idx, gm in enumerate(all_g):
-                aw = gm.get("away", "").lower()
-                hm = gm.get("home", "").lower()
-                if tk in aw or (aw and aw.split()[-1] in tk):
-                    gid = str(gm.get("id", idx))
-                    entry = {"sp_b": b1, "sp_m": m1, "tot_b": b2, "tot_m": m2, "ml_b": b1, "ml_m": m1}
-                    entry.update(extract_pasted_odds(window, True))
-                    sp_data[gid] = entry
-                    count += 1
-                elif tk in hm or (hm and hm.split()[-1] in tk):
-                    gid = str(gm.get("id", idx))
-                    entry = {"sp_b": 100 - b1, "sp_m": 100 - m1, "tot_b": b2, "tot_m": m2, "ml_b": 100 - b1, "ml_m": 100 - m1}
-                    entry.update(extract_pasted_odds(window, False))
-                    sp_data[gid] = entry
-                    count += 1
+        cnt = parse_cleatz_and_tables(raw_txt, all_g, sp_data)
         json.dump(sp_data, open(sp_file, "w"))
-        st.success(f"Updated splits & odds for {count} game(s)!")
+        st.success(f"Updated splits & live odds for {cnt} game(s)!")
         st.rerun()
 
 with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
