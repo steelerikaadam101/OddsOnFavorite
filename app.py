@@ -39,7 +39,24 @@ def fetch_espn(sp, lg):
             pass
     return evs
 
-def parse_espn_live_map(eevs):
+def format_linescores(lg, a_ls, h_ls):
+    if not a_ls and not h_ls:
+        return ""
+    n = max(len(a_ls), len(h_ls))
+    if lg == "MLB":
+        a_str = "-".join(str(int(float(x.get("value", 0)))) for x in a_ls)
+        h_str = "-".join(str(int(float(x.get("value", 0)))) for x in h_ls)
+        return f"Innings: Away [{a_str}] vs Home [{h_str}]"
+    prefix = "P" if lg == "NHL" else ("H" if lg == "NCAAB" else "Q")
+    parts = []
+    for i in range(n):
+        av = int(float(a_ls[i].get("value", 0))) if i < len(a_ls) else 0
+        hv = int(float(h_ls[i].get("value", 0))) if i < len(h_ls) else 0
+        lbl = f"OT{i - 3}" if (lg in ("NFL", "NBA", "NCAAF") and i >= 4) else (f"OT{i - 2}" if (lg == "NHL" and i >= 3) else f"{prefix}{i + 1}")
+        parts.append(f"{lbl}: {av}-{hv}")
+    return " | ".join(parts)
+
+def parse_espn_live_map(lg, eevs):
     live_map = {}
     for e in eevs:
         comp = (e.get("competitions") or [{}])[0]
@@ -56,7 +73,8 @@ def parse_espn_live_map(eevs):
             a_rec = ((ac.get("records") or [{}])[0]).get("summary", "")
             h_sc = str(hc.get("score") or "0")
             a_sc = str(ac.get("score") or "0")
-            info = {"state": state, "detail": detail, "h_score": h_sc, "a_score": a_sc, "h_rec": h_rec, "a_rec": a_rec}
+            ls_txt = format_linescores(lg, ac.get("linescores") or [], hc.get("linescores") or [])
+            info = {"state": state, "detail": detail, "h_score": h_sc, "a_score": a_sc, "h_rec": h_rec, "a_rec": a_rec, "linescore": ls_txt}
             live_map[str(e.get("id", ""))] = info
             live_map[f"{at.lower()}|{ht.lower()}"] = info
     return live_map
@@ -71,7 +89,7 @@ def run_scan():
     games, host = [], f"https://api{dot}the-odds-api{dot}com"
     for lg, (okey, esp, elg) in SPORT_MAP.items():
         eevs = fetch_espn(esp, elg)
-        lmap = parse_espn_live_map(eevs)
+        lmap = parse_espn_live_map(lg, eevs)
         revs = []
         if key:
             try:
@@ -134,6 +152,7 @@ def run_scan():
                 "state": linfo.get("state", "pre"), "clock": linfo.get("detail", ""),
                 "h_score": linfo.get("h_score", "0"), "a_score": linfo.get("a_score", "0"),
                 "h_rec": linfo.get("h_rec", ""), "a_rec": linfo.get("a_rec", ""),
+                "linescore": linfo.get("linescore", ""),
             })
     payload = {"updated_ct": now.strftime("%b %d • %I:%M %p CT"), "scanned_ts": time.time(), "games": games}
     json.dump(payload, open(SLATE_FILE, "w"))
@@ -242,15 +261,17 @@ with t_games:
 
         state = g.get("state", "pre")
         clock_txt = g.get("clock", "")
+        ls_str = g.get("linescore", "")
+        ls_html = f"<br><span style='font-size:0.78rem;color:#FBBF24;'>📊 {ls_str}</span>" if ls_str else ""
         a_rec = f" <span style='color:#94A3B8;font-size:0.85rem;'>({g['a_rec']})</span>" if g.get("a_rec") else ""
         h_rec = f" <span style='color:#94A3B8;font-size:0.85rem;'>({g['h_rec']})</span>" if g.get("h_rec") else ""
 
         if state == "in":
             status_badge = f"<span style='color:#F87171;font-weight:700;'>🔴 LIVE • {clock_txt}</span>"
-            matchup_line = f"{g['away']}{a_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('h_score','0')}</span>"
+            matchup_line = f"{g['away']}{a_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#FBBF24;font-size:1.18rem;'>{g.get('h_score','0')}</span>{ls_html}"
         elif state == "post":
             status_badge = f"<span style='color:#94A3B8;font-weight:700;'>✅ {clock_txt or 'FINAL'}</span>"
-            matchup_line = f"{g['away']}{a_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('h_score','0')}</span>"
+            matchup_line = f"{g['away']}{a_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('a_score','0')}</span> &nbsp;vs&nbsp; {g['home']}{h_rec} <span style='color:#E2E8F0;font-size:1.12rem;'>{g.get('h_score','0')}</span>{ls_html}"
         else:
             status_badge = f"<b>{g['league']} • {g['start_ct']}</b>"
             matchup_line = f"{g['away']}{a_rec} vs {g['home']}{h_rec}"
@@ -305,11 +326,14 @@ def sync_gaps_to_tracker(games_list, store):
 
         max_gap = max(abs(sp_diff), abs(tot_diff), abs(ml_diff))
         verd = "STRONG PLAY" if max_gap >= 15 else ("LEAN" if max_gap >= 8 else g.get("verdict", "PASS"))
+        sc_str = f"{g.get('a_score','0')}-{g.get('h_score','0')}" if g.get("state") in ("in", "post") else "Pre"
 
         rows.append({
             "date": now_ct.strftime("%Y-%m-%d"),
             "league": g["league"],
             "matchup": f"{g['away']} @ {g['home']}",
+            "score": sc_str,
+            "line_score": g.get("linescore", ""),
             "spread_gap": f"{abs(sp_diff)}% ({sp_side})",
             "total_gap": f"{abs(tot_diff)}% ({tot_side})",
             "ml_gap": f"{abs(ml_diff)}% ({ml_side})",
@@ -335,7 +359,7 @@ with t_parlay:
     st.success(f"🎯 Combined Hit Probability: **{round(prob * 100, 1)}%**")
 
 with t_track:
-    st.subheader("📊 Full-Slate Individual Gap Tracker (Threshold = OFF)")
+    st.subheader("📊 Full-Slate Individual Gap & Box-Score Tracker (Threshold = OFF)")
     if os.path.exists(LOG_FILE):
         df = pd.read_csv(LOG_FILE)
         st.metric("Total Games Logged", len(df))
