@@ -11,8 +11,8 @@ os.makedirs(DATA_DIR, exist_ok=True)
 SLATE_FILE = os.path.join(DATA_DIR, "live_slate.json")
 LOG_FILE = os.path.join(DATA_DIR, "results_log.csv")
 
-ESPN_BASE = "https://" + "https://espn.com"
-ODDS_BASE = "https://" + "https://the-odds-api.com"
+ESPN_BASE = "https://espn.com"
+ODDS_BASE = "https://the-odds-api.com"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 LEAGUES = {
@@ -110,8 +110,9 @@ def fetch_game_injuries(espn_path, event_id):
                 impact = "HIGH STAR IMPACT" if pos in ("QB", "G", "PG", "C") else "STARTER IMPACT"
                 out_list.append({"team": t_name, "player": athlete.get("displayName", ""), "pos": pos, "status": status, "impact": impact})
     return out_list[:8]
+
 def fetch_nhl_goalies(home_team, away_team):
-    r = safe_get("https://" + "https://dailyfaceoff.com")
+    r = safe_get("https://dailyfaceoff.com")
     info = {"away_goalie": "TBD", "away_status": "UNCONFIRMED", "home_goalie": "TBD", "home_status": "UNCONFIRMED"}
     if not r:
         return info
@@ -140,9 +141,9 @@ def fetch_odds_api(odds_sport_key):
 def scrape_splits_best_effort():
     splits = {"vsin": {}, "cleatz": {}, "dk": {}}
     urls = {
-        "vsin": "https://" + "https://vsin.com",
-        "cleatz": "https://" + "https://cleatz.com",
-        "dk": "https://" + "https://draftkings.com",
+        "vsin": "https://vsin.com",
+        "cleatz": "https://cleatz.com",
+        "dk": "https://draftkings.com",
     }
     for src, url in urls.items():
         r = safe_get(url)
@@ -254,3 +255,4 @@ def run_scan(manual=False):
 
 if __name__ == "__main__":
     run_scan()
+
