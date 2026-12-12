@@ -174,10 +174,9 @@ with t_track:
 from splits import show_splits_tab
 show_splits_tab()
 
-from splits_feed import render_splits_feed
-render_splits_feed()
-
 st.page_link("pages/All_Money_Splits.py", label="📊 Open All Money Splits (VSiN • DK • Cleatz)", use_container_width=True)
+
+
 
 
       
