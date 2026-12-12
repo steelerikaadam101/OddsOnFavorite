@@ -80,10 +80,11 @@ col1, col2 = st.columns([2, 1])
 with col1:
     league_filter = st.selectbox("League", ["ALL", "NFL", "NBA", "NHL", "NCAAB", "NCAAF", "MLB", "UFC", "TENNIS", "GOLF"], label_visibility="collapsed")
 with col2:
-    if st.button("⚡ Scan Now", use_container_width=True):
+        if st.button("⚡ Scan Now", use_container_width=True):
         with st.spinner("Scanning live odds, splits & injuries..."):
-            run_scan()
+            count = run_scan(manual=True)
         st.rerun()
+
 
 SLATE_FILE = "data/live_slate.json"
 LOG_FILE = "data/results_log.csv"
