@@ -260,9 +260,15 @@ with tab_games:
                     for idx_s, lbl_s in enumerate(seg_labels):
                         a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
                         h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
-
-                         lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
+                    for idx_s, lbl_s in enumerate(seg_labels):
+                        a_pt = a_ls[idx_s] if idx_s < len(a_ls) else "—"
+                        h_pt = h_ls[idx_s] if idx_s < len(h_ls) else "—"
+                        lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
                         st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
+
+                                                lean_s = "LEAN OVER" if g["max_gap"] >= 15 else "LOGGED (ALL SEGMENTS)"
+                        st.markdown(f"• **{lbl_s}:** {g['away_abbr']} `{a_pt}` vs {g['home_abbr']} `{h_pt}` — Status: `{lean_s}`")
+
 
                 if g.get("goalies"):
                     gl = g["goalies"]
