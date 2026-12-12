@@ -1106,6 +1106,49 @@ with st.expander("💾 Backup & Restore Predicted vs. Actual Comparison History"
 # === OPEN ADD-ON HOOK: Paste future modules directly below PART12_DONE = True ===
 PART12_DONE = True
 
+def fetch_espn(sp, lg):
+    evs, seen, now = [], set(), datetime.now(CT)
+    dot = chr(46)
+    host = f"https://site{dot}api{dot}espn{dot}com"
+    extra = "&groups=50" if lg in ("mens-college-basketball", "college-football") else ""
+    for d in range(-7, 3):
+        ds = (now + timedelta(days=d)).strftime("%Y%m%d")
+        try:
+            r = requests.get(f"{host}/apis/site/v2/sports/{sp}/{lg}/scoreboard?dates={ds}&limit=500{extra}", timeout=7)
+            if r.status_code == 200:
+                for e in r.json().get("events", []):
+                    if e.get("id") and e["id"] not in seen:
+                        seen.add(e["id"]); evs.append(e)
+        except Exception:
+            pass
+    return evs
+
+with st.expander("💾 Backup & Restore Final Results History (Full Week+ Archive)"):
+    h_bk1, h_bk2 = st.columns(2)
+    with h_bk1:
+        if os.path.exists(HISTORY_FILE):
+            st.download_button(
+                "📥 Download Final Results CSV",
+                open(HISTORY_FILE).read(),
+                "Final_Results_History.csv",
+                "text/csv",
+                use_container_width=True,
+            )
+        else:
+            st.caption("Click ⚡ Scan Now to populate final results.")
+    with h_bk2:
+        up_hist = st.file_uploader("📤 Restore Final Results CSV", type=["csv"], label_visibility="collapsed")
+        if up_hist is not None:
+            new_hdf = pd.read_csv(up_hist)
+            old_hdf = pd.read_csv(HISTORY_FILE) if os.path.exists(HISTORY_FILE) else pd.DataFrame()
+            merged_hdf = pd.concat([old_hdf, new_hdf], ignore_index=True).drop_duplicates(subset=["game_id"])
+            merged_hdf.to_csv(HISTORY_FILE, index=False)
+            st.success(f"Restored {len(merged_hdf)} final games!")
+            st.rerun()
+
+PART13_DONE = True
+
+
 
 
 
