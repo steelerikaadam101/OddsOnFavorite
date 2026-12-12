@@ -66,15 +66,29 @@ h1, h2 = st.columns([3, 1])
 with h1:
     st.title("⚡ OddsOnFavorite")
     st.caption(f"100% Full-Slate Engine (Threshold = OFF) • Last Scan: **{slate.get('updated_ct', 'Never')}**")
+if "slate_cache" not in st.session_state:
+    saved = load_slate()
+    if saved.get("games"):
+        st.session_state["slate_cache"] = saved
+    else:
+        with st.spinner("Loading live slate..."):
+            st.session_state["slate_cache"] = run_scan()
+
+slate = st.session_state["slate_cache"]
+
+h1, h2 = st.columns([3, 1])
+with h1:
+    st.title("⚡ OddsOnFavorite")
+    st.caption(f"100% Full-Slate Engine (Threshold = OFF) • Last Scan: **{slate.get('updated_ct', 'Never')}**")
 with h2:
     st.write("")
     if st.button("⚡ Scan Now", use_container_width=True, type="primary"):
         with st.spinner("Scanning live odds, injuries, goalies & splits..."):
-            slate = run_scan()
+            st.session_state["slate_cache"] = run_scan()
         st.rerun()
 
-leagues = ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB", "UFC", "TENNIS", "GOLF"]
-league_filter = st.radio("League", leagues, horizontal=True, label_visibility="collapsed")
+            slate = run_scan()
+        st.rerun()
 
 tab_games, tab_props, tab_parlays, tab_tracker = st.tabs(["⚡ Games", "🎯 Props (80%+)", "🎰 Parlays", "📊 Tracker"])
 
