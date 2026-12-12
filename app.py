@@ -104,8 +104,6 @@ def run_scan():
             games.append({"id": gid, "league": lg, "home": home, "away": away, "start_ct": st_str, "open_spread": osp, "current_spread": sp, "open_total": otot, "current_total": tot, "ml_home": mlh, "ml_away": mla, "verdict": verd, "hit_prob": round(min(88.0, fp + move_boost), 1)})
     payload = {"updated_ct": now.strftime("%b %d • %I:%M %p CT"), "scanned_ts": time.time(), "games": games}
     json.dump(payload, open(SLATE_FILE, "w"))
-    if games:
-        pd.DataFrame([{"date": now.strftime("%Y-%m-%d"), "league": g["league"], "matchup": f"{g['away']} @ {g['home']}", "verdict": g["verdict"], "hit_prob": g["hit_prob"]} for g in games]).to_csv(LOG_FILE, index=False)
     return payload
 
 APP_READY = True
@@ -229,6 +227,8 @@ with t_games:
         </div>
         """, unsafe_allow_html=True)
 
+GAMES_DONE = True
+
 def sync_gaps_to_tracker(games_list, store):
     if not games_list:
         return
@@ -291,6 +291,19 @@ sp_file = "data/vsin_dk_cleatz_manual.json"
 sp_data = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 all_g = slate.get("games", [])
 
+def match_game_side(team_str, games_list):
+    tk = team_str.strip().lower()
+    if not tk:
+        return None
+    for idx, gm in enumerate(games_list):
+        aw = gm.get("away", "").lower()
+        hm = gm.get("home", "").lower()
+        if tk in aw or (aw and aw.split()[-1] in tk):
+            return str(gm.get("id", idx)), True
+        if tk in hm or (hm and hm.split()[-1] in tk):
+            return str(gm.get("id", idx)), False
+    return None
+
 def parse_cleatz_and_tables(raw_text, games_list, store):
     updated_ids = set()
     clean = re.sub(r"\s+", " ", raw_text)
@@ -306,45 +319,30 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
         for prefix in ("Moneyline ", "Puck Line ", "Point Spread ", "Run Line ", "Spread "):
             if tm_raw.startswith(prefix):
                 tm_raw = tm_raw[len(prefix):].strip()
-        tk = tm_raw.lower()
-        sp_str = m.group(2)
-        odds_val = int(m.group(3))
-        bet_pct = int(m.group(4))
-        han_pct = int(m.group(5))
-
-        for idx, gm in enumerate(games_list):
-            aw = gm.get("away", "").lower()
-            hm = gm.get("home", "").lower()
-            is_aw = bool(tk and (tk in aw or (aw and aw.split()[-1] in tk)))
-            is_hm = bool(tk and (tk in hm or (hm and hm.split()[-1] in tk)))
-            if not (is_aw or is_hm):
-                continue
-            gid = str(gm.get("id", idx))
-            cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-            if sp_str:
-                sp_num = float(sp_str)
-                cur["cur_sp"] = -sp_num if is_aw else sp_num
-                cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
-                cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        res = match_game_side(tm_raw, games_list)
+        if not res:
+            continue
+        gid, is_aw = res
+        sp_str, odds_val, bet_pct, han_pct = m.group(2), int(m.group(3)), int(m.group(4)), int(m.group(5))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if sp_str:
+            sp_num = float(sp_str)
+            cur["cur_sp"] = -sp_num if is_aw else sp_num
+            cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        else:
+            if is_aw:
+                cur["cur_mla"], cur["ml_b"], cur["ml_m"] = odds_val, bet_pct, han_pct
             else:
-                if is_aw:
-                    cur["cur_mla"] = odds_val
-                    cur["ml_b"] = bet_pct
-                    cur["ml_m"] = han_pct
-                else:
-                    cur["cur_mlh"] = odds_val
-                    cur["ml_b"] = 100 - bet_pct
-                    cur["ml_m"] = 100 - han_pct
-            store[gid] = cur
-            updated_ids.add(gid)
+                cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = odds_val, 100 - bet_pct, 100 - han_pct
+        store[gid] = cur
+        updated_ids.add(gid)
 
     tot_pat = re.compile(
         r"Over\s+(\d{1,3}(?:\.5)?)\s*Source odds\s*[+-]\d{3,4}\s*Bet %\s*(\d{1,3})%\s*Handle %\s*(\d{1,3})%"
     )
     for tm in tot_pat.finditer(clean):
-        tot_num = float(tm.group(1))
-        tb_pct = int(tm.group(2))
-        th_pct = int(tm.group(3))
+        tot_num, tb_pct, th_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
         before = clean[max(0, tm.start() - 350):tm.start()].lower()
         for idx, gm in enumerate(games_list):
             aw_last = gm.get("away", "").lower().split()[-1] if gm.get("away") else ""
@@ -352,11 +350,41 @@ def parse_cleatz_and_tables(raw_text, games_list, store):
             if (aw_last and aw_last in before) or (hm_last and hm_last in before):
                 gid = str(gm.get("id", idx))
                 cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-                cur["cur_tot"] = tot_num
-                cur["tot_b"] = tb_pct
-                cur["tot_m"] = th_pct
+                cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
                 store[gid] = cur
                 updated_ids.add(gid)
+
+    vsin_pat = re.compile(
+        r"([A-Z][a-zA-Z0-9\.\s]{2,22}?)\s+([+-]\d{1,4}(?:\.5)?)?\s*(\d{1,3})%\s+(\d{1,3})%(?:\s+(?:[OUou]\s*)?(\d{2,3}(?:\.5)?)\s+(\d{1,3})%\s+(\d{1,3})%)?"
+    )
+    for vm in vsin_pat.finditer(clean):
+        if "Source odds" in vm.group(0) or "Bet %" in vm.group(0):
+            continue
+        res = match_game_side(vm.group(1), games_list)
+        if not res:
+            continue
+        gid, is_aw = res
+        line_val, b1, m1 = vm.group(2), int(vm.group(3)), int(vm.group(4))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if line_val:
+            lv = float(line_val)
+            if abs(lv) >= 100:
+                if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = int(lv), b1, m1
+                else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = int(lv), 100 - b1, 100 - m1
+            else:
+                cur["cur_sp"] = -lv if is_aw else lv
+                cur["sp_b"] = b1 if is_aw else (100 - b1)
+                cur["sp_m"] = m1 if is_aw else (100 - m1)
+        else:
+            cur["sp_b"] = b1 if is_aw else (100 - b1)
+            cur["sp_m"] = m1 if is_aw else (100 - m1)
+            cur["ml_b"], cur["ml_m"] = cur["sp_b"], cur["sp_m"]
+        if vm.group(5) and vm.group(6) and vm.group(7):
+            cur["cur_tot"] = float(vm.group(5))
+            cur["tot_b"] = int(vm.group(6))
+            cur["tot_m"] = int(vm.group(7))
+        store[gid] = cur
+        updated_ids.add(gid)
 
     return len(updated_ids)
 
