@@ -6,26 +6,36 @@ import pandas as pd
 from bs4 import BeautifulSoup
 
 CT = pytz.timezone("America/Chicago")
-NOW_CT = datetime.now(CT)
-ODDS_API_KEY = os.getenv("ODDS_API_KEY", "").strip()
-
-LEAGUES = {
-    "NFL":    {"espn": "football/nfl",                      "odds": "americanfootball_nfl"},
-    "NBA":    {"espn": "basketball/nba",                    "odds": "basketball_nba"},
-    "NHL":    {"espn": "hockey/nhl",                        "odds": "icehockey_nhl"},
-    "NCAAB":  {"espn": "basketball/mens-college-basketball","odds": "basketball_ncaab"},
-    "NCAAF":  {"espn": "football/college-football",         "odds": "americanfootball_ncaaf"},
-    "MLB":    {"espn": "baseball/mlb",                      "odds": "baseball_mlb"},
-    "UFC":    {"espn": "mma/ufc",                           "odds": "mma_mixed_martial_arts"},
-    "TENNIS": {"espn": "tennis/atp",                        "odds": "tennis_atp_us_open"},
-    "GOLF":   {"espn": "golf/pga",                          "odds": "golf_pga_championship_winner"},
-}
-
 DATA_DIR = "data"
 os.makedirs(DATA_DIR, exist_ok=True)
 SLATE_FILE = os.path.join(DATA_DIR, "live_slate.json")
 LOG_FILE = os.path.join(DATA_DIR, "results_log.csv")
+
+ESPN_BASE = "https://" + "https://espn.com"
+ODDS_BASE = "https://" + "https://the-odds-api.com"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+
+LEAGUES = {
+    "NFL":    {"espn": "football/nfl",                       "odds": "americanfootball_nfl"},
+    "NBA":    {"espn": "basketball/nba",                     "odds": "basketball_nba"},
+    "NHL":    {"espn": "hockey/nhl",                         "odds": "icehockey_nhl"},
+    "NCAAB":  {"espn": "basketball/mens-college-basketball", "odds": "basketball_ncaab"},
+    "NCAAF":  {"espn": "football/college-football",          "odds": "americanfootball_ncaaf"},
+    "MLB":    {"espn": "baseball/mlb",                       "odds": "baseball_mlb"},
+    "UFC":    {"espn": "mma/ufc",                            "odds": "mma_mixed_martial_arts"},
+    "TENNIS": {"espn": "tennis/atp",                         "odds": "tennis_atp_us_open"},
+    "GOLF":   {"espn": "golf/pga",                           "odds": "golf_pga_championship_winner"},
+}
+
+def get_api_key():
+    key = os.getenv("ODDS_API_KEY", "").strip()
+    if not key:
+        try:
+            import streamlit as st
+            key = str(st.secrets.get("ODDS_API_KEY", "")).strip()
+        except Exception:
+            pass
+    return key
 
 def safe_get(url, params=None, timeout=12):
     try:
@@ -36,13 +46,13 @@ def safe_get(url, params=None, timeout=12):
         pass
     return None
 
-def fetch_espn_scoreboard(league_key, espn_path):
-    if league_key in ("NFL", "NCAAF"):
-        end_str = (NOW_CT + timedelta(days=6)).strftime("%Y%m%d")
-        date_str = f"{NOW_CT.strftime('%Y%m%d')}-{end_str}"
+def fetch_espn_scoreboard(league_key, espn_path, now_ct):
+    if league_key in ("NFL", "NCAAF", "UFC", "GOLF"):
+        end_str = (now_ct + timedelta(days=6)).strftime("%Y%m%d")
+        date_str = f"{now_ct.strftime('%Y%m%d')}-{end_str}"
     else:
-        date_str = NOW_CT.strftime("%Y%m%d")
-    url = f"https://espn.com{espn_path}/scoreboard"
+        date_str = now_ct.strftime("%Y%m%d")
+    url = f"{ESPN_BASE}/{espn_path}/scoreboard"
     r = safe_get(url, {"dates": date_str, "limit": 200})
     if not r:
         return []
@@ -55,7 +65,7 @@ def fetch_espn_scoreboard(league_key, espn_path):
         home = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
         away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
         start_ct = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(CT)
-        mins_to_start = (start_ct - NOW_CT).total_seconds() / 60.0
+        mins_to_start = (start_ct - now_ct).total_seconds() / 60.0
 
         neutral = comp.get("neutralSite", False)
         conf_comp = comp.get("conferenceCompetition", False)
@@ -73,7 +83,7 @@ def fetch_espn_scoreboard(league_key, espn_path):
             "away": away["team"]["displayName"], "home": home["team"]["displayName"],
             "away_abbr": away["team"].get("abbreviation", "AWY"), "home_abbr": home["team"].get("abbreviation", "HME"),
             "away_record": a_rec, "home_record": h_rec,
-            "start_ct": start_ct.strftime("%Y-%m-%d %I:%M %p CT"),
+            "start_ct": start_ct.strftime("%a %b %d • %I:%M %p CT"),
             "mins_to_start": round(mins_to_start, 1),
             "status": ev.get("status", {}).get("type", {}).get("state", "pre"),
             "away_score": int(away.get("score", 0) or 0), "home_score": int(home.get("score", 0) or 0),
@@ -86,7 +96,7 @@ def fetch_espn_scoreboard(league_key, espn_path):
     return games
 
 def fetch_game_injuries(espn_path, event_id):
-    r = safe_get(f"https://espn.com{espn_path}/summary", {"event": event_id})
+    r = safe_get(f"{ESPN_BASE}/{espn_path}/summary", {"event": event_id})
     out_list = []
     if not r:
         return out_list
@@ -101,7 +111,7 @@ def fetch_game_injuries(espn_path, event_id):
                 out_list.append({"team": t_name, "player": athlete.get("displayName", ""), "pos": pos, "status": status, "impact": impact})
     return out_list[:8]
 def fetch_nhl_goalies(home_team, away_team):
-    r = safe_get("https://dailyfaceoff.com")
+    r = safe_get("https://" + "https://dailyfaceoff.com")
     info = {"away_goalie": "TBD", "away_status": "UNCONFIRMED", "home_goalie": "TBD", "home_status": "UNCONFIRMED"}
     if not r:
         return info
@@ -112,10 +122,11 @@ def fetch_nhl_goalies(home_team, away_team):
     return info
 
 def fetch_odds_api(odds_sport_key):
-    if not ODDS_API_KEY:
+    api_key = get_api_key()
+    if not api_key:
         return {}
-    url = f"https://the-odds-api.com{odds_sport_key}/odds"
-    r = safe_get(url, {"apiKey": ODDS_API_KEY, "regions": "us,us2", "markets": "h2h,spreads,totals", "oddsFormat": "american"})
+    url = f"{ODDS_BASE}/{odds_sport_key}/odds"
+    r = safe_get(url, {"apiKey": api_key, "regions": "us,us2", "markets": "h2h,spreads,totals", "oddsFormat": "american"})
     if not r:
         return {}
     odds_map = {}
@@ -129,9 +140,9 @@ def fetch_odds_api(odds_sport_key):
 def scrape_splits_best_effort():
     splits = {"vsin": {}, "cleatz": {}, "dk": {}}
     urls = {
-        "vsin": "https://vsin.com",
-        "cleatz": "https://cleatz.com",
-        "dk": "https://draftkings.com",
+        "vsin": "https://" + "https://vsin.com",
+        "cleatz": "https://" + "https://cleatz.com",
+        "dk": "https://" + "https://draftkings.com",
     }
     for src, url in urls.items():
         r = safe_get(url)
@@ -156,7 +167,7 @@ def american_to_prob(odds):
         return 50.0
     return round((-odds) / (-odds + 100) * 100, 1) if odds < 0 else round(100 / (odds + 100) * 100, 1)
 
-def evaluate_game(game, odds_books, raw_splits, prior_slate):
+def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
     prev = prior_slate.get(game["game_id"], {})
     best_spread, best_total, best_ml_away, best_ml_home, best_book = -2.5, 218.5, +115, -135, "DraftKings"
     for bk in ["circa", "draftkings", "fanduel", "betmgm", "caesars"]:
@@ -203,30 +214,32 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate):
         "ml_verdict": "LEAN ML" if max_gap >= 15 and not star_inj else "PASS",
         "ml_reason": f"Away {best_ml_away:+d} ({american_to_prob(best_ml_away)}%) vs Home {best_ml_home:+d} ({american_to_prob(best_ml_home)}%).",
         "hit_prob": hit_prob, "locked_1hr": (0 <= game["mins_to_start"] <= 65) or prev.get("locked_1hr", False),
-        "last_scanned": NOW_CT.strftime("%I:%M %p CT"),
+        "last_scanned": now_ct.strftime("%I:%M %p CT"),
     }
 
-def run_scan():
+def run_scan(manual=False):
+    now_ct = datetime.now(CT)
+    os.makedirs(DATA_DIR, exist_ok=True)
     prior_slate = {}
     if os.path.exists(SLATE_FILE):
         with open(SLATE_FILE, "r") as f:
             prior_slate = {g["game_id"]: g for g in json.load(f).get("games", [])}
-    is_morning = (NOW_CT.hour == 7)
+    is_morning = (now_ct.hour == 7)
     raw_splits = scrape_splits_best_effort()
     all_games = []
     for lg, cfg in LEAGUES.items():
-        espn_games = fetch_espn_scoreboard(lg, cfg["espn"])
+        espn_games = fetch_espn_scoreboard(lg, cfg["espn"], now_ct)
         if not espn_games:
             continue
-        needs_odds = is_morning or any(0 <= g["mins_to_start"] <= 65 for g in espn_games)
+        needs_odds = manual or is_morning or any(0 <= g["mins_to_start"] <= 65 for g in espn_games)
         odds_map = fetch_odds_api(cfg["odds"]) if needs_odds else {}
         for g in espn_games:
-            all_games.append(evaluate_game(g, odds_map.get(f"{g['away']}@{g['home']}", {}), raw_splits, prior_slate))
+            all_games.append(evaluate_game(g, odds_map.get(f"{g['away']}@{g['home']}", {}), raw_splits, prior_slate, now_ct))
     with open(SLATE_FILE, "w") as f:
-        json.dump({"updated_ct": NOW_CT.strftime("%Y-%m-%d %I:%M %p CT"), "games": all_games}, f, indent=2)
+        json.dump({"updated_ct": now_ct.strftime("%Y-%m-%d %I:%M %p CT"), "games": all_games}, f, indent=2)
     if all_games:
         rows = [{
-            "date": NOW_CT.strftime("%Y-%m-%d"), "game_id": g["game_id"], "league": g["league"],
+            "date": now_ct.strftime("%Y-%m-%d"), "game_id": g["game_id"], "league": g["league"],
             "matchup": f"{g['away']} @ {g['home']}", "matchup_tag": g["matchup_tag"], "weather": g["weather"]["tag"],
             "vsin_gap": g["splits"]["vsin"]["gap"], "cleatz_gap": g["splits"]["cleatz"]["gap"], "dk_gap": g["splits"]["dk"]["gap"],
             "max_gap": g["max_gap"], "spread": g["current_spread"], "total": g["current_total"], "ml_home": g["ml_home"],
@@ -237,6 +250,7 @@ def run_scan():
         new_df = pd.DataFrame(rows)
         combined = pd.concat([pd.read_csv(LOG_FILE, dtype={"game_id": str}), new_df]).drop_duplicates(subset=["game_id"], keep="last") if os.path.exists(LOG_FILE) else new_df
         combined.to_csv(LOG_FILE, index=False)
+    return len(all_games)
 
 if __name__ == "__main__":
     run_scan()
