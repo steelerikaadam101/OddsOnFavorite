@@ -161,46 +161,53 @@ with t_games:
         tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
         mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
 
+        c_sp = float(sv["cur_sp"]) if "cur_sp" in sv else float(g["current_spread"])
+        c_tot = float(sv["cur_tot"]) if "cur_tot" in sv else float(g["current_total"])
+        c_mlh = int(sv["cur_mlh"]) if "cur_mlh" in sv else int(g["ml_home"])
+        c_mla = int(sv["cur_mla"]) if "cur_mla" in sv else int(g["ml_away"])
+        o_sp = float(g["open_spread"]) if float(g["open_spread"]) != 0 else c_sp
+        o_tot = float(g["open_total"]) if float(g["open_total"]) != 0 else c_tot
+
         sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
         gaps = [
-            (abs(sp_diff), f"{g['away']} {-g['current_spread']:+.1f}" if sp_diff > 0 else f"{g['home']} {g['current_spread']:+.1f}"),
-            (abs(tot_diff), f"Over {g['current_total']}" if tot_diff > 0 else f"Under {g['current_total']}"),
-            (abs(ml_diff), f"{g['away']} ML" if ml_diff > 0 else f"{g['home']} ML"),
+            (abs(sp_diff), f"{g['away']} {-c_sp:+.1f}" if sp_diff > 0 else f"{g['home']} {c_sp:+.1f}"),
+            (abs(tot_diff), f"Over {c_tot}" if tot_diff > 0 else f"Under {c_tot}"),
+            (abs(ml_diff), f"{g['away']} ML ({c_mla:+d})" if ml_diff > 0 else f"{g['home']} ML ({c_mlh:+d})"),
         ]
         max_gap, best_pick = max(gaps, key=lambda x: x[0])
 
+        sp_move, tot_move = c_sp - o_sp, c_tot - o_tot
         if max_gap == 0:
-            sp_move = g["current_spread"] - g["open_spread"]
-            tot_move = g["current_total"] - g["open_total"]
             if abs(sp_move) >= abs(tot_move) and sp_move != 0:
-                best_pick = f"{g['home']} {g['current_spread']:+.1f}" if sp_move < 0 else f"{g['away']} {-g['current_spread']:+.1f}"
+                best_pick = f"{g['home']} {c_sp:+.1f}" if sp_move < 0 else f"{g['away']} {-c_sp:+.1f}"
             elif tot_move != 0:
-                best_pick = f"Over {g['current_total']}" if tot_move > 0 else f"Under {g['current_total']}"
+                best_pick = f"Over {c_tot}" if tot_move > 0 else f"Under {c_tot}"
             else:
-                best_pick = f"{g['home']} ML" if g["ml_home"] < g["ml_away"] else f"{g['away']} ML"
+                best_pick = f"{g['home']} ML ({c_mlh:+d})" if c_mlh < c_mla else f"{g['away']} ML ({c_mla:+d})"
 
-        base_p = float(g.get("hit_prob", 52.4))
-        dyn_prob = round(min(91.0, base_p + (max_gap * 0.65)), 1)
-        dyn_verd = "STRONG PLAY" if (max_gap >= 15 or g["verdict"] == "STRONG PLAY") else ("LEAN" if (max_gap >= 8 or g["verdict"] == "LEAN") else "PASS")
+        fp = max(american_to_prob(c_mlh), american_to_prob(c_mla))
+        move_boost = min(14.0, (abs(sp_move) * 3.0) + (abs(tot_move) * 2.0))
+        dyn_prob = round(min(91.0, fp + move_boost + (max_gap * 0.65)), 1)
+        dyn_verd = "STRONG PLAY" if (max_gap >= 15 or abs(sp_move) >= 2 or abs(tot_move) >= 3) else ("LEAN" if (max_gap >= 8 or abs(sp_move) >= 1 or fp >= 65) else "PASS")
         if only_top and dyn_verd not in ("STRONG PLAY", "LEAN"):
             continue
-        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick))
+        enriched.append((idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla))
 
     if not enriched:
         st.info("No games scheduled in this window.")
 
-    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick in enriched:
+    for idx_g, g, sb, sm, tb, tm, mb, mm, dyn_verd, dyn_prob, best_pick, o_sp, c_sp, o_tot, c_tot, c_mlh, c_mla in enriched:
         v_color = "#34D399" if dyn_verd == "STRONG PLAY" else ("#38BDF8" if dyn_verd == "LEAN" else "#94A3B8")
         verd_badge = f"{dyn_verd} • {best_pick} ({dyn_prob}%)" if dyn_verd != "PASS" else f"PASS ({dyn_prob}%)"
 
         if g["league"] == "GOLF":
-            line_txt = f"⛳ Outright Fav: {g['ml_home']:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
+            line_txt = f"⛳ Outright Fav: {c_mlh:+d} • Markets: Top-5 / Top-10 / Top-20 / H2H"
             right_html = "<div style='color:#94A3B8;font-size:0.8rem;'>⛳ Outright & H2H Market Active</div>"
         elif g["league"] in ("UFC", "TENNIS"):
-            line_txt = f"ML: {g['away']} ({g['ml_away']:+d}) vs {g['home']} ({g['ml_home']:+d}) • O/U: {g['current_total']}"
+            line_txt = f"ML: {g['away']} ({c_mla:+d}) vs {g['home']} ({c_mlh:+d}) • O/U: {c_tot}"
             right_html = fmt_mkt("ML", mb, mm, g["away"], g["home"])
         else:
-            line_txt = f"Spread: Open {g['open_spread']} → {g['current_spread']} | O/U: {g['open_total']} → {g['current_total']} | Home ML: {g['ml_home']:+d}"
+            line_txt = f"Spread: Open {o_sp} → {c_sp} | O/U: {o_tot} → {c_tot} | ML: {g['away'][:3].upper()} {c_mla:+d} / {g['home'][:3].upper()} {c_mlh:+d}"
             right_html = (
                 f"<div style='font-size:0.78rem;line-height:1.55;'>"
                 f"{fmt_mkt('Spread', sb, sm, g['away'], g['home'])}"
@@ -249,35 +256,63 @@ with t_track:
         st.download_button("📥 Export CSV", df.to_csv(index=False), "OddsOnFavorite.csv", "text/csv")
 
 st.divider()
-st.subheader("📊 All Money Splits (VSiN • DraftKings • Cleatz)")
+st.subheader("📊 All Money Splits & Live Odds Updater (VSiN • DK • Cleatz)")
 sp_file = "data/vsin_dk_cleatz_manual.json"
 sp_data = json.load(open(sp_file)) if os.path.exists(sp_file) else {}
 all_g = slate.get("games", [])
 
-with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Table (Auto-Fills Games)"):
-    raw_txt = st.text_area("Copy & paste splits text from VSiN, DK Network, or Cleatz here:", height=90)
-    if st.button("⚡ Apply Pasted Splits", use_container_width=True) and raw_txt.strip():
+def extract_pasted_odds(snippet, is_away):
+    out = {}
+    sp_m = re.search(r"(?<!\d)([+-]\d{1,2}(?:\.5)?)(?!\d|%)", snippet)
+    tot_m = re.search(r"(?:[OUou]\s*)?(\d{2,3}(?:\.5)?)(?!\d|%)", snippet)
+    mls = re.findall(r"(?<!\d)([+-]\d{3,4})(?!\d|%)", snippet)
+    if sp_m:
+        val = float(sp_m.group(1))
+        out["cur_sp"] = -val if is_away else val
+    if tot_m:
+        tv = float(tot_m.group(1))
+        if 25.0 <= tv <= 300.0:
+            out["cur_tot"] = tv
+    if len(mls) >= 2:
+        out["cur_mla"] = int(mls[0])
+        out["cur_mlh"] = int(mls[1])
+    elif len(mls) == 1:
+        if is_away: out["cur_mla"] = int(mls[0])
+        else: out["cur_mlh"] = int(mls[0])
+    return out
+
+with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Table (Updates Splits + Odds)"):
+    raw_txt = st.text_area("Copy & paste splits text from VSiN, DK Network, or Cleatz here:", height=95)
+    if st.button("⚡ Apply Pasted Splits & Odds", use_container_width=True) and raw_txt.strip():
         clean = re.sub(r"\s+", " ", raw_txt)
-        hits = re.findall(r"([A-Za-z][A-Za-z\.\s]{2,20})\s+(\d{1,2})%\s+(\d{1,2})%(?:\s+(\d{1,2})%\s+(\d{1,2})%)?", clean)
+        pat = re.compile(r"([A-Za-z][A-Za-z\.\s]{2,20})\s+(\d{1,2})%\s+(\d{1,2})%(?:\s+(\d{1,2})%\s+(\d{1,2})%)?")
         count = 0
-        for tm, b1, m1, b2, m2 in hits:
-            tk = tm.strip().lower()
+        for m in pat.finditer(clean):
+            tk = m.group(1).strip().lower()
+            b1, m1 = int(m.group(2)), int(m.group(3))
+            b2 = int(m.group(4)) if m.group(4) else b1
+            m2 = int(m.group(5)) if m.group(5) else m1
+            window = clean[max(0, m.start() - 25):min(len(clean), m.end() + 45)]
             for idx, gm in enumerate(all_g):
                 aw = gm.get("away", "").lower()
                 hm = gm.get("home", "").lower()
                 if tk in aw or (aw and aw.split()[-1] in tk):
                     gid = str(gm.get("id", idx))
-                    sp_data[gid] = {"sp_b": int(b1), "sp_m": int(m1), "tot_b": int(b2) if b2 else int(b1), "tot_m": int(m2) if m2 else int(m1), "ml_b": int(b1), "ml_m": int(m1)}
+                    entry = {"sp_b": b1, "sp_m": m1, "tot_b": b2, "tot_m": m2, "ml_b": b1, "ml_m": m1}
+                    entry.update(extract_pasted_odds(window, True))
+                    sp_data[gid] = entry
                     count += 1
                 elif tk in hm or (hm and hm.split()[-1] in tk):
                     gid = str(gm.get("id", idx))
-                    sp_data[gid] = {"sp_b": 100 - int(b1), "sp_m": 100 - int(m1), "tot_b": int(b2) if b2 else 50, "tot_m": int(m2) if m2 else 50, "ml_b": 100 - int(b1), "ml_m": 100 - int(m1)}
+                    entry = {"sp_b": 100 - b1, "sp_m": 100 - m1, "tot_b": b2, "tot_m": m2, "ml_b": 100 - b1, "ml_m": 100 - m1}
+                    entry.update(extract_pasted_odds(window, False))
+                    sp_data[gid] = entry
                     count += 1
         json.dump(sp_data, open(sp_file, "w"))
-        st.success(f"Updated {count} game(s)!")
+        st.success(f"Updated splits & odds for {count} game(s)!")
         st.rerun()
 
-with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money %)"):
+with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
     team_list = [g for g in all_g if g.get("league") in ("NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB")]
     if team_list:
         labels = [f"{g['league']} • {g['away']} vs {g['home']}" for g in team_list]
@@ -285,6 +320,11 @@ with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money 
         g_sel = team_list[pick]
         gid = str(g_sel.get("id", pick))
         cur = sp_data.get(gid, {})
+        o1, o2, o3, o4 = st.columns(4)
+        with o1: in_sp = st.number_input("Home Spread", value=float(cur.get("cur_sp", g_sel["current_spread"])), step=0.5)
+        with o2: in_tot = st.number_input("Total (O/U)", value=float(cur.get("cur_tot", g_sel["current_total"])), step=0.5)
+        with o3: in_mla = st.number_input("Away ML", value=int(cur.get("cur_mla", g_sel["ml_away"])), step=5)
+        with o4: in_mlh = st.number_input("Home ML", value=int(cur.get("cur_mlh", g_sel["ml_home"])), step=5)
         c1, c2 = st.columns(2)
         with c1:
             sb = st.number_input("Spread Tickets %", 0, 100, int(cur.get("sp_b", 50)))
@@ -294,8 +334,8 @@ with st.expander("✏️ Manual Entry (Select Any Game to Edit Ticket % & Money 
             sm = st.number_input("Spread Money ($) %", 0, 100, int(cur.get("sp_m", 50)))
             tm = st.number_input("Over Money ($) %", 0, 100, int(cur.get("tot_m", 50)))
             mm = st.number_input("ML Money ($) %", 0, 100, int(cur.get("ml_m", 50)))
-        if st.button("💾 Save Splits to Game Card", use_container_width=True, type="primary"):
-            sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm}
+        if st.button("💾 Save Odds & Splits to Game Card", use_container_width=True, type="primary"):
+            sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm, "cur_sp": in_sp, "cur_tot": in_tot, "cur_mla": in_mla, "cur_mlh": in_mlh}
             json.dump(sp_data, open(sp_file, "w"))
             st.rerun()
 
