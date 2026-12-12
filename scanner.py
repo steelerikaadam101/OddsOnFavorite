@@ -203,7 +203,6 @@ def match_split_for_game(splits_dict, away_name, home_name, market="spread"):
             bet_p, mon_p = m_data.get("bet"), m_data.get("money")
             if bet_p is not None and mon_p is not None:
                 gap = mon_p - bet_p
-                # Always flip to the positive (+) sharp side of the matchup!
                 if gap < 0:
                     side = other_side
                     bet_p = 100 - bet_p
@@ -241,6 +240,8 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
 
     open_spread = prev.get("open_spread", best_spread)
     open_total = prev.get("open_total", best_total)
+    open_ml_away = prev.get("open_ml_away", best_ml_away)
+    open_ml_home = prev.get("open_ml_home", best_ml_home)
 
     sp_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "spread") for src in ("vsin", "cleatz", "dk")}
     tot_splits = {src: match_split_for_game(raw_splits[src], game["away"], game["home"], "total") for src in ("vsin", "cleatz", "dk")}
@@ -261,14 +262,16 @@ def evaluate_game(game, odds_books, raw_splits, prior_slate, now_ct):
 
     hit_prob = min(88.0, max(51.0, round(52.4 + (max_gap * 0.45), 1)))
     return {
-        **game, "open_spread": open_spread, "current_spread": best_spread, "open_total": open_total,
-        "current_total": best_total, "ml_away": best_ml_away, "ml_home": best_ml_home, "best_book": best_book,
+        **game, "open_spread": open_spread, "current_spread": best_spread,
+        "open_total": open_total, "current_total": best_total,
+        "open_ml_away": open_ml_away, "open_ml_home": open_ml_home,
+        "ml_away": best_ml_away, "ml_home": best_ml_home, "best_book": best_book,
         "splits": sp_splits, "total_splits": tot_splits, "ml_splits": ml_splits,
         "max_gap": max_gap, "spread_verdict": verdict, "spread_reason": reason,
         "total_verdict": "LEAN OVER" if best_total > open_total else ("LEAN UNDER" if best_total < open_total else "PASS"),
         "total_reason": f"Total opened {open_total}, now {best_total}. Weather: {game['weather']['tag']}.",
         "ml_verdict": "LEAN ML" if max_gap >= 15 and not star_inj else "PASS",
-        "ml_reason": f"Away {best_ml_away:+d} ({american_to_prob(best_ml_away)}%) vs Home {best_ml_home:+d} ({american_to_prob(best_ml_home)}%).",
+        "ml_reason": f"Away ML: Open {open_ml_away:+d} -> Now {best_ml_away:+d} ({american_to_prob(best_ml_away)}%) | Home ML: Open {open_ml_home:+d} -> Now {best_ml_home:+d} ({american_to_prob(best_ml_home)}%).",
         "hit_prob": hit_prob, "locked_1hr": (0 <= game["mins_to_start"] <= 65) or prev.get("locked_1hr", False),
         "last_scanned": now_ct.strftime("%I:%M %p CT"),
     }
@@ -298,7 +301,9 @@ def run_scan(manual=False):
             "date": now_ct.strftime("%Y-%m-%d"), "game_id": g["game_id"], "league": g["league"],
             "matchup": f"{g['away']} @ {g['home']}", "matchup_tag": g["matchup_tag"], "weather": g["weather"]["tag"],
             "vsin_gap": g["splits"]["vsin"]["gap"], "cleatz_gap": g["splits"]["cleatz"]["gap"], "dk_gap": g["splits"]["dk"]["gap"],
-            "max_gap": g["max_gap"], "spread": g["current_spread"], "total": g["current_total"], "ml_home": g["ml_home"],
+            "max_gap": g["max_gap"], "open_spread": g["open_spread"], "spread": g["current_spread"],
+            "open_total": g["open_total"], "total": g["current_total"],
+            "open_ml_home": g["open_ml_home"], "ml_home": g["ml_home"],
             "verdict": g["spread_verdict"], "hit_prob": g["hit_prob"], "status": g["status"],
             "away_score": g["away_score"], "home_score": g["home_score"], "graded": False,
             "spread_result": "PENDING", "total_result": "PENDING", "ml_result": "PENDING",
