@@ -243,7 +243,7 @@ with tab_games:
                 if g.get("injuries"):
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
-                    with tab_props:
+    with tab_props:
     st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
