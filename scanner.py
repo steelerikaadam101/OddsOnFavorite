@@ -47,13 +47,16 @@ def safe_get(url, params=None, timeout=12):
     return None
 
 def fetch_espn_scoreboard(league_key, espn_path, now_ct):
-    if league_key in ("NFL", "NCAAF", "UFC", "GOLF"):
-        end_str = (now_ct + timedelta(days=6)).strftime("%Y%m%d")
+    if league_key in ("NFL", "NCAAF", "UFC", "TENNIS", "GOLF"):
+        end_str = (now_ct + timedelta(days=7)).strftime("%Y%m%d")
         date_str = f"{now_ct.strftime('%Y%m%d')}-{end_str}"
     else:
         date_str = now_ct.strftime("%Y%m%d")
     url = f"{ESPN_BASE}/{espn_path}/scoreboard"
-    r = safe_get(url, {"dates": date_str, "limit": 200})
+    params = {"dates": date_str, "limit": 300}
+    if league_key == "NCAAB":
+        params["groups"] = "50"
+    r = safe_get(url, params)
     if not r:
         return []
     games = []
