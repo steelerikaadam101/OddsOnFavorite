@@ -53,14 +53,29 @@ def run_scan():
                 if r.status_code == 200: revs = r.json()
             except Exception:
                 pass
-        if not revs:
+               if not revs:
             for e in eevs[:25]:
-                cs = (e.get("competitions") or [{}])[0].get("competitors") or []
-                if lg == "GOLF": revs.append({"id": e.get("id"), "home_team": e.get("name", "PGA Tour"), "away_team": "PGA Tour", "commence_time": e.get("date", ""), "bookmakers": []})
+                comp = (e.get("competitions") or [{}])[0]
+                cs = comp.get("competitors") or []
+                odds_obj = (comp.get("odds") or [{}])[0]
+                sp_val = float(odds_obj.get("spread") or 0.0)
+                tot_val = float(odds_obj.get("overUnder") or 0.0)
+                ml_h = int((odds_obj.get("homeTeamOdds") or {}).get("moneyLine") or -110)
+                ml_a = int((odds_obj.get("awayTeamOdds") or {}).get("moneyLine") or -110)
+                if lg == "GOLF":
+                    revs.append({"id": e.get("id"), "home_team": e.get("name", "PGA Tour"), "away_team": "PGA Tour", "commence_time": e.get("date", ""), "bookmakers": [{"markets": [{"key": "h2h", "outcomes": [{"name": "PGA Tour", "price": ml_h if ml_h != -110 else 650}]}]}]})
                 elif len(cs) >= 2:
                     hc = next((c for c in cs if c.get("homeAway")=="home"), cs[0])
                     ac = next((c for c in cs if c.get("homeAway")=="away"), cs[1])
-                    revs.append({"id": e.get("id"), "home_team": (hc.get("team") or hc.get("athlete") or {}).get("displayName", "Home"), "away_team": (ac.get("team") or ac.get("athlete") or {}).get("displayName", "Away"), "commence_time": e.get("date", ""), "bookmakers": []})
+                    ht = (hc.get("team") or hc.get("athlete") or {}).get("displayName", "Home")
+                    at = (ac.get("team") or ac.get("athlete") or {}).get("displayName", "Away")
+                    mkts = [
+                        {"key": "h2h", "outcomes": [{"name": ht, "price": ml_h}, {"name": at, "price": ml_a}]},
+                        {"key": "spreads", "outcomes": [{"name": ht, "point": sp_val}]},
+                        {"key": "totals", "outcomes": [{"name": "Over", "point": tot_val}]},
+                    ]
+                    revs.append({"id": e.get("id"), "home_team": ht, "away_team": at, "commence_time": e.get("date", ""), "bookmakers": [{"markets": mkts}]})
+
         for ev in revs:
             gid = ev.get("id", f"{lg}_{ev.get('home_team','')}")
             home, away = ev.get("home_team") or "Home", ev.get("away_team") or "Away"
