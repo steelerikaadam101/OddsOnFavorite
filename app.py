@@ -596,6 +596,94 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
             st.success("Splits restored!")
             st.rerun()
 
+GAP_STATS_FILE = "data/individual_gap_results.csv"
+
+def grade_single_market(mkt_type, side_key, a_sc, h_sc, c_sp, c_tot):
+    if side_key == "EVEN":
+        return "SKIP"
+    if mkt_type == "SPREAD":
+        margin = (h_sc + c_sp) - a_sc
+        if margin == 0: return "➖ PUSH"
+        return "✅ WON" if ((side_key == "HOME" and margin > 0) or (side_key == "AWAY" and margin < 0)) else "❌ LOST"
+    if mkt_type == "TOTAL":
+        tot_sc = a_sc + h_sc
+        if tot_sc == c_tot: return "➖ PUSH"
+        return "✅ WON" if ((side_key == "OVER" and tot_sc > c_tot) or (side_key == "UNDER" and tot_sc < c_tot)) else "❌ LOST"
+    if a_sc == h_sc: return "➖ PUSH"
+    return "✅ WON" if ((side_key == "HOME" and h_sc > a_sc) or (side_key == "AWAY" and a_sc > h_sc)) else "❌ LOST"
+
+def record_individual_gaps(games_list, store):
+    gap_existing = pd.read_csv(GAP_STATS_FILE) if os.path.exists(GAP_STATS_FILE) else pd.DataFrame()
+    done_keys = set(gap_existing["uid"].astype(str)) if (not gap_existing.empty and "uid" in gap_existing.columns) else set()
+    new_rows = []
+    now_ct = datetime.now(CT)
+    for idx, g in enumerate(games_list):
+        if g.get("state") != "post":
+            continue
+        gid = str(g.get("id", idx))
+        sv = store.get(gid, {})
+        sb, sm = sv.get("sp_b", 50), sv.get("sp_m", 50)
+        tb, tm = sv.get("tot_b", 50), sv.get("tot_m", 50)
+        mb, mm = sv.get("ml_b", 50), sv.get("ml_m", 50)
+        c_sp = float(sv["cur_sp"]) if "cur_sp" in sv else float(g.get("current_spread", 0))
+        c_tot = float(sv["cur_tot"]) if "cur_tot" in sv else float(g.get("current_total", 0))
+        a_sc, h_sc = float(g.get("a_score", 0)), float(g.get("h_score", 0))
+
+        sp_diff, tot_diff, ml_diff = sm - sb, tm - tb, mm - mb
+        sp_side = g["away"] if sp_diff > 0 else (g["home"] if sp_diff < 0 else "Even")
+        tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
+        ml_side = g["away"] if ml_diff > 0 else (g["home"] if ml_diff < 0 else "Even")
+
+        mkts = [
+            ("SPREAD", abs(sp_diff), "AWAY" if sp_diff > 0 else ("HOME" if sp_diff < 0 else "EVEN"), f"{sp_side} {-c_sp:+.1f}" if sp_diff > 0 else f"{sp_side} {c_sp:+.1f}"),
+            ("TOTAL", abs(tot_diff), "OVER" if tot_diff > 0 else ("UNDER" if tot_diff < 0 else "EVEN"), f"{tot_side} {c_tot}"),
+            ("ML", abs(ml_diff), "AWAY" if ml_diff > 0 else ("HOME" if ml_diff < 0 else "EVEN"), f"{ml_side} ML"),
+        ]
+        for m_name, g_num, s_key, p_lbl in mkts:
+            uid = f"{gid}_{m_name}"
+            if uid in done_keys or s_key == "EVEN":
+                continue
+            m_res = grade_single_market(m_name, s_key, a_sc, h_sc, c_sp, c_tot)
+            if m_res != "SKIP":
+                new_rows.append({
+                    "uid": uid, "date": now_ct.strftime("%Y-%m-%d"), "league": g["league"],
+                    "matchup": f"{g['away']} @ {g['home']}", "market": m_name,
+                    "gap_number": int(g_num), "pick": p_lbl, "result": m_res,
+                })
+    if new_rows:
+        pd.concat([gap_existing, pd.DataFrame(new_rows)], ignore_index=True).to_csv(GAP_STATS_FILE, index=False)
+
+record_individual_gaps(all_g, sp_data)
+
+with t_track:
+    st.divider()
+    st.subheader("🎯 Individual Gap Number Win/Loss Record")
+    if os.path.exists(GAP_STATS_FILE):
+        gdf = pd.read_csv(GAP_STATS_FILE)
+        if not gdf.empty and "gap_number" in gdf.columns:
+            summary_rows = []
+            for gap_val, grp in gdf.groupby("gap_number"):
+                w = int((grp["result"] == "✅ WON").sum())
+                l = int((grp["result"] == "❌ LOST").sum())
+                p = int((grp["result"] == "➖ PUSH").sum())
+                wp = round((w / (w + l)) * 100.0, 1) if (w + l) > 0 else 0.0
+                summary_rows.append({
+                    "Gap %": f"{int(gap_val)}%",
+                    "Total Plays": len(grp),
+                    "Wins": w,
+                    "Losses": l,
+                    "Pushes": p,
+                    "Win Rate %": f"{wp}%",
+                })
+            sum_df = pd.DataFrame(summary_rows).sort_values(by="Gap %", key=lambda s: s.str.rstrip("%").astype(int), ascending=False)
+            st.dataframe(sum_df, use_container_width=True, hide_index=True)
+            st.download_button("📥 Export Individual Gap Number Record (CSV)", sum_df.to_csv(index=False), "Individual_Gap_Win_Record.csv", "text/csv")
+    else:
+        st.info("Each exact gap number (e.g., 7%, 12%, 15%, 23%, 46%) logs its Wins, Losses, and Win Rate % here automatically when games finish.")
+
+PART7_DONE = True
+
+
 
 
 
