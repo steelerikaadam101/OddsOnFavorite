@@ -44,10 +44,10 @@ def fetch_espn_context(sport_path, league_path):
     seen_ids = set()
     now_ct = datetime.now(CT)
     espn_host = "https://" + "site.api." + "espn.com"
-    for day_offset in:
-        d_str = (now_ct + timedelta(days=day_offset)).strftime("%Y%m%d")
-        url = f"{espn_host}/apis/site/v2/sports/{sport_path}/{league_path}/scoreboard?dates={d_str}"
-        try:
+    for day_offset in range(3):
+    d_str = (now_ct + timedelta(days=day_offset)).strftime("%Y%m%d")
+    url = f"{espn_host}/apis/site/v2/sports/{sport_path}/{league_path}/scoreboard?dates={d_str}"
+    try:
             r = requests.get(url, timeout=8)
             if r.status_code == 200:
                 for ev in r.json().get("events", []):
