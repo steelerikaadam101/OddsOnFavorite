@@ -607,6 +607,158 @@ with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
 
 PART6_DONE = True
 
+def fmt_mkt(name, tix_a, mon_a, side_a, side_h):
+    diff = mon_a - tix_a
+    gap = abs(diff)
+    lean = side_a if diff > 0 else side_h
+    a_lbl = side_a.split()[-1]
+    h_lbl = side_h.split()[-1]
+    if gap >= 15:
+        tag = f"<span style='color:#FBBF24;font-weight:700;'>🔥 {gap}% GAP → {lean}</span>"
+    elif gap >= 8:
+        tag = f"<span style='color:#38BDF8;font-weight:600;'>⚡ {gap}% Lean → {lean}</span>"
+    else:
+        tag = f"<span style='color:#94A3B8;'>{gap}% Gap</span>"
+    return (
+        f"<div><b>{name}:</b> {a_lbl} {tix_a}% Tix / {mon_a}% $ &nbsp;•&nbsp; "
+        f"{h_lbl} {100-tix_a}% Tix / {100-mon_a}% $ &nbsp;|&nbsp; {tag}</div>"
+    )
+
+def smart_match_team(raw_name, games_list):
+    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", raw_name.strip(), flags=re.I).strip().lower()
+    tk = tk.replace("’", "'")
+    if len(tk) < 3:
+        return None
+    tk_last = tk.split()[-1]
+    for idx, gm in enumerate(games_list):
+        aw = gm.get("away", "").lower().replace("’", "'")
+        hm = gm.get("home", "").lower().replace("’", "'")
+        aw_last = aw.split()[-1] if aw else ""
+        hm_last = hm.split()[-1] if hm else ""
+        if tk in aw or aw in tk or (aw_last and tk_last == aw_last):
+            return str(gm.get("id", idx)), True
+        if tk in hm or hm in tk or (hm_last and tk_last == hm_last):
+            return str(gm.get("id", idx)), False
+    return None
+
+def parse_cleatz_and_tables(raw_text, games_list, store):
+    updated_ids = set()
+    norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    lines = [ln.strip() for ln in norm_txt.splitlines() if ln.strip()]
+
+    # Group stacked cell lines into horizontal rows (stopping immediately at the next team/header)
+    rows = []
+    cur_row = []
+    for ln in lines:
+        is_header = ln.lower() in ("moneyline", "spread", "total", "puck line", "point spread", "run line", "selection", "odds", "handle", "bets", "gap")
+        starts_with_team = bool(re.match(r"^[A-Z][a-zA-Z0-9\.'’&\-\s]{2,}", ln)) and not ln.lower().startswith(("source odds", "bet %", "handle %"))
+        if is_header:
+            if cur_row: rows.append(" ".join(cur_row)); cur_row = []
+            continue
+        if starts_with_team and cur_row:
+            rows.append(" ".join(cur_row))
+            cur_row = [ln]
+        else:
+            cur_row.append(ln)
+    if cur_row:
+        rows.append(" ".join(cur_row))
+
+    last_gid = None
+    for r_str in rows:
+        # Check Total Row first: Over 215.5 [-111] 73% 59%
+        tm = re.match(r"^Over\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str, flags=re.I)
+        if tm and last_gid:
+            tot_num, th_pct, tb_pct = float(tm.group(1)), int(tm.group(2)), int(tm.group(3))
+            cur = store.get(last_gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+            cur["cur_tot"], cur["tot_b"], cur["tot_m"] = tot_num, tb_pct, th_pct
+            store[last_gid] = cur
+            updated_ids.add(last_gid)
+            continue
+
+        # Team Row (strictly left-to-right): Team [+/-Spread] [+/-Odds] Handle% Bets%
+        rm = re.match(r"^([A-Z][a-zA-Z0-9\.'’&\-\s]{2,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str)
+        if not rm:
+            continue
+        res = smart_match_team(rm.group(1), games_list)
+        if not res:
+            continue
+        gid, is_aw = res
+        last_gid = gid
+        sp_str, odds_str, han_pct, bet_pct = rm.group(2), rm.group(3), int(rm.group(4)), int(rm.group(5))
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if sp_str:
+            sp_num = float(sp_str)
+            cur["cur_sp"] = -sp_num if is_aw else sp_num
+            cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
+        elif odds_str:
+            ov = int(odds_str)
+            if is_aw: cur["cur_mla"], cur["ml_b"], cur["ml_m"] = ov, bet_pct, han_pct
+            else: cur["cur_mlh"], cur["ml_b"], cur["ml_m"] = ov, 100 - bet_pct, 100 - han_pct
+        else:
+            cur["ml_b"] = bet_pct if is_aw else (100 - bet_pct)
+            cur["ml_m"] = han_pct if is_aw else (100 - han_pct)
+        store[gid] = cur
+        updated_ids.add(gid)
+
+    return len(updated_ids)
+
+with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits (Updates Splits + Odds)"):
+    raw_txt = st.text_area("Copy & paste splits text from Cleatz, VSiN, or DK Network here:", height=100)
+    if st.button("⚡ Apply Pasted Splits & Odds", use_container_width=True) and raw_txt.strip():
+        cnt = parse_cleatz_and_tables(raw_txt, all_g, sp_data)
+        json.dump(sp_data, open(SP_FILE, "w"))
+        sync_gaps_to_tracker(all_g, sp_data)
+        if cnt > 0:
+            st.success(f"Updated splits, odds & individual gaps for {cnt} game(s)!")
+        else:
+            st.warning("No matching game found—click ⚡ Scan Now first so today's full slate is loaded.")
+        st.rerun()
+
+with st.expander("✏️ Manual Entry (Edit Odds + Ticket % & Money %)"):
+    team_list = [g for g in all_g if g.get("league") in ("NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB")]
+    if team_list:
+        labels = [f"{g['league']} • {g['away']} vs {g['home']}" for g in team_list]
+        pick = st.selectbox("Choose Game", range(len(team_list)), format_func=lambda i: labels[i])
+        g_sel = team_list[pick]
+        gid = str(g_sel.get("id", pick))
+        cur = sp_data.get(gid, {})
+        o1, o2, o3, o4 = st.columns(4)
+        with o1: in_sp = st.number_input("Home Spread", value=float(cur.get("cur_sp", g_sel["current_spread"])), step=0.5)
+        with o2: in_tot = st.number_input("Total (O/U)", value=float(cur.get("cur_tot", g_sel["current_total"])), step=0.5)
+        with o3: in_mla = st.number_input("Away ML", value=int(cur.get("cur_mla", g_sel["ml_away"])), step=5)
+        with o4: in_mlh = st.number_input("Home ML", value=int(cur.get("cur_mlh", g_sel["ml_home"])), step=5)
+        c1, c2 = st.columns(2)
+        with c1:
+            sb = st.number_input("Spread Tickets %", 0, 100, int(cur.get("sp_b", 50)))
+            tb = st.number_input("Over Tickets %", 0, 100, int(cur.get("tot_b", 50)))
+            mb = st.number_input("ML Tickets %", 0, 100, int(cur.get("ml_b", 50)))
+        with c2:
+            sm = st.number_input("Spread Money ($) %", 0, 100, int(cur.get("sp_m", 50)))
+            tm = st.number_input("Over Money ($) %", 0, 100, int(cur.get("tot_m", 50)))
+            mm = st.number_input("ML Money ($) %", 0, 100, int(cur.get("ml_m", 50)))
+        if st.button("💾 Save Odds & Splits to Game Card", use_container_width=True, type="primary"):
+            sp_data[gid] = {"sp_b": sb, "sp_m": sm, "tot_b": tb, "tot_m": tm, "ml_b": mb, "ml_m": mm, "cur_sp": in_sp, "cur_tot": in_tot, "cur_mla": in_mla, "cur_mlh": in_mlh}
+            json.dump(sp_data, open(SP_FILE, "w"))
+            sync_gaps_to_tracker(all_g, sp_data)
+            st.rerun()
+
+with st.expander("💾 Backup & Restore Splits File (Survives App Updates)"):
+    bk1, bk2 = st.columns(2)
+    with bk1:
+        st.download_button("📥 Download Splits Backup", json.dumps(sp_data, indent=2), "splits_backup.json", "application/json", use_container_width=True)
+    with bk2:
+        up_bk = st.file_uploader("📤 Upload Splits Backup", type=["json"], label_visibility="collapsed")
+        if up_bk is not None:
+            restored = json.load(up_bk)
+            json.dump(restored, open(SP_FILE, "w"))
+            sync_gaps_to_tracker(all_g, restored)
+            st.success("Splits restored!")
+            st.rerun()
+
+PART6_DONE = True
+
+
 
 PART7_DONE = True
 
