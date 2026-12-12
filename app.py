@@ -256,7 +256,7 @@ with tab_games:
                     st.warning("⚠️ **Injuries:** " + " | ".join([f"{i['team']} {i['player']} ({i['pos']}) - {i['status']} [{i['impact']}]" for i in g["injuries"]]))
 
     with tab_props:
-    st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
+        st.subheader("🎯 Player Props & Tap-to-Open Dossiers")
     p_col1, p_col2 = st.columns([2, 1])
     with p_col1:
         pos_filter = st.selectbox("Position Group", ["ALL", "QB", "RB", "WR", "TE", "PG/SG", "SF/PF", "C", "NHL Skaters", "NHL Goalies", "MLB Hitters", "MLB Pitchers"])
