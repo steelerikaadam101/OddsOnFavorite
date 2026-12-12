@@ -41,7 +41,8 @@ def fetch_espn(sp, lg):
 def run_scan():
     key = st.secrets.get("ODDS_API_KEY", "").strip() if hasattr(st, "secrets") else ""
     now = datetime.now(CT)
-    prev = {g["id"]: g for g in (json.load(open(SLATE_FILE)).get("games", []) if os.path.exists(SLATE_FILE) else [])}
+        prev = {g.get("id", ""): g for g in (json.load(open(SLATE_FILE)).get("games", []) if os.path.exists(SLATE_FILE) else [])}
+
     games, host = [], "https://" + "api." + "the-odds-api.com"
     for lg, (okey, esp, elg) in SPORT_MAP.items():
         eevs = fetch_espn(esp, elg)
