@@ -53,7 +53,7 @@ def run_scan():
                 if r.status_code == 200: revs = r.json()
             except Exception:
                 pass
-               if not revs:
+        if not revs:
             for e in eevs[:25]:
                 comp = (e.get("competitions") or [{}])[0]
                 cs = comp.get("competitors") or []
