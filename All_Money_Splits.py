@@ -5,10 +5,9 @@ st.markdown("<style>.stApp{background:#0B0F19;color:#F1F5F9;}</style>", unsafe_a
 
 dot = chr(46)
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Accept": "application/json, text/plain, */*",
     "Referer": f"https://www{dot}actionnetwork{dot}com/",
-    "Origin": f"https://www{dot}actionnetwork{dot}com",
 }
 MANUAL_FILE = "data/vsin_dk_cleatz_manual.json"
 SLATE_FILE = "data/live_slate.json"
@@ -85,6 +84,8 @@ def fetch_espn_fallback(espn_sp, espn_lg, gid, sp_move, tot_move):
     except Exception:
         pass
     return None
+
+READY = True
 
 st.title("📊 All Money Splits (VSiN • DK • Cleatz)")
 st.caption("Auto-syncs live Tickets % & Money ($) % to your main dashboard + supports bulk paste & manual edits.")
