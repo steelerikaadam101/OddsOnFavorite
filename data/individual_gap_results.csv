@@ -1,3 +1,24 @@
 uid,date,league,matchup,market,gap_number,pick,result
 los angeles chargers|tampa bay buccaneers_TOTAL,2026-12-13,NFL,Los Angeles Chargers @ Tampa Bay Buccaneers,TOTAL,33,Over 43.5,❌ LOST
 los angeles chargers|tampa bay buccaneers_ML,2026-12-13,NFL,Los Angeles Chargers @ Tampa Bay Buccaneers,ML,6,Los Angeles Chargers ML,❌ LOST
+phoenix suns|houston rockets_SPREAD,2026-12-13,NBA,Phoenix Suns @ Houston Rockets,SPREAD,23,Houston Rockets -10.5,✅ WON
+phoenix suns|houston rockets_ML,2026-12-13,NBA,Phoenix Suns @ Houston Rockets,ML,1,Phoenix Suns ML,❌ LOST
+la clippers|minnesota timberwolves_SPREAD,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,SPREAD,13,LA Clippers +6.5,✅ WON
+la clippers|minnesota timberwolves_TOTAL,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,TOTAL,10,Over 220.5,❌ LOST
+la clippers|minnesota timberwolves_ML,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,ML,4,LA Clippers ML,❌ LOST
+sacramento kings|denver nuggets_SPREAD,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,SPREAD,18,Denver Nuggets -4.5,✅ WON
+sacramento kings|denver nuggets_TOTAL,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,TOTAL,33,Over 229.5,❌ LOST
+sacramento kings|denver nuggets_ML,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,ML,36,Sacramento Kings ML,❌ LOST
+miami heat|indiana pacers_SPREAD,2026-12-13,NBA,Miami Heat @ Indiana Pacers,SPREAD,27,Indiana Pacers +1.5,✅ WON
+miami heat|indiana pacers_TOTAL,2026-12-13,NBA,Miami Heat @ Indiana Pacers,TOTAL,3,Under 215.5,❌ LOST
+miami heat|indiana pacers_ML,2026-12-13,NBA,Miami Heat @ Indiana Pacers,ML,22,Indiana Pacers ML,✅ WON
+brooklyn nets|chicago bulls_SPREAD,2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,SPREAD,23,Brooklyn Nets -10.5,✅ WON
+brooklyn nets|chicago bulls_TOTAL,2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,TOTAL,11,Over 227.5,❌ LOST
+brooklyn nets|chicago bulls_ML,2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,ML,1,Chicago Bulls ML,❌ LOST
+golden state warriors|new orleans pelicans_SPREAD,2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,SPREAD,18,New Orleans Pelicans -4.5,❌ LOST
+golden state warriors|new orleans pelicans_ML,2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,ML,36,Golden State Warriors ML,✅ WON
+san antonio spurs|memphis grizzlies_SPREAD,2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,SPREAD,13,Memphis Grizzlies +6.5,❌ LOST
+san antonio spurs|memphis grizzlies_ML,2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,ML,4,Memphis Grizzlies ML,❌ LOST
+detroit pistons|philadelphia 76ers_SPREAD,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,SPREAD,27,Philadelphia 76ers +1.5,❌ LOST
+detroit pistons|philadelphia 76ers_TOTAL,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,TOTAL,8,Under 216.5,✅ WON
+detroit pistons|philadelphia 76ers_ML,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,ML,22,Philadelphia 76ers ML,❌ LOST
