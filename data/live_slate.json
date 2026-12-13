@@ -1,6 +1,6 @@
 {
   "updated_ct": "Dec 13 \u2022 05:18 PM CT",
-  "scanned_ts": 1797203634.2666366,
+  "scanned_ts": 1797203933.9164073,
   "games": [
     {
       "id": "401873098",
@@ -253,9 +253,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "0:15 - 3rd",
+      "clock": "14:55 - 4th",
       "h_score": "12",
-      "a_score": "21"
+      "a_score": "27"
     },
     {
       "id": "401873120",
@@ -270,7 +270,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "9:37 - 3rd",
+      "clock": "7:57 - 3rd",
       "h_score": "24",
       "a_score": "6"
     },
@@ -287,7 +287,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "10:00 - 3rd",
+      "clock": "9:08 - 3rd",
       "h_score": "24",
       "a_score": "10"
     },
@@ -1137,9 +1137,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "9:57 - 1st",
-      "h_score": "5",
-      "a_score": "2"
+      "clock": "6:11 - 1st",
+      "h_score": "11",
+      "a_score": "12"
     },
     {
       "id": "401910102",
@@ -1148,9 +1148,9 @@
       "away": "LA Clippers",
       "start_ct": "Today",
       "open_spread": -7.5,
-      "current_spread": -6.5,
+      "current_spread": -8.5,
       "open_total": 220.5,
-      "current_total": 220.5,
+      "current_total": 219.5,
       "ml_home": -110,
       "ml_away": -110,
       "state": "pre",
@@ -2293,7 +2293,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "17:28 - 1st",
+      "clock": "15:24 - 1st",
       "h_score": "0",
       "a_score": "0"
     },
@@ -7857,23 +7857,6 @@
       "a_score": "65"
     },
     {
-      "id": "401920873",
-      "league": "NCAAB",
-      "home": "NJIT Highlanders",
-      "away": "Drexel Dragons",
-      "start_ct": "Today",
-      "open_spread": 0.0,
-      "current_spread": 0.0,
-      "open_total": 0.0,
-      "current_total": 0.0,
-      "ml_home": -110,
-      "ml_away": -110,
-      "state": "post",
-      "clock": "Final",
-      "h_score": "50",
-      "a_score": "62"
-    },
-    {
       "id": "401920712",
       "league": "NCAAB",
       "home": "Eastern Kentucky Colonels",
@@ -7886,26 +7869,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "1:31 - OT",
-      "h_score": "83",
-      "a_score": "93"
-    },
-    {
-      "id": "401917572",
-      "league": "NCAAB",
-      "home": "Portland Pilots",
-      "away": "Eastern Washington Eagles",
-      "start_ct": "Today",
-      "open_spread": 0.0,
-      "current_spread": 0.0,
-      "open_total": 0.0,
-      "current_total": 0.0,
-      "ml_home": -110,
-      "ml_away": -110,
-      "state": "post",
-      "clock": "Final",
-      "h_score": "72",
-      "a_score": "89"
+      "clock": "0:26 - OT",
+      "h_score": "93",
+      "a_score": "95"
     },
     {
       "id": "401921421",
@@ -7920,8 +7886,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "10:50 - 2nd",
-      "h_score": "47",
+      "clock": "9:58 - 2nd",
+      "h_score": "51",
       "a_score": "59"
     },
     {
@@ -7937,9 +7903,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "15:58 - 2nd",
-      "h_score": "60",
-      "a_score": "26"
+      "clock": "15:13 - 2nd",
+      "h_score": "62",
+      "a_score": "27"
     },
     {
       "id": "401927376",
@@ -7954,8 +7920,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "14:53 - 2nd",
-      "h_score": "50",
+      "clock": "12:41 - 2nd",
+      "h_score": "57",
       "a_score": "44"
     },
     {
@@ -7971,9 +7937,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "14:26 - 2nd",
-      "h_score": "46",
-      "a_score": "30"
+      "clock": "11:35 - 2nd",
+      "h_score": "53",
+      "a_score": "33"
     },
     {
       "id": "401920352",
@@ -7988,9 +7954,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "19:15 - 2nd",
-      "h_score": "37",
-      "a_score": "41"
+      "clock": "16:56 - 2nd",
+      "h_score": "39",
+      "a_score": "47"
     },
     {
       "id": "401919789",
@@ -8005,9 +7971,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "11:08 - 2nd",
-      "h_score": "61",
-      "a_score": "44"
+      "clock": "8:58 - 2nd",
+      "h_score": "64",
+      "a_score": "51"
     },
     {
       "id": "401920729",
@@ -8022,9 +7988,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "13:35 - 1st",
-      "h_score": "17",
-      "a_score": "10"
+      "clock": "11:45 - 1st",
+      "h_score": "20",
+      "a_score": "14"
     },
     {
       "id": "401909779",
@@ -8039,8 +8005,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "14:40 - 1st",
-      "h_score": "8",
+      "clock": "12:26 - 1st",
+      "h_score": "14",
       "a_score": "6"
     },
     {
@@ -8401,6 +8367,23 @@
       "a_score": "38"
     },
     {
+      "id": "401920873",
+      "league": "NCAAB",
+      "home": "NJIT Highlanders",
+      "away": "Drexel Dragons",
+      "start_ct": "Today",
+      "open_spread": 0.0,
+      "current_spread": 0.0,
+      "open_total": 0.0,
+      "current_total": 0.0,
+      "ml_home": -110,
+      "ml_away": -110,
+      "state": "post",
+      "clock": "Final",
+      "h_score": "50",
+      "a_score": "62"
+    },
+    {
       "id": "401920801",
       "league": "NCAAB",
       "home": "Auburn Tigers",
@@ -8433,6 +8416,23 @@
       "clock": "Final",
       "h_score": "69",
       "a_score": "76"
+    },
+    {
+      "id": "401917572",
+      "league": "NCAAB",
+      "home": "Portland Pilots",
+      "away": "Eastern Washington Eagles",
+      "start_ct": "Today",
+      "open_spread": 0.0,
+      "current_spread": 0.0,
+      "open_total": 0.0,
+      "current_total": 0.0,
+      "ml_home": -110,
+      "ml_away": -110,
+      "state": "post",
+      "clock": "Final",
+      "h_score": "72",
+      "a_score": "89"
     },
     {
       "id": "401917571",
