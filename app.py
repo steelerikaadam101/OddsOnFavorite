@@ -988,16 +988,45 @@ with st.expander("🚀 One-Click Back-Fill Past Games Into Final Results History
             pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True).to_csv(HISTORY_FILE, index=False)
             st.success(f"Loaded {len(new_rows)} completed games!"); st.rerun()
 
+def get_github_credentials():
+    token = ""
+    repo = "steelerikaadam101/OddsOnFavorite"
+    if hasattr(st, "secrets"):
+        for key_name in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT", "github_token"):
+            val = st.secrets.get(key_name)
+            if val and str(val).strip():
+                token = str(val).strip().strip('"').strip("'")
+                break
+        repo_val = st.secrets.get("GITHUB_REPO")
+        if repo_val and str(repo_val).strip():
+            repo = str(repo_val).strip().strip('"').strip("'")
+    if not token:
+        for key_name in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT"):
+            val = os.environ.get(key_name, "").strip()
+            if val:
+                token = val.strip('"').strip("'")
+                break
+    return token, repo
+
 def push_files_to_github():
-    gh_token = st.secrets.get("GITHUB_TOKEN", "").strip() if hasattr(st, "secrets") else ""
+    gh_token, repo = get_github_credentials()
     if not gh_token:
         return False, "Missing GITHUB_TOKEN in Streamlit Secrets.", []
+
     dot = chr(46)
-    repo = "steeler-fanatic101/OddsOnFavorite"
+    api_root = f"https://api{dot}github{dot}com"
     headers = {
-        "Authorization": f"Bearer {gh_token}",
-        "Accept": "application/vnd.github+json",
+        "Authorization": f"token {gh_token}",
+        "Accept": "application/vnd.github.v3+json",
     }
+
+    # Verify token validity first
+    try:
+        u_chk = requests.get(f"{api_root}/user", headers=headers, timeout=8)
+        if u_chk.status_code == 401:
+            return False, "GitHub rejected GITHUB_TOKEN (HTTP 401: Bad credentials). Re-copy the ghp_... token with no spaces or extra quotes.", []
+    except Exception as ex:
+        return False, f"Network error reaching GitHub API: {ex}", []
 
     candidates = [
         "data/live_slate.json",
@@ -1012,8 +1041,7 @@ def push_files_to_github():
         "data/prop_individual_gap_results.csv",
     ]
 
-    found_paths = []
-    missing_paths = []
+    found_paths, missing_paths = [], []
     for rel_path in candidates:
         base_name = os.path.basename(rel_path)
         if os.path.exists(rel_path) and os.path.getsize(rel_path) > 0:
@@ -1024,14 +1052,14 @@ def push_files_to_github():
             missing_paths.append(rel_path)
 
     if not found_paths:
-        return False, "No local database files exist yet—tap **⚡ Scan Now** at the top first to generate them!", missing_paths
+        return False, "No local database files exist yet—tap ⚡ Scan Now at the top first to generate them!", missing_paths
 
     saved_cnt = 0
     last_err = ""
     for local_path, remote_path in found_paths:
         with open(local_path, "rb") as f:
             b64_str = base64.b64encode(f.read()).decode("utf-8")
-        api_url = f"https://api{dot}github{dot}com/repos/{repo}/contents/{remote_path}"
+        api_url = f"{api_root}/repos/{repo}/contents/{remote_path}"
         sha = None
         try:
             chk = requests.get(api_url, headers=headers, timeout=8)
@@ -1050,13 +1078,14 @@ def push_files_to_github():
             if res.status_code in (200, 201):
                 saved_cnt += 1
             else:
-                last_err = f"HTTP {res.status_code}: {res.json().get('message', '')}"
+                err_msg = res.json().get("message", "") if res.content else ""
+                last_err = f"HTTP {res.status_code} on {repo}/{remote_path}: {err_msg}"
         except Exception as ex:
             last_err = str(ex)
 
     if saved_cnt == 0:
-        return False, f"GitHub rejected the upload ({last_err}). Check that your GITHUB_TOKEN has 'repo' permission.", missing_paths
-    return True, f"Saved {saved_cnt} database file(s) permanently to GitHub!", missing_paths
+        return False, f"GitHub upload failed ({last_err}). Verify repo name '{repo}' and 'repo' token scope.", missing_paths
+    return True, f"Saved {saved_cnt} database file(s) permanently to {repo}!", missing_paths
 
 st.divider()
 if st.button("☁️ 1-Click Save All Results, Gaps & Splits Directly to GitHub", use_container_width=True, type="primary"):
@@ -1070,5 +1099,3 @@ if st.button("☁️ 1-Click Save All Results, Gaps & Splits Directly to GitHub"
         st.caption(f"Skipped not-yet-created files: {', '.join(missing_list)}")
 
 CLEAN_REBUILD_DONE = True
-
-
