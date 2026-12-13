@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 13 \u2022 05:11 PM CT",
-  "scanned_ts": 1797203526.1374161,
+  "updated_ct": "Dec 13 \u2022 05:13 PM CT",
+  "scanned_ts": 1797203634.2666366,
   "games": [
     {
       "id": "401873098",
@@ -253,7 +253,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "1:40 - 3rd",
+      "clock": "0:15 - 3rd",
       "h_score": "12",
       "a_score": "21"
     },
@@ -270,7 +270,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "9:45 - 3rd",
+      "clock": "9:37 - 3rd",
       "h_score": "24",
       "a_score": "6"
     },
@@ -287,8 +287,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "11:20 - 3rd",
-      "h_score": "17",
+      "clock": "10:00 - 3rd",
+      "h_score": "24",
       "a_score": "10"
     },
     {
@@ -1137,7 +1137,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "11:04 - 1st",
+      "clock": "9:57 - 1st",
       "h_score": "5",
       "a_score": "2"
     },
@@ -2293,7 +2293,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "17:39 - 1st",
+      "clock": "17:28 - 1st",
       "h_score": "0",
       "a_score": "0"
     },
@@ -7886,9 +7886,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "2:09 - OT",
+      "clock": "1:31 - OT",
       "h_score": "83",
-      "a_score": "91"
+      "a_score": "93"
     },
     {
       "id": "401917572",
@@ -7920,9 +7920,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "12:33 - 2nd",
+      "clock": "10:50 - 2nd",
       "h_score": "47",
-      "a_score": "55"
+      "a_score": "59"
     },
     {
       "id": "401929360",
@@ -7937,7 +7937,7 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "16:22 - 2nd",
+      "clock": "15:58 - 2nd",
       "h_score": "60",
       "a_score": "26"
     },
@@ -7971,9 +7971,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "15:22 - 2nd",
-      "h_score": "43",
-      "a_score": "28"
+      "clock": "14:26 - 2nd",
+      "h_score": "46",
+      "a_score": "30"
     },
     {
       "id": "401920352",
@@ -7988,8 +7988,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "Halftime",
-      "h_score": "35",
+      "clock": "19:15 - 2nd",
+      "h_score": "37",
       "a_score": "41"
     },
     {
@@ -8005,8 +8005,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "12:13 - 2nd",
-      "h_score": "56",
+      "clock": "11:08 - 2nd",
+      "h_score": "61",
       "a_score": "44"
     },
     {
@@ -8022,8 +8022,8 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "15:02 - 1st",
-      "h_score": "11",
+      "clock": "13:35 - 1st",
+      "h_score": "17",
       "a_score": "10"
     },
     {
@@ -8039,9 +8039,9 @@
       "ml_home": -110,
       "ml_away": -110,
       "state": "in",
-      "clock": "14:55 - 1st",
-      "h_score": "7",
-      "a_score": "4"
+      "clock": "14:40 - 1st",
+      "h_score": "8",
+      "a_score": "6"
     },
     {
       "id": "401921705",
