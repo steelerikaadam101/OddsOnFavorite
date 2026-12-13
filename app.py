@@ -991,43 +991,84 @@ with st.expander("🚀 One-Click Back-Fill Past Games Into Final Results History
 def push_files_to_github():
     gh_token = st.secrets.get("GITHUB_TOKEN", "").strip() if hasattr(st, "secrets") else ""
     if not gh_token:
-        return False, "Missing GITHUB_TOKEN in Streamlit Secrets."
+        return False, "Missing GITHUB_TOKEN in Streamlit Secrets.", []
     dot = chr(46)
     repo = "steeler-fanatic101/OddsOnFavorite"
-    headers = {"Authorization": f"token {gh_token}", "Accept": "application/vnd.github.v3+json"}
+    headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
+    }
+
+    candidates = [
+        "data/live_slate.json",
+        "data/live_props.json",
+        "data/model_tracker.csv",
+        "data/final_results_history.csv",
+        "data/individual_gap_results.csv",
+        "data/predicted_vs_actual_scores.csv",
+        "data/vsin_dk_cleatz_manual.json",
+        "data/prop_splits.json",
+        "data/prop_results_history.csv",
+        "data/prop_individual_gap_results.csv",
+    ]
+
+    found_paths = []
+    missing_paths = []
+    for rel_path in candidates:
+        base_name = os.path.basename(rel_path)
+        if os.path.exists(rel_path) and os.path.getsize(rel_path) > 0:
+            found_paths.append((rel_path, rel_path))
+        elif os.path.exists(base_name) and os.path.getsize(base_name) > 0:
+            found_paths.append((base_name, rel_path))
+        else:
+            missing_paths.append(rel_path)
+
+    if not found_paths:
+        return False, "No local database files exist yet—tap **⚡ Scan Now** at the top first to generate them!", missing_paths
+
     saved_cnt = 0
-    for fpath in [HISTORY_FILE, GAP_STATS_FILE, PRED_COMPARE_FILE, SP_FILE, PROPS_FILE, PROP_SP_FILE, PROP_HIST_FILE, PROP_GAP_STATS_FILE]:
-        if not os.path.exists(fpath): continue
-        b64_str = base64.b64encode(open(fpath, "rb").read()).decode("utf-8")
-        api_url = f"https://api{dot}github{dot}com/repos/{repo}/contents/{fpath}"
+    last_err = ""
+    for local_path, remote_path in found_paths:
+        with open(local_path, "rb") as f:
+            b64_str = base64.b64encode(f.read()).decode("utf-8")
+        api_url = f"https://api{dot}github{dot}com/repos/{repo}/contents/{remote_path}"
         sha = None
         try:
-            chk = requests.get(api_url, headers=headers, timeout=6)
-            if chk.status_code == 200: sha = chk.json().get("sha")
+            chk = requests.get(api_url, headers=headers, timeout=8)
+            if chk.status_code == 200:
+                sha = chk.json().get("sha")
         except Exception:
             pass
-        payload = {"message": f"Sync {fpath} ({datetime.now(CT).strftime('%b %d %I:%M %p CT')})", "content": b64_str}
-        if sha: payload["sha"] = sha
+        payload = {
+            "message": f"Sync {remote_path} ({datetime.now(CT).strftime('%b %d %I:%M %p CT')})",
+            "content": b64_str,
+        }
+        if sha:
+            payload["sha"] = sha
         try:
-            res = requests.put(api_url, headers=headers, json=payload, timeout=8)
-            if res.status_code in (200, 201): saved_cnt += 1
-        except Exception:
-            pass
-    return True, f"Saved {saved_cnt} database file(s) permanently to GitHub!"
+            res = requests.put(api_url, headers=headers, json=payload, timeout=10)
+            if res.status_code in (200, 201):
+                saved_cnt += 1
+            else:
+                last_err = f"HTTP {res.status_code}: {res.json().get('message', '')}"
+        except Exception as ex:
+            last_err = str(ex)
+
+    if saved_cnt == 0:
+        return False, f"GitHub rejected the upload ({last_err}). Check that your GITHUB_TOKEN has 'repo' permission.", missing_paths
+    return True, f"Saved {saved_cnt} database file(s) permanently to GitHub!", missing_paths
 
 st.divider()
 if st.button("☁️ 1-Click Save All Results, Gaps & Splits Directly to GitHub", use_container_width=True, type="primary"):
     with st.spinner("Syncing to GitHub..."):
-        ok, msg = push_files_to_github()
-    st.success(msg) if ok else st.warning(msg)
+        ok, msg, missing_list = push_files_to_github()
+    if ok:
+        st.success(msg)
+    else:
+        st.warning(msg)
+    if missing_list:
+        st.caption(f"Skipped not-yet-created files: {', '.join(missing_list)}")
 
 CLEAN_REBUILD_DONE = True
-
-
-
-
-
-
-
 
 
