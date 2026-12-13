@@ -1008,6 +1008,33 @@ def get_github_credentials():
                 break
     return token, repo
 
+def mask_token_info(tok):
+    if not tok:
+        return "EMPTY (length=0)"
+    if len(tok) <= 8:
+        return f"{tok[:2]}...{tok[-2:]} (length={len(tok)})"
+    return f"{tok[:4]}...{tok[-4:]} (length={len(tok)})"
+
+def get_github_credentials():
+    token = ""
+    repo = "steelerikaadam101/OddsOnFavorite"
+    if hasattr(st, "secrets"):
+        for key_name in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT", "github_token"):
+            val = st.secrets.get(key_name)
+            if val and str(val).strip():
+                token = str(val).strip().strip('"').strip("'")
+                break
+        repo_val = st.secrets.get("GITHUB_REPO")
+        if repo_val and str(repo_val).strip():
+            repo = str(repo_val).strip().strip('"').strip("'")
+    if not token:
+        for key_name in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_PAT"):
+            val = os.environ.get(key_name, "").strip()
+            if val:
+                token = val.strip('"').strip("'")
+                break
+    return token, repo
+
 def push_files_to_github():
     gh_token, repo = get_github_credentials()
     if not gh_token:
@@ -1016,15 +1043,15 @@ def push_files_to_github():
     dot = chr(46)
     api_root = f"https://api{dot}github{dot}com"
     headers = {
-        "Authorization": f"token {gh_token}",
-        "Accept": "application/vnd.github.v3+json",
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
     }
 
-    # Verify token validity first
     try:
         u_chk = requests.get(f"{api_root}/user", headers=headers, timeout=8)
         if u_chk.status_code == 401:
-            return False, "GitHub rejected GITHUB_TOKEN (HTTP 401: Bad credentials). Re-copy the ghp_... token with no spaces or extra quotes.", []
+            diag = mask_token_info(gh_token)
+            return False, f"GitHub rejected token (HTTP 401: Bad credentials). Secret read: `{diag}`. Verify it is an active token in Streamlit Secrets with no extra characters.", []
     except Exception as ex:
         return False, f"Network error reaching GitHub API: {ex}", []
 
@@ -1084,7 +1111,8 @@ def push_files_to_github():
             last_err = str(ex)
 
     if saved_cnt == 0:
-        return False, f"GitHub upload failed ({last_err}). Verify repo name '{repo}' and 'repo' token scope.", missing_paths
+        diag = mask_token_info(gh_token)
+        return False, f"GitHub upload failed ({last_err}). Token read: `{diag}`.", missing_paths
     return True, f"Saved {saved_cnt} database file(s) permanently to {repo}!", missing_paths
 
 st.divider()
