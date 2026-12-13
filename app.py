@@ -1358,6 +1358,88 @@ with t_props:
 # === OPEN ADD-ON HOOK: Paste future modules directly below PART15_DONE = True ===
 PART15_DONE = True
 
+with st.expander("⚡ Auto-Generate Pre-Filled Historical CSV From ESPN (No Manual Game Typing)"):
+    st.caption("Automatically pulls finished games, final scores, spreads, totals & moneylines from ESPN for any sport and date range so you only fill in Handle % & Bets %.")
+    ag1, ag2 = st.columns(2)
+    with ag1:
+        ag_lg = st.selectbox("Select Sport to Auto-Fill", ["NBA", "NFL", "NHL", "MLB", "NCAAB", "NCAAF"], key="ag_lg_sel")
+    with ag2:
+        ag_days = st.slider("Days Back to Pull", min_value=1, max_value=30, value=7, key="ag_days_sl")
+
+    if st.button("⚡ Build Pre-Filled Historical CSV", use_container_width=True, key="btn_build_hist_csv"):
+        _, esp, elg = SPORT_MAP[ag_lg]
+        dot = chr(46)
+        host = f"https://site{dot}api{dot}espn{dot}com"
+        extra = "&groups=50" if ag_lg in ("NCAAB", "NCAAF") else ""
+        now_ct = datetime.now(CT)
+        store = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+        built_rows = []
+        seen_eids = set()
+
+        for d in range(-ag_days, 1):
+            dt_obj = now_ct + timedelta(days=d)
+            ds = dt_obj.strftime("%Y%m%d")
+            dt_iso = dt_obj.strftime("%Y-%m-%d")
+            try:
+                r = requests.get(f"{host}/apis/site/v2/sports/{esp}/{elg}/scoreboard?dates={ds}&limit=500{extra}", timeout=8)
+                if r.status_code != 200:
+                    continue
+                for e in r.json().get("events", []):
+                    eid = str(e.get("id", ""))
+                    if not eid or eid in seen_eids:
+                        continue
+                    st_obj = (e.get("status") or {}).get("type") or {}
+                    if st_obj.get("state") != "post":
+                        continue
+                    comp = (e.get("competitions") or [{}])[0]
+                    cs = comp.get("competitors") or []
+                    if len(cs) < 2:
+                        continue
+                    seen_eids.add(eid)
+                    hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+                    ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+                    ht = (hc.get("team") or {}).get("displayName", "Home")
+                    at = (ac.get("team") or {}).get("displayName", "Away")
+                    a_sc = int(float(ac.get("score") or 0))
+                    h_sc = int(float(hc.get("score") or 0))
+                    odds_obj = (comp.get("odds") or [{}])[0]
+                    sp_v = float(odds_obj.get("spread") or 0.0)
+                    tot_v = float(odds_obj.get("overUnder") or 0.0)
+                    mla_v = int((odds_obj.get("awayTeamOdds") or {}).get("moneyLine") or -110)
+                    mlh_v = int((odds_obj.get("homeTeamOdds") or {}).get("moneyLine") or -110)
+
+                    mkey = f"{at.lower()}|{ht.lower()}"
+                    sv = store.get(eid) or store.get(mkey) or {}
+                    built_rows.append({
+                        "date": dt_iso, "league": ag_lg, "away": at, "home": ht,
+                        "away_score": a_sc, "home_score": h_sc,
+                        "spread": sv.get("cur_sp", sp_v), "total": sv.get("cur_tot", tot_v),
+                        "ml_away": sv.get("cur_mla", mla_v), "ml_home": sv.get("cur_mlh", mlh_v),
+                        "sp_handle": sv.get("sp_m", ""), "sp_bets": sv.get("sp_b", ""),
+                        "tot_handle": sv.get("tot_m", ""), "tot_bets": sv.get("tot_b", ""),
+                        "ml_handle": sv.get("ml_m", ""), "ml_bets": sv.get("ml_b", ""),
+                    })
+            except Exception:
+                pass
+
+        if built_rows:
+            out_df = pd.DataFrame(built_rows)
+            st.success(f"Built {len(out_df)} completed {ag_lg} games with scores & odds pre-filled!")
+            st.dataframe(out_df.head(15), use_container_width=True, hide_index=True)
+            st.download_button(
+                f"📥 Download {len(out_df)} Pre-Filled {ag_lg} Games (CSV)",
+                out_df.to_csv(index=False),
+                f"{ag_lg}_prefilled_historical.csv",
+                "text/csv",
+                use_container_width=True,
+            )
+        else:
+            st.warning("No completed games found in that date range.")
+
+# === OPEN ADD-ON HOOK: Paste future modules directly below PART17_DONE = True ===
+PART17_DONE = True
+
+
 
 
 
