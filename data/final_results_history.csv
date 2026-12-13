@@ -436,3 +436,5 @@ game_id,date,league,matchup,final_score,line_score,pick,verdict,result,spread_ga
 401925824,2026-12-13,NCAAB,Johnson C. Smith Golden Bulls @ Charlotte 49ers,51-102,H1: 15-41 | H2: 36-61,Charlotte 49ers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
 401925053,2026-12-13,NCAAB,LSU New Orleans Privateers @ Grambling Tigers,80-81,H1: 39-37 | H2: 36-38 | H3: 5-6,Grambling Tigers ML (-110),STRONG PLAY,✅ WON,0% (Even),0% (Even),0% (Even),62.0
 401921769,2026-12-13,NCAAB,Coppin State Eagles @ West Virginia Mountaineers,47-89,H1: 33-52 | H2: 14-37,West Virginia Mountaineers ML (-110),STRONG PLAY,✅ WON,0% (Even),0% (Even),0% (Even),62.0
+401910098,2026-12-13,NBA,Boston Celtics @ Brooklyn Nets,115-105,Q1: 23-29 | Q2: 24-26 | Q3: 44-22 | Q4: 24-28,Brooklyn Nets ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401917972,2026-12-13,NCAAB,Abilene Christian Wildcats @ Utah Utes,96-100,H1: 35-48 | H2: 46-33 | H3: 15-19,Utah Utes ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
