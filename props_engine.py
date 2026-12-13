@@ -1,5 +1,6 @@
 import os
 import json
+import math
 from datetime import datetime
 import pytz
 import requests
@@ -44,15 +45,22 @@ def safe_float(val, default=0.0):
     try:
         if val is None or str(val).strip() == "":
             return default
-        return float(val)
+        num = float(val)
+        return default if (math.isnan(num) or math.isinf(num)) else num
     except Exception:
         return default
 
 def safe_int(val, default=-110):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return int(float(val))
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "":
+            return default
+        num = float(cleaned)
+        if math.isnan(num) or math.isinf(num):
+            return default
+        return int(round(num))
     except Exception:
         return default
 
@@ -77,17 +85,22 @@ def safe_get(url, params=None, timeout=8):
 
 def raw_implied_prob(odds):
     o = safe_float(odds, -110.0)
-    if o == 0:
-        return 0.5
+    if -100.0 < o < 100.0:
+        o = -110.0
     return (-o) / (-o + 100.0) if o < 0 else 100.0 / (o + 100.0)
 
 def american_to_implied(odds):
     return round(raw_implied_prob(odds) * 100.0, 1)
 
 def remove_vig_probs(over_odds, under_odds):
+    if over_odds is None and under_odds is None:
+        return 50.0, 50.0
     if under_odds is None:
         po = american_to_implied(over_odds)
         return po, round(100.0 - po, 1)
+    if over_odds is None:
+        pu = american_to_implied(under_odds)
+        return round(100.0 - pu, 1), pu
     po = raw_implied_prob(over_odds)
     pu = raw_implied_prob(under_odds)
     tot = po + pu
@@ -102,9 +115,11 @@ def scan_player_props(games_list):
     if os.path.exists(PROPS_FILE):
         try:
             with open(PROPS_FILE, "r") as f:
-                for p in (json.load(f).get("props") or []):
-                    if isinstance(p, dict) and p.get("pid"):
-                        prev_props[p["pid"]] = p
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    for p in (loaded.get("props") or []):
+                        if isinstance(p, dict) and p.get("pid"):
+                            prev_props[p["pid"]] = p
         except Exception:
             pass
 
@@ -132,8 +147,13 @@ def scan_player_props(games_list):
         ev_res = safe_get(f"{odds_base}/{odds_key}/events", {"apiKey": api_key})
         if not ev_res:
             continue
+        ev_list = ev_res.json()
+        if not isinstance(ev_list, list):
+            continue
 
-        for ev in (ev_res.json() or [])[:5]:
+        for ev in ev_list[:5]:
+            if not isinstance(ev, dict):
+                continue
             eid = str(ev.get("id", ""))
             if not eid:
                 continue
@@ -149,7 +169,8 @@ def scan_player_props(games_list):
             if not p_res:
                 continue
 
-            bms = p_res.json().get("bookmakers") or []
+            p_json = p_res.json()
+            bms = (p_json.get("bookmakers") or []) if isinstance(p_json, dict) else []
             if not bms:
                 continue
             bm = bms[0]
@@ -169,16 +190,15 @@ def scan_player_props(games_list):
                     by_player.setdefault(pl, {})[side] = (pt, pr)
 
                 for pl, sides in by_player.items():
-                    if "Over" in sides:
-                        ov_pt, ov_od = sides["Over"]
-                    elif "Yes" in sides:
-                        ov_pt, ov_od = sides["Yes"]
-                    else:
+                    ov_pair = sides.get("Over") or sides.get("Yes")
+                    un_pair = sides.get("Under") or sides.get("No")
+                    if not ov_pair and not un_pair:
                         continue
 
-                    un_pair = sides.get("Under") or sides.get("No")
-                    has_two_way = un_pair is not None and abs(ov_pt - un_pair[0]) < 0.01
-                    un_od = un_pair[1] if has_two_way else -110
+                    line_pt = ov_pair[0] if ov_pair else un_pair[0]
+                    has_two_way = (ov_pair is not None and un_pair is not None and abs(ov_pair[0] - un_pair[0]) < 0.01)
+                    ov_od = ov_pair[1] if ov_pair else -110
+                    un_od = un_pair[1] if un_pair else -110
 
                     pid = f"{eid}_{pl}_{m_key}"
                     if pid in seen_pids:
@@ -188,13 +208,16 @@ def scan_player_props(games_list):
                     old = prev_props.get(pid, {})
                     sv = prop_splits.get(pid, {}) if isinstance(prop_splits.get(pid), dict) else {}
 
-                    open_ln = safe_float(old.get("open_line"), ov_pt)
-                    l_move = round(ov_pt - open_ln, 1)
-                    ov_m = safe_int(sv.get("ov_m"), 50)
-                    ov_b = safe_int(sv.get("ov_b"), 50)
+                    open_ln = safe_float(old.get("open_line"), line_pt)
+                    l_move = round(line_pt - open_ln, 1)
+                    ov_m = max(0, min(100, safe_int(sv.get("ov_m"), 50)))
+                    ov_b = max(0, min(100, safe_int(sv.get("ov_b"), 50)))
                     gap = abs(ov_m - ov_b)
 
-                    nv_ov, nv_un = remove_vig_probs(ov_od, un_od if has_two_way else None)
+                    nv_ov, nv_un = remove_vig_probs(
+                        ov_pair[1] if ov_pair else None,
+                        un_pair[1] if (has_two_way or ov_pair is None) else None,
+                    )
                     lean_side = "Over" if (ov_m - ov_b) > 0 or ((ov_m == ov_b) and l_move >= 0) else "Under"
                     base_prob = nv_ov if lean_side == "Over" else nv_un
                     hit_prob = round(min(91.0, max(50.0, base_prob + (gap * 0.60) + (abs(l_move) * 2.0))), 1)
@@ -208,7 +231,7 @@ def scan_player_props(games_list):
                         "player": pl,
                         "stat": m_label,
                         "open_line": open_ln,
-                        "line": ov_pt,
+                        "line": line_pt,
                         "over_odds": ov_od,
                         "under_odds": un_od,
                         "no_vig_over": nv_ov,
