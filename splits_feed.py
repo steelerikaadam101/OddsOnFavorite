@@ -20,32 +20,37 @@ LEAGUE_SLUGS = {
 }
 
 CITY_ALIASES = {
-    "was": "washington", "cha": "charlotte", "lal": "los angeles lakers", "lac": "los angeles clippers",
-    "nyk": "new york knicks", "bkn": "brooklyn", "gsw": "golden state", "sas": "san antonio",
-    "nop": "new orleans", "okc": "oklahoma city", "phx": "phoenix", "por": "portland",
+    "was": "washington", "wsh": "washington", "cha": "charlotte", "lal": "los angeles lakers",
+    "lac": "los angeles clippers", "nyk": "new york knicks", "bkn": "brooklyn", "gsw": "golden state",
+    "gs": "golden state", "sas": "san antonio", "sa": "san antonio", "nop": "new orleans",
+    "no": "new orleans", "okc": "oklahoma city", "phx": "phoenix", "por": "portland",
     "uta": "utah", "min": "minnesota", "den": "denver", "dal": "dallas", "hou": "houston",
     "mem": "memphis", "sac": "sacramento", "ind": "indiana", "mil": "milwaukee", "cle": "cleveland",
     "det": "detroit", "chi": "chicago", "atl": "atlanta", "mia": "miami", "orl": "orlando",
     "phi": "philadelphia", "bos": "boston", "tor": "toronto", "tb": "tampa bay", "gb": "green bay",
     "kc": "kansas city", "sf": "san francisco", "lv": "las vegas", "ne": "new england",
-    "no": "new orleans", "nyg": "new york giants", "nyj": "new york jets", "lar": "los angeles rams",
-    "sd": "san diego", "stl": "st. louis", "njd": "new jersey", "nyi": "new york islanders",
-    "nyr": "new york rangers", "cbj": "columbus", "vgk": "vegas", "wpg": "winnipeg", "cgy": "calgary",
-    "edm": "edmonton", "van": "vancouver", "mtl": "montreal", "ott": "ottawa", "fla": "florida",
-    "car": "carolina", "pit": "pittsburgh", "nsh": "nashville", "ari": "arizona", "col": "colorado",
-    "sea": "seattle", "ana": "anaheim", "sjs": "san jose", "buf": "buffalo",
+    "nyg": "new york giants", "nyj": "new york jets", "lar": "los angeles rams", "jac": "jacksonville",
+    "jax": "jacksonville", "sd": "san diego", "stl": "st. louis", "njd": "new jersey",
+    "nj": "new jersey", "nyi": "new york islanders", "nyr": "new york rangers", "cbj": "columbus",
+    "vgk": "vegas", "wpg": "winnipeg", "cgy": "calgary", "edm": "edmonton", "van": "vancouver",
+    "mtl": "montreal", "ott": "ottawa", "fla": "florida", "car": "carolina", "pit": "pittsburgh",
+    "nsh": "nashville", "ari": "arizona", "col": "colorado", "sea": "seattle", "ana": "anaheim",
+    "sjs": "san jose", "sj": "san jose", "buf": "buffalo",
 }
 
 def safe_int(val, default=50):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return max(0, min(100, int(float(val))))
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "":
+            return default
+        return max(0, min(100, int(round(float(cleaned)))))
     except Exception:
         return default
 
 def normalize_team_token(raw_name):
-    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", str(raw_name).strip(), flags=re.I).strip().lower().replace("’", "'")
+    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", str(raw_name or "").strip(), flags=re.I).strip().lower().replace("’", "'")
     parts = tk.split()
     if parts and parts[0] in CITY_ALIASES:
         tk = f"{CITY_ALIASES[parts[0]]} {' '.join(parts[1:])}".strip()
@@ -67,11 +72,11 @@ def save_manual(data):
         json.dump(data, f, indent=2)
 
 def pull_vsin_dk_cleatz(league_code, force_refresh=False):
-    slug = LEAGUE_SLUGS.get(league_code)
+    slug = LEAGUE_SLUGS.get(str(league_code or "").upper())
     if not slug:
         return {}
     now_ts = time.time()
-    cached = _FEED_CACHE.get(league_code)
+    cached = _FEED_CACHE.get(slug)
     if not force_refresh and cached and (now_ts - cached["ts"]) < 900:
         return cached["data"]
 
@@ -102,7 +107,7 @@ def pull_vsin_dk_cleatz(league_code, force_refresh=False):
         except Exception:
             pass
 
-    _FEED_CACHE[league_code] = {"ts": now_ts, "data": parsed}
+    _FEED_CACHE[slug] = {"ts": now_ts, "data": parsed}
     return parsed
 
 SPLITS_PART1_DONE = True
@@ -136,24 +141,31 @@ def render_splits_feed():
         st.info("Tap **⚡ Scan Now** at the top first to load today's games.")
         return
 
+    games = []
     try:
-        games = json.load(open(SLATE_FILE, "r")).get("games", [])
+        with open(SLATE_FILE, "r") as f:
+            payload = json.load(f)
+            if isinstance(payload, dict):
+                games = payload.get("games") or []
     except Exception:
         games = []
 
     manual = load_manual()
-    league_feeds = {lg: pull_vsin_dk_cleatz(lg) for lg in LEAGUE_SLUGS}
+    active_lgs = {str(g.get("league") or "").upper() for g in games if isinstance(g, dict)} & set(LEAGUE_SLUGS.keys())
+    league_feeds = {lg: pull_vsin_dk_cleatz(lg) for lg in active_lgs}
     shown = 0
 
     for idx, g in enumerate(games):
-        lg = g.get("league", "")
+        if not isinstance(g, dict):
+            continue
+        lg = str(g.get("league") or "").upper()
         if lg not in LEAGUE_SLUGS:
             continue
         gid = str(g.get("id", idx))
-        away_name = str(g.get("away") or "Away").strip()
-        home_name = str(g.get("home") or "Home").strip()
-        aw_short = away_name.split()[-1] if away_name else "Away"
-        hm_short = home_name.split()[-1] if home_name else "Home"
+        away_name = str(g.get("away") or "Away").strip() or "Away"
+        home_name = str(g.get("home") or "Home").strip() or "Home"
+        aw_short = away_name.split()[-1]
+        hm_short = home_name.split()[-1]
         mkey = f"{away_name.lower()}|{home_name.lower()}"
 
         matched, is_away = match_game_to_feed(away_name, home_name, league_feeds.get(lg, {}))
@@ -169,7 +181,7 @@ def render_splits_feed():
             sm_val, sb_a, tm_val, tb_a, mm_val, mb_a = 50, 50, 50, 50, 50, 50
 
         saved_g = manual.get(gid) or manual.get(mkey)
-        if saved_g:
+        if isinstance(saved_g, dict):
             src_label = saved_g.get("source", "SAVED / OVERRIDE")
             sm_val, sb_a = safe_int(saved_g.get("sp_m"), 50), safe_int(saved_g.get("sp_b"), 50)
             tm_val, tb_a = safe_int(saved_g.get("tot_m"), 50), safe_int(saved_g.get("tot_b"), 50)
@@ -187,7 +199,7 @@ def render_splits_feed():
                 m_h, b_h = 100 - m_a, 100 - b_a
                 diff = m_a - b_a
                 gap = abs(diff)
-                lean_side = side_a_lbl if diff >= 0 else side_h_lbl
+                lean_side = side_a_lbl if diff > 0 else (side_h_lbl if diff < 0 else "Even")
                 tag = f"🔥 {gap}% GAP → {lean_side}" if gap >= 15 else (f"⚡ {gap}% Lean → {lean_side}" if gap >= 8 else f"{gap}% Gap")
                 st.markdown(f"""
                 <div style="margin:6px 0 10px 0; font-size:0.84rem;">
