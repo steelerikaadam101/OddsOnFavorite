@@ -1,12 +1,14 @@
 import json
 import os
 import re
+import time
 import requests
 import streamlit as st
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 MANUAL_FILE = "data/vsin_dk_cleatz_manual.json"
 SLATE_FILE = "data/live_slate.json"
+_FEED_CACHE = {}
 
 LEAGUE_SLUGS = {
     "NFL": "nfl",
@@ -53,7 +55,8 @@ def load_manual():
     if os.path.exists(MANUAL_FILE):
         try:
             with open(MANUAL_FILE, "r") as f:
-                return json.load(f)
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
         except Exception:
             pass
     return {}
@@ -63,11 +66,15 @@ def save_manual(data):
     with open(MANUAL_FILE, "w") as f:
         json.dump(data, f, indent=2)
 
-@st.cache_data(ttl=900, show_spinner=False)
-def pull_vsin_dk_cleatz(league_code):
+def pull_vsin_dk_cleatz(league_code, force_refresh=False):
     slug = LEAGUE_SLUGS.get(league_code)
     if not slug:
         return {}
+    now_ts = time.time()
+    cached = _FEED_CACHE.get(league_code)
+    if not force_refresh and cached and (now_ts - cached["ts"]) < 900:
+        return cached["data"]
+
     parsed = {}
     dot = chr(46)
     sources = [
@@ -81,7 +88,6 @@ def pull_vsin_dk_cleatz(league_code):
             if r.status_code == 200 and "%" in r.text:
                 txt = re.sub(r"<[^>]+>", " ", r.text)
                 txt = re.sub(r"\s+", " ", txt).replace("\u2212", "-")
-                # Matches: Team Name [Odds] Handle% Bets%
                 blocks = re.findall(r"([A-Z][a-zA-Z0-9\.'’&\-\s]{2,28}?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", txt)
                 for team_raw, han_pct, bet_pct in blocks:
                     key = normalize_team_token(team_raw)
@@ -95,24 +101,26 @@ def pull_vsin_dk_cleatz(league_code):
                         }
         except Exception:
             pass
+
+    _FEED_CACHE[league_code] = {"ts": now_ts, "data": parsed}
     return parsed
 
 SPLITS_PART1_DONE = True
 
 def match_game_to_feed(away_name, home_name, feed_map):
-    aw_norm = away_name.lower().replace("’", "'")
-    hm_norm = home_name.lower().replace("’", "'")
+    if not feed_map:
+        return None, True
+    aw_norm = str(away_name or "").lower().replace("’", "'").strip()
+    hm_norm = str(home_name or "").lower().replace("’", "'").strip()
     aw_last = aw_norm.split()[-1] if aw_norm else ""
     hm_last = hm_norm.split()[-1] if hm_norm else ""
 
-    # Pass 1: Full team name match
     for k, val in feed_map.items():
-        if k in aw_norm or aw_norm in k:
+        if aw_norm and (k in aw_norm or aw_norm in k):
             return val, True
-        if k in hm_norm or hm_norm in k:
+        if hm_norm and (k in hm_norm or hm_norm in k):
             return val, False
 
-    # Pass 2: Mascot match (length >= 4 to avoid short word collisions)
     for k, val in feed_map.items():
         k_last = k.split()[-1] if k else ""
         if len(aw_last) >= 4 and k_last == aw_last:
@@ -134,6 +142,7 @@ def render_splits_feed():
         games = []
 
     manual = load_manual()
+    league_feeds = {lg: pull_vsin_dk_cleatz(lg) for lg in LEAGUE_SLUGS}
     shown = 0
 
     for idx, g in enumerate(games):
@@ -141,13 +150,13 @@ def render_splits_feed():
         if lg not in LEAGUE_SLUGS:
             continue
         gid = str(g.get("id", idx))
-        away_name = g.get("away", "Away")
-        home_name = g.get("home", "Home")
+        away_name = str(g.get("away") or "Away").strip()
+        home_name = str(g.get("home") or "Home").strip()
+        aw_short = away_name.split()[-1] if away_name else "Away"
+        hm_short = home_name.split()[-1] if home_name else "Home"
         mkey = f"{away_name.lower()}|{home_name.lower()}"
 
-        feed_map = pull_vsin_dk_cleatz(lg)
-        matched, is_away = match_game_to_feed(away_name, home_name, feed_map)
-
+        matched, is_away = match_game_to_feed(away_name, home_name, league_feeds.get(lg, {}))
         if matched:
             src_label = matched.get("source", "Live Feed")
             sm_val = matched["sp_m"] if is_away else (100 - matched["sp_m"])
@@ -161,7 +170,7 @@ def render_splits_feed():
 
         saved_g = manual.get(gid) or manual.get(mkey)
         if saved_g:
-            src_label = "SAVED / OVERRIDE"
+            src_label = saved_g.get("source", "SAVED / OVERRIDE")
             sm_val, sb_a = safe_int(saved_g.get("sp_m"), 50), safe_int(saved_g.get("sp_b"), 50)
             tm_val, tb_a = safe_int(saved_g.get("tot_m"), 50), safe_int(saved_g.get("tot_b"), 50)
             mm_val, mb_a = safe_int(saved_g.get("ml_m"), 50), safe_int(saved_g.get("ml_b"), 50)
@@ -171,20 +180,22 @@ def render_splits_feed():
 
         with st.expander(f"{lg} • {away_name} vs {home_name} — {badge} [{src_label}]"):
             for label, side_a_lbl, side_h_lbl, m_a, b_a in [
-                ("Spread", away_name.split()[-1], home_name.split()[-1], sm_val, sb_a),
+                ("Spread", aw_short, hm_short, sm_val, sb_a),
                 ("Total (O/U)", "Over", "Under", tm_val, tb_a),
-                ("Moneyline", away_name.split()[-1], home_name.split()[-1], mm_val, mb_a),
+                ("Moneyline", aw_short, hm_short, mm_val, mb_a),
             ]:
                 m_h, b_h = 100 - m_a, 100 - b_a
-                gap = abs(m_a - b_a)
-                tag = f"🔥 {gap}% GAP" if gap >= 15 else (f"⚡ {gap}% Lean" if gap >= 8 else f"{gap}% Gap")
+                diff = m_a - b_a
+                gap = abs(diff)
+                lean_side = side_a_lbl if diff >= 0 else side_h_lbl
+                tag = f"🔥 {gap}% GAP → {lean_side}" if gap >= 15 else (f"⚡ {gap}% Lean → {lean_side}" if gap >= 8 else f"{gap}% Gap")
                 st.markdown(f"""
                 <div style="margin:6px 0 10px 0; font-size:0.84rem;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                         <span><b>{label}:</b> {side_a_lbl} {m_a}% Handle / {b_a}% Bets</span>
                         <span>{side_h_lbl} {m_h}% Handle / {b_h}% Bets &nbsp;|&nbsp; <b>{tag}</b></span>
                     </div>
-                    <div style="width:100%; height:10px; background:#1E293B; border-radius:99px; overflow:hidden; display:flex; margin-top:3px;">
+                    <div style="width:100%; height:10px; background:#1E293B; border-radius:99px; overflow:hidden; display:flex; margin-top:4px;">
                         <div style="background:#38BDF8; height:100%; width:{m_a}%"></div>
                         <div style="background:#818CF8; height:100%; width:{m_h}%"></div>
                     </div>
@@ -205,7 +216,12 @@ def render_splits_feed():
             b1, b2 = st.columns(2)
             with b1:
                 if st.button("💾 Save Splits", key=f"f_save_{gid}", use_container_width=True):
-                    entry = {"sp_b": in_sp_b, "sp_m": in_sp_m, "tot_b": in_tot_b, "tot_m": in_tot_m, "ml_b": in_ml_b, "ml_m": in_ml_m}
+                    entry = {
+                        "sp_m": in_sp_m, "sp_b": in_sp_b,
+                        "tot_m": in_tot_m, "tot_b": in_tot_b,
+                        "ml_m": in_ml_m, "ml_b": in_ml_b,
+                        "source": "MANUAL LOCKED", "locked_manual": True,
+                    }
                     manual[gid] = entry
                     manual[mkey] = entry
                     save_manual(manual)
