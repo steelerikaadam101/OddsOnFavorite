@@ -3,18 +3,18 @@ date,league,matchup,score,line_score,no_vig_prob,pick,result,spread_gap,total_ga
 2026-12-13,NFL,Jacksonville Jaguars @ Chicago Bears,9-27,Q1: 6-0 | Q2: 3-10 | Q3: 0-7 | Q4: 0-10,58.5% / 41.5%,Jacksonville Jaguars -6.5,❌ LOST,14% (Jacksonville Jaguars),0% (Even),1% (Jacksonville Jaguars),LEAN,66.9
 2026-12-13,NFL,Cincinnati Bengals @ Cleveland Browns,10-27,Q1: 7-14 | Q2: 3-0 | Q3: 0-10 | Q4: 0-3,50.0% / 50.0%,Cleveland Browns ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Washington Commanders @ Tennessee Titans,20-27,Q1: 0-10 | Q2: 3-3 | Q3: 7-7 | Q4: 10-7,50.0% / 50.0%,Tennessee Titans ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,33-20,Q1: 7-7 | Q2: 3-3 | Q3: 17-3 | Q4: 6-7,46.0% / 54.0%,Over 51.5,✅ WON,3% (Green Bay Packers),13% (Over),6% (Green Bay Packers),LEAN,57.8
+2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,33-20,Q1: 7-7 | Q2: 3-3 | Q3: 17-3 | Q4: 6-7,46.0% / 54.0%,Over 51.5,✅ WON,6% (Green Bay Packers),11% (Over),4% (Green Bay Packers),LEAN,56.6
 2026-12-13,NFL,San Francisco 49ers @ New York Giants,33-23,Q1: 6-10 | Q2: 14-6 | Q3: 3-0 | Q4: 10-7,50.0% / 50.0%,New York Giants ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Los Angeles Chargers @ Tampa Bay Buccaneers,12-20,Q1: 3-3 | Q2: 0-10 | Q3: 3-0 | Q4: 6-7,50.0% / 50.0%,Tampa Bay Buccaneers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Miami Dolphins @ Denver Broncos,10-41,Q1: 3-6 | Q2: 0-14 | Q3: 0-14 | Q4: 7-7,50.0% / 50.0%,Denver Broncos ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Philadelphia Eagles @ Arizona Cardinals,38-39,Q1: 7-14 | Q2: 21-3 | Q3: 7-10 | Q4: 3-12,50.0% / 50.0%,Arizona Cardinals ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Carolina Panthers @ Minnesota Vikings,17-30,Q1: 0-10 | Q2: 0-10 | Q3: 3-7 | Q4: 14-3,50.0% / 50.0%,Minnesota Vikings ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NFL,Buffalo Bills @ New England Patriots,24-26,Q1: 7-7 | Q2: 3-13 | Q3: 7-3 | Q4: 7-3,53.1% / 46.9%,New England Patriots ML (-110),✅ WON,3% (New England Patriots),0% (Even),6% (New England Patriots),PASS,53.6
+2026-12-13,NFL,Buffalo Bills @ New England Patriots,24-26,Q1: 7-7 | Q2: 3-13 | Q3: 7-3 | Q4: 7-3,53.2% / 46.8%,New England Patriots +2.5,✅ WON,6% (New England Patriots),0% (Even),4% (New England Patriots),PASS,53.6
 2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,10-13,Q1: 0-0 | Q2: 3-7 | Q3: 7-3 | Q4: 0-3,63.6% / 36.4%,Houston Texans -6.5,❌ LOST,14% (Houston Texans),6% (Over),1% (Houston Texans),LEAN,72.0
 2026-12-13,NFL,Dallas Cowboys @ Seattle Seahawks,10-36,Q1: 10-14 | Q2: 0-16 | Q3: 0-0 | Q4: 0-6,50.0% / 50.0%,Seattle Seahawks ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Minnesota Vikings @ New England Patriots,10-9,Q1: 0-0 | Q2: 0-3 | Q3: 7-0 | Q4: 3-6,50.0% / 50.0%,New England Patriots ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Los Angeles Chargers @ Las Vegas Raiders,21-6,Q1: 14-3 | Q2: 7-3,50.0% / 50.0%,Las Vegas Raiders ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NFL,Los Angeles Rams @ San Francisco 49ers,6-7,Q1: 3-7 | Q2: 3-0,50.0% / 50.0%,San Francisco 49ers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NFL,Los Angeles Rams @ San Francisco 49ers,6-14,Q1: 3-7 | Q2: 3-7,50.0% / 50.0%,San Francisco 49ers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NFL,New York Giants @ Seattle Seahawks,7-10,Q1: 7-7 | Q2: 0-3,50.0% / 50.0%,Seattle Seahawks ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NFL,Kansas City Chiefs @ Cincinnati Bengals,20-30,Q1: 3-3 | Q2: 3-10 | Q3: 14-7 | Q4: 0-10,50.0% / 50.0%,Cincinnati Bengals ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Atlanta Falcons @ Cleveland Browns,13-27,Q1: 0-7 | Q2: 6-10 | Q3: 0-7 | Q4: 7-3,50.0% / 50.0%,Cleveland Browns ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
@@ -62,9 +62,9 @@ date,league,matchup,score,line_score,no_vig_prob,pick,result,spread_gap,total_ga
 2026-12-13,NBA,Minnesota Timberwolves @ Phoenix Suns,131-119,Q1: 43-20 | Q2: 28-28 | Q3: 32-37 | Q4: 28-34,50.0% / 50.0%,Phoenix Suns ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Denver Nuggets @ Utah Jazz,137-123,Q1: 38-33 | Q2: 32-32 | Q3: 36-26 | Q4: 31-32,50.0% / 50.0%,Utah Jazz ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Atlanta Hawks @ Portland Trail Blazers,121-114,Q1: 24-39 | Q2: 38-22 | Q3: 38-23 | Q4: 21-30,50.0% / 50.0%,Portland Trail Blazers ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Boston Celtics @ Brooklyn Nets,99-84,Q1: 23-29 | Q2: 24-26 | Q3: 44-22 | Q4: 8-7,50.0% / 50.0%,Brooklyn Nets ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Toronto Raptors @ Oklahoma City Thunder,73-73,Q1: 26-27 | Q2: 28-32 | Q3: 19-14,50.0% / 50.0%,Oklahoma City Thunder ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Detroit Pistons @ Indiana Pacers,Pre,,50.0% / 50.0%,Under 215.5,PENDING,0% (Even),0% (Even),0% (Even),PASS,51.5
+2026-12-13,NBA,Boston Celtics @ Brooklyn Nets,111-100,Q1: 23-29 | Q2: 24-26 | Q3: 44-22 | Q4: 20-23,50.0% / 50.0%,Brooklyn Nets ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NBA,Toronto Raptors @ Oklahoma City Thunder,88-85,Q1: 26-27 | Q2: 28-32 | Q3: 34-26,50.0% / 50.0%,Oklahoma City Thunder ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NBA,Detroit Pistons @ Indiana Pacers,15-21,Q1: 15-21,50.0% / 50.0%,Indiana Pacers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NBA,Houston Rockets @ Chicago Bulls,Pre,,50.0% / 50.0%,Chicago Bulls ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,LA Clippers @ San Antonio Spurs,Pre,,50.0% / 50.0%,LA Clippers +6.5,PENDING,0% (Even),0% (Even),0% (Even),LEAN,52.5
 2026-12-13,NBA,New Orleans Pelicans @ Sacramento Kings,Pre,,50.0% / 50.0%,Sacramento Kings ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
@@ -461,18 +461,22 @@ date,league,matchup,score,line_score,no_vig_prob,pick,result,spread_gap,total_ga
 2026-12-13,NCAAB,Gonzaga Bulldogs @ Creighton Bluejays,69-73,H1: 32-34 | H2: 37-39,50.0% / 50.0%,Creighton Bluejays ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,SE Louisiana Lions @ Hawai'i Rainbow Warriors,55-81,H1: 20-37 | H2: 35-44,50.0% / 50.0%,Hawai'i Rainbow Warriors ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,Santa Clara Broncos @ Murray State Racers,65-83,H1: 35-47 | H2: 30-36,50.0% / 50.0%,Murray State Racers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,LSU Tigers @ Houston Cougars,54-51,H1: 34-35 | H2: 20-16,50.0% / 50.0%,Houston Cougars ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Abilene Christian Wildcats @ Utah Utes,75-79,H1: 35-48 | H2: 40-31,50.0% / 50.0%,Utah Utes ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Kent State Tuscarawas Golden Eagles @ Ohio Bobcats,29-62,H1: 29-56 | H2: 0-6,50.0% / 50.0%,Ohio Bobcats ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Cleary University Cougars @ Detroit Mercy Titans,37-56,H1: 27-48 | H2: 10-8,50.0% / 50.0%,Detroit Mercy Titans ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Missouri Baptist Spartans @ SIU Edwardsville Cougars,28-63,H1: 22-48 | H2: 6-15,50.0% / 50.0%,SIU Edwardsville Cougars ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Drexel Dragons @ NJIT Highlanders,36-24,H1: 34-20 | H2: 2-4,50.0% / 50.0%,NJIT Highlanders ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Alabama State Hornets @ Auburn Tigers,27-34,H1: 25-34 | H2: 2-0,50.0% / 50.0%,Auburn Tigers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,Lipscomb Bisons @ Eastern Kentucky Colonels,54-48,H1: 47-42 | H2: 7-6,50.0% / 50.0%,Eastern Kentucky Colonels ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Northeastern Huskies @ Vermont Catamounts,43-35,H1: 43-35,50.0% / 50.0%,Vermont Catamounts ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Eastern Washington Eagles @ Portland Pilots,52-33,H1: 52-33,50.0% / 50.0%,Portland Pilots ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NCAAB,Texas State Bobcats @ North Texas Mean Green,18-12,H1: 18-12,50.0% / 50.0%,North Texas Mean Green ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,UT Arlington Mavericks @ Arkansas Razorbacks,9-8,H1: 9-8,50.0% / 50.0%,Arkansas Razorbacks ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,LSU Tigers @ Houston Cougars,68-53,H1: 34-35 | H2: 34-18,50.0% / 50.0%,Houston Cougars ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Abilene Christian Wildcats @ Utah Utes,90-92,H1: 35-48 | H2: 46-33 | H3: 9-11,50.0% / 50.0%,Utah Utes ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Kent State Tuscarawas Golden Eagles @ Ohio Bobcats,42-85,H1: 29-56 | H2: 13-29,50.0% / 50.0%,Ohio Bobcats ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Cleary University Cougars @ Detroit Mercy Titans,50-75,H1: 27-48 | H2: 23-27,50.0% / 50.0%,Detroit Mercy Titans ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Missouri Baptist Spartans @ SIU Edwardsville Cougars,30-80,H1: 22-48 | H2: 8-32,50.0% / 50.0%,SIU Edwardsville Cougars ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Drexel Dragons @ NJIT Highlanders,45-36,H1: 34-20 | H2: 11-16,50.0% / 50.0%,NJIT Highlanders ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Alabama State Hornets @ Auburn Tigers,34-49,H1: 25-34 | H2: 9-15,50.0% / 50.0%,Auburn Tigers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,Lipscomb Bisons @ Eastern Kentucky Colonels,61-63,H1: 47-42 | H2: 14-21,50.0% / 50.0%,Eastern Kentucky Colonels ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Northeastern Huskies @ Vermont Catamounts,50-47,H1: 43-35 | H2: 7-12,50.0% / 50.0%,Vermont Catamounts ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Eastern Washington Eagles @ Portland Pilots,64-45,H1: 52-33 | H2: 12-12,50.0% / 50.0%,Portland Pilots ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NCAAB,Texas State Bobcats @ North Texas Mean Green,34-26,H1: 34-26,50.0% / 50.0%,North Texas Mean Green ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,UT Arlington Mavericks @ Arkansas Razorbacks,16-23,H1: 16-23,50.0% / 50.0%,Arkansas Razorbacks ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,North Dakota State Bison @ Illinois State Redbirds,16-21,H1: 16-21,50.0% / 50.0%,Illinois State Redbirds ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,Central Connecticut Blue Devils @ Loyola Maryland Greyhounds,18-16,H1: 18-16,50.0% / 50.0%,Loyola Maryland Greyhounds ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,Pepperdine Waves @ Sacramento State Hornets,18-17,H1: 18-17,50.0% / 50.0%,Sacramento State Hornets ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
+2026-12-13,NCAAB,Le Moyne Dolphins @ Fairfield Stags,12-25,H1: 12-25,50.0% / 50.0%,Fairfield Stags ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NCAAB,USC Trojans @ Texas Tech Red Raiders,69-63,H1: 36-34 | H2: 33-29,50.0% / 50.0%,Texas Tech Red Raiders ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,Western Carolina Catamounts @ Virginia Cavaliers,54-92,H1: 23-43 | H2: 31-49,50.0% / 50.0%,Virginia Cavaliers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,Alcorn State Braves @ Florida Gulf Coast Eagles,76-87,H1: 28-36 | H2: 48-51,50.0% / 50.0%,Florida Gulf Coast Eagles ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
@@ -489,10 +493,6 @@ date,league,matchup,score,line_score,no_vig_prob,pick,result,spread_gap,total_ga
 2026-12-13,NCAAB,Johnson C. Smith Golden Bulls @ Charlotte 49ers,51-102,H1: 15-41 | H2: 36-61,50.0% / 50.0%,Charlotte 49ers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,LSU New Orleans Privateers @ Grambling Tigers,80-81,H1: 39-37 | H2: 36-38 | H3: 5-6,50.0% / 50.0%,Grambling Tigers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NCAAB,Coppin State Eagles @ West Virginia Mountaineers,47-89,H1: 33-52 | H2: 14-37,50.0% / 50.0%,West Virginia Mountaineers ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,North Dakota State Bison @ Illinois State Redbirds,2-11,H1: 2-11,50.0% / 50.0%,Illinois State Redbirds ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,Central Connecticut Blue Devils @ Loyola Maryland Greyhounds,8-8,H1: 8-8,50.0% / 50.0%,Loyola Maryland Greyhounds ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,Pepperdine Waves @ Sacramento State Hornets,4-7,H1: 4-7,50.0% / 50.0%,Sacramento State Hornets ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
-2026-12-13,NCAAB,Le Moyne Dolphins @ Fairfield Stags,2-5,H1: 2-5,50.0% / 50.0%,Fairfield Stags ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NCAAB,Western Illinois Leathernecks @ Iowa Hawkeyes,Pre,,50.0% / 50.0%,Over 132.5,PENDING,0% (Even),0% (Even),0% (Even),PASS,51.5
 2026-12-13,NCAAB,North Carolina Central Eagles @ Iowa State Cyclones,Pre,,50.0% / 50.0%,Iowa State Cyclones ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NCAAB,Loyola Marymount Lions @ McNeese Cowboys,Pre,,50.0% / 50.0%,McNeese Cowboys ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
