@@ -1,7 +1,15 @@
 import json
+import math
 import os
 import re
+import sys
 import streamlit as st
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+if os.getcwd() not in sys.path:
+    sys.path.insert(0, os.getcwd())
 
 st.set_page_config(page_title="All Money Splits", page_icon="📊", layout="wide")
 st.markdown("""
@@ -25,22 +33,39 @@ SLATE_FILE = "data/live_slate.json"
 
 def safe_int(val, default=50):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return max(0, min(100, int(float(val))))
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "" or cleaned.lower() == "nan":
+            return default
+        num = float(cleaned)
+        if math.isnan(num) or math.isinf(num):
+            return default
+        return max(0, min(100, int(round(num))))
     except Exception:
         return default
 
 def safe_float(val, default=0.0):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return float(val)
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "" or cleaned.lower() == "nan":
+            return default
+        num = float(cleaned)
+        return default if (math.isnan(num) or math.isinf(num)) else num
     except Exception:
         return default
 
+def normalize_team_name(name):
+    tk = str(name or "").strip().lower().replace("’", "'")
+    parts = tk.split()
+    if parts and parts[0] in CITY_ALIASES:
+        tk = f"{CITY_ALIASES[parts[0]]} {' '.join(parts[1:])}".strip()
+    return tk
+
 def smart_match_game(raw_name, games_list, active_lg="ALL"):
-    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", str(raw_name).strip(), flags=re.I).strip().lower().replace("’", "'")
+    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", str(raw_name or "").strip(), flags=re.I).strip().lower().replace("’", "'")
     if len(tk) < 3:
         return None
     parts = tk.split()
@@ -48,17 +73,21 @@ def smart_match_game(raw_name, games_list, active_lg="ALL"):
         tk = f"{CITY_ALIASES[parts[0]]} {' '.join(parts[1:])}".strip()
     tk_last = tk.split()[-1]
 
-    ordered = sorted(enumerate(games_list), key=lambda x: 0 if (active_lg != "ALL" and x[1].get("league") == active_lg) else 1)
+    ordered = sorted(enumerate(games_list), key=lambda x: 0 if (active_lg != "ALL" and isinstance(x[1], dict) and str(x[1].get("league") or "").upper() == active_lg) else 1)
     for idx, gm in ordered:
-        aw = gm.get("away", "").lower().replace("’", "'")
-        hm = gm.get("home", "").lower().replace("’", "'")
-        if tk in aw or aw in tk:
+        if not isinstance(gm, dict):
+            continue
+        aw = str(gm.get("away") or "").lower().replace("’", "'")
+        hm = str(gm.get("home") or "").lower().replace("’", "'")
+        if aw and (tk in aw or aw in tk):
             return str(gm.get("id", idx)), True
-        if tk in hm or hm in tk:
+        if hm and (tk in hm or hm in tk):
             return str(gm.get("id", idx)), False
     for idx, gm in ordered:
-        aw = gm.get("away", "").lower().replace("’", "'")
-        hm = gm.get("home", "").lower().replace("’", "'")
+        if not isinstance(gm, dict):
+            continue
+        aw = str(gm.get("away") or "").lower().replace("’", "'")
+        hm = str(gm.get("home") or "").lower().replace("’", "'")
         if aw and len(tk_last) >= 4 and tk_last == aw.split()[-1]:
             return str(gm.get("id", idx)), True
         if hm and len(tk_last) >= 4 and tk_last == hm.split()[-1]:
@@ -137,10 +166,16 @@ def apply_pasted_table(raw_text, games_list, store, active_lg="ALL"):
         updated_ids.add(gid)
 
     for idx, gm in enumerate(games_list):
+        if not isinstance(gm, dict):
+            continue
         gid = str(gm.get("id", idx))
-        mkey = f"{gm.get('away','').lower()}|{gm.get('home','').lower()}"
+        aw_str = str(gm.get("away") or "")
+        hm_str = str(gm.get("home") or "")
+        mkey = f"{aw_str.lower()}|{hm_str.lower()}"
+        norm_mkey = f"{normalize_team_name(aw_str)}|{normalize_team_name(hm_str)}"
         if gid in store:
             store[mkey] = store[gid]
+            store[norm_mkey] = store[gid]
     return len(updated_ids)
 
 ALL_SPLITS_PART1_DONE = True
@@ -148,45 +183,58 @@ ALL_SPLITS_PART1_DONE = True
 st.title("📊 All Money Splits (VSiN • DK • Cleatz)")
 st.caption("Handle ($) % Left • Bets (Tickets) % Right • Synced across your live tracker & grader.")
 
+force_pull = st.session_state.pop("force_splits_refresh", False)
+
 c_top1, c_top2 = st.columns([3, 1])
 with c_top1:
     lg_pick = st.radio("Select League", ["ALL", "NFL", "NBA", "NHL", "MLB", "NCAAF", "NCAAB"], horizontal=True)
 with c_top2:
     if st.button("🔄 Sync Live Splits Now", use_container_width=True, type="primary"):
-        st.cache_data.clear()
-        run_scan()
+        st.session_state["force_splits_refresh"] = True
+        with st.spinner("Refreshing live slate & splits..."):
+            run_scan()
         st.rerun()
 
 if not os.path.exists(SLATE_FILE):
     with st.spinner("Loading live slate from scanner.py..."):
         run_scan()
 
-try:
-    all_games = json.load(open(SLATE_FILE, "r")).get("games", [])
-except Exception:
-    all_games = []
+all_games = []
+if os.path.exists(SLATE_FILE):
+    try:
+        with open(SLATE_FILE, "r") as f:
+            payload = json.load(f)
+            if isinstance(payload, dict):
+                all_games = payload.get("games") or []
+    except Exception:
+        all_games = []
 
 manual = load_manual()
+active_lgs = {str(g.get("league") or "").upper() for g in all_games if isinstance(g, dict)} & set(LEAGUE_SLUGS.keys())
+league_feeds = {lg: pull_vsin_dk_cleatz(lg, force_refresh=force_pull) for lg in active_lgs}
 synced_count = 0
 
 for idx, g in enumerate(all_games):
-    lg = g.get("league", "")
+    if not isinstance(g, dict):
+        continue
+    lg = str(g.get("league") or "").upper()
     if lg not in LEAGUE_SLUGS:
         continue
     gid = str(g.get("id", idx))
-    away_name = g.get("away", "Away")
-    home_name = g.get("home", "Home")
+    away_name = str(g.get("away") or "Away").strip() or "Away"
+    home_name = str(g.get("home") or "Home").strip() or "Home"
     mkey = f"{away_name.lower()}|{home_name.lower()}"
+    norm_mkey = f"{normalize_team_name(away_name)}|{normalize_team_name(home_name)}"
 
-    existing = manual.get(gid) or manual.get(mkey)
-    if existing and existing.get("locked_manual"):
+    existing = manual.get(gid) or manual.get(mkey) or manual.get(norm_mkey)
+    if isinstance(existing, dict) and existing.get("locked_manual"):
         manual[gid] = existing
         manual[mkey] = existing
+        manual[norm_mkey] = existing
         synced_count += 1
         continue
 
-    feed_map = pull_vsin_dk_cleatz(lg)
-    matched, is_away = match_game_to_feed(away_name, home_name, feed_map)
+    matched, is_away = match_game_to_feed(away_name, home_name, league_feeds.get(lg, {}))
     if matched:
         entry = {
             "sp_m": matched["sp_m"] if is_away else (100 - matched["sp_m"]),
@@ -200,6 +248,7 @@ for idx, g in enumerate(all_games):
         }
         manual[gid] = entry
         manual[mkey] = entry
+        manual[norm_mkey] = entry
         synced_count += 1
 
 save_manual(manual)
@@ -216,21 +265,28 @@ with st.expander("📋 Quick-Paste VSiN / DraftKings / Cleatz Splits (Handle Lef
             st.warning("No matching game found—click 🔄 Sync Live Splits Now first.")
         st.rerun()
 
-games = all_games if lg_pick == "ALL" else [g for g in all_games if g.get("league") == lg_pick]
+games = all_games if lg_pick == "ALL" else [g for g in all_games if isinstance(g, dict) and str(g.get("league") or "").upper() == lg_pick]
 
 if not games:
     st.info("No games scheduled for this league right now—click **🔄 Sync Live Splits Now** above to refresh.")
 
 for idx, g in enumerate(games):
-    lg = g.get("league", "")
+    if not isinstance(g, dict):
+        continue
+    lg = str(g.get("league") or "").upper()
     if lg not in LEAGUE_SLUGS:
         continue
     gid = str(g.get("id", idx))
-    away_name = g.get("away", "Away")
-    home_name = g.get("home", "Home")
+    away_name = str(g.get("away") or "Away").strip() or "Away"
+    home_name = str(g.get("home") or "Home").strip() or "Home"
+    aw_short = away_name.split()[-1]
+    hm_short = home_name.split()[-1]
     mkey = f"{away_name.lower()}|{home_name.lower()}"
+    norm_mkey = f"{normalize_team_name(away_name)}|{normalize_team_name(home_name)}"
 
-    sv = manual.get(gid) or manual.get(mkey) or {}
+    sv = manual.get(gid) or manual.get(mkey) or manual.get(norm_mkey) or {}
+    if not isinstance(sv, dict):
+        sv = {}
     src_label = sv.get("source", "50/50 Default")
     sm_val, sb_a = safe_int(sv.get("sp_m"), 50), safe_int(sv.get("sp_b"), 50)
     tm_val, tb_a = safe_int(sv.get("tot_m"), 50), safe_int(sv.get("tot_b"), 50)
@@ -244,14 +300,14 @@ for idx, g in enumerate(games):
     with st.expander(f"{lg} • {away_name} vs {home_name} — {badge} [{src_label}]"):
         st.caption(f"No-Vig Fair Prob: {away_name} {nv_a}% / {home_name} {nv_h}% | Spread: {g.get('current_spread', 0)} | O/U: {g.get('current_total', 0)}")
         for label, side_a_lbl, side_h_lbl, m_a, b_a in [
-            ("Spread", away_name.split()[-1], home_name.split()[-1], sm_val, sb_a),
+            ("Spread", aw_short, hm_short, sm_val, sb_a),
             ("Total (O/U)", "Over", "Under", tm_val, tb_a),
-            ("Moneyline", away_name.split()[-1], home_name.split()[-1], mm_val, mb_a),
+            ("Moneyline", aw_short, hm_short, mm_val, mb_a),
         ]:
             m_h, b_h = 100 - m_a, 100 - b_a
             diff = m_a - b_a
             gap = abs(diff)
-            lean_side = side_a_lbl if diff >= 0 else side_h_lbl
+            lean_side = side_a_lbl if diff > 0 else (side_h_lbl if diff < 0 else "Even")
             tag = f"🔥 {gap}% GAP → {lean_side}" if gap >= 15 else (f"⚡ {gap}% Lean → {lean_side}" if gap >= 8 else f"{gap}% Gap")
 
             st.markdown(f"""
@@ -289,12 +345,14 @@ for idx, g in enumerate(games):
                 }
                 manual[gid] = entry
                 manual[mkey] = entry
+                manual[norm_mkey] = entry
                 save_manual(manual)
                 st.rerun()
         with b2:
             if st.button("🔄 Unlock / Reset", key=f"ams_rst_{gid}", use_container_width=True):
                 manual.pop(gid, None)
                 manual.pop(mkey, None)
+                manual.pop(norm_mkey, None)
                 save_manual(manual)
                 st.rerun()
 
