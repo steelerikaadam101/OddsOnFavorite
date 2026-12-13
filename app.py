@@ -447,79 +447,6 @@ MASTER_TEAM_MAP = {
     },
 }
 
-APP_PART4A_DONE = True
-
-MASTER_TEAM_MAP["NHL"] = {
-    "ana": "anaheim ducks", "ari": "utah hockey club", "uta": "utah hockey club", "bos": "boston bruins",
-    "buf": "buffalo sabres", "cgy": "calgary flames", "car": "carolina hurricanes", "chi": "chicago blackhawks",
-    "col": "colorado avalanche", "cbj": "columbus blue jackets", "dal": "dallas stars", "det": "detroit red wings",
-    "edm": "edmonton oilers", "fla": "florida panthers", "lak": "los angeles kings", "la kings": "los angeles kings",
-    "min": "minnesota wild", "mtl": "montreal canadiens", "nsh": "nashville predators", "njd": "new jersey devils",
-    "nj devils": "new jersey devils", "nyi": "new york islanders", "ny islanders": "new york islanders",
-    "nyr": "new york rangers", "ny rangers": "new york rangers", "ott": "ottawa senators", "phi": "philadelphia flyers",
-    "pit": "pittsburgh penguins", "sjs": "san jose sharks", "sj sharks": "san jose sharks", "sea": "seattle kraken",
-    "stl": "st. louis blues", "st louis": "st. louis blues", "tbl": "tampa bay lightning", "tb lightning": "tampa bay lightning",
-    "tor": "toronto maple leafs", "van": "vancouver canucks", "vgk": "vegas golden knights", "was": "washington capitals",
-    "wsh": "washington capitals", "wpg": "winnipeg jets",
-}
-
-MASTER_TEAM_MAP["MLB"] = {
-    "ari": "arizona diamondbacks", "atl": "atlanta braves", "bal": "baltimore orioles", "bos": "boston red sox",
-    "chc": "chicago cubs", "chw": "chicago white sox", "cws": "chicago white sox", "cin": "cincinnati reds",
-    "cle": "cleveland guardians", "col": "colorado rockies", "det": "detroit tigers", "hou": "houston astros",
-    "kc": "kansas city royals", "laa": "los angeles angels", "la angels": "los angeles angels",
-    "lad": "los angeles dodgers", "la dodgers": "los angeles dodgers", "mia": "miami marlins",
-    "mil": "milwaukee brewers", "min": "minnesota twins", "nym": "new york mets", "ny mets": "new york mets",
-    "nyy": "new york yankees", "ny yankees": "new york yankees", "oak": "oakland athletics", "ath": "athletics",
-    "phi": "philadelphia phillies", "pit": "pittsburgh pirates", "sd": "san diego padres",
-    "sf": "san francisco giants", "sea": "seattle mariners", "stl": "st. louis cardinals",
-    "tb": "tampa bay rays", "tex": "texas rangers", "tor": "toronto blue jays", "was": "washington nationals", "wsh": "washington nationals",
-}
-
-CITY_ALIASES = {
-    "was": "washington", "wsh": "washington", "cha": "charlotte", "lal": "los angeles lakers",
-    "lac": "los angeles clippers", "nyk": "new york knicks", "bkn": "brooklyn", "gsw": "golden state",
-    "gs": "golden state", "sas": "san antonio", "sa": "san antonio", "nop": "new orleans",
-    "no": "new orleans", "okc": "oklahoma city", "phx": "phoenix", "por": "portland",
-    "uta": "utah", "min": "minnesota", "den": "denver", "dal": "dallas", "hou": "houston",
-    "mem": "memphis", "sac": "sacramento", "ind": "indiana", "mil": "milwaukee", "cle": "cleveland",
-    "det": "detroit", "chi": "chicago", "atl": "atlanta", "mia": "miami", "orl": "orlando",
-    "phi": "philadelphia", "bos": "boston", "tor": "toronto", "tb": "tampa bay", "gb": "green bay",
-    "kc": "kansas city", "sf": "san francisco", "lv": "las vegas", "ne": "new england",
-    "nyg": "new york giants", "nyj": "new york jets", "lar": "los angeles rams", "jac": "jacksonville",
-    "jax": "jacksonville", "sd": "san diego", "stl": "st. louis", "njd": "new jersey",
-    "nyi": "new york islanders", "nyr": "new york rangers", "cbj": "columbus", "vgk": "vegas",
-    "wpg": "winnipeg", "cgy": "calgary", "edm": "edmonton", "van": "vancouver", "mtl": "montreal",
-    "ott": "ottawa", "fla": "florida", "car": "carolina", "pit": "pittsburgh", "nsh": "nashville",
-    "ari": "arizona", "col": "colorado", "sea": "seattle", "ana": "anaheim", "sjs": "san jose", "buf": "buffalo",
-}
-
-def normalize_team_name(name, sport="ALL"):
-    tk = re.sub(r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+", "", str(name or "").strip(), flags=re.I)
-    tk = re.sub(r"\s+", " ", tk).strip().lower().replace("’", "'")
-    if not tk:
-        return ""
-    sp_up = str(sport or "ALL").upper()
-    if sp_up in MASTER_TEAM_MAP and tk in MASTER_TEAM_MAP[sp_up]:
-        return MASTER_TEAM_MAP[sp_up][tk]
-    if sp_up == "ALL":
-        for lg_k in ("NBA", "NFL", "NHL", "MLB"):
-            if tk in MASTER_TEAM_MAP[lg_k]:
-                return MASTER_TEAM_MAP[lg_k][tk]
-    if sp_up in ("NCAAF", "NCAAB", "ALL"):
-        tk = re.sub(r"\bst\.?\b", "state", tk)
-        tk = re.sub(r"\bunc\b", "north carolina", tk)
-        tk = re.sub(r"\buconn\b", "connecticut", tk)
-        tk = re.sub(r"\bumass\b", "massachusetts", tk)
-        tk = re.sub(r"\bupenn\b", "pennsylvania", tk)
-        tk = re.sub(r"\bmiss\.?\b", "mississippi", tk)
-    parts = tk.split()
-    if parts and parts[0] in CITY_ALIASES:
-        tk = f"{CITY_ALIASES[parts[0]]} {' '.join(parts[1:])}".strip()
-    return tk
-
-APP_PART4B_DONE = True
-
 def smart_match_team(raw_name, games_list, active_lg="ALL"):
     tk_clean = re.sub(
         r"^(Moneyline|Spread|Puck Line|Point Spread|Run Line|Total|Selection|Odds|Handle|Bets|Gap)\s+",
@@ -553,13 +480,11 @@ def smart_match_team(raw_name, games_list, active_lg="ALL"):
     return None
 
 def parse_cleatz_and_tables(raw_text, games_list, store, active_lg="ALL"):
-    updated_ids, unmatched = set(), []
-    parsed_headers = 0
-    norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
+    updated_ids, unmatched_names = set(), []
+    detected_items = 0
+    norm_txt = raw_text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-").replace("\t", " ")
     norm_txt = re.sub(r"\(\d{1,2}-\d{1,2}\)", " ", norm_txt)
 
-    lines = [ln.strip() for ln in norm_txt.splitlines() if ln.strip()]
-    rows, cur_row = [], []
     skip_exact = {
         "moneyline", "spread", "total", "puck line", "point spread", "run line",
         "selection", "odds", "handle", "bets", "gap", "matchup", "team",
@@ -571,31 +496,66 @@ def parse_cleatz_and_tables(raw_text, games_list, store, active_lg="ALL"):
         "sun ", "mon ", "tue ", "wed ", "thu ", "fri ", "sat ",
     )
 
-    for ln in lines:
-        low = ln.lower()
-        if low in skip_exact or low.startswith(skip_prefixes):
-            if cur_row:
-                rows.append(" ".join(cur_row))
-                cur_row = []
-            continue
-        is_new = (
-            low.startswith(("over ", "under ", "o ", "u "))
-            or bool(re.search(r"\b(?:vs\.?|@)\b", low))
-            or (bool(re.match(r"^[A-Z0-9][a-zA-Z0-9\.'’&\-\s]{1,}", ln)) and not re.match(r"^[+-]?\d", ln))
-        )
-        if is_new and cur_row:
-            rows.append(" ".join(cur_row))
-            cur_row = [ln]
-        else:
-            cur_row.append(ln)
-    if cur_row:
-        rows.append(" ".join(cur_row))
-
     last_gid = None
-    for r_str in rows:
-        mh = re.match(r"^([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+(?:vs\.?|@)\s+([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{2,32})$", r_str, flags=re.I)
+    cur_section = "AUTO"
+    pending_target = None  # ("TEAM", gid, is_aw, sp_val, odds_val) or ("TOTAL", gid, is_over, tot_val, odds_val)
+    pending_pcts = []
+
+    def commit_pending():
+        nonlocal detected_items
+        if not pending_target or len(pending_pcts) < 2:
+            return
+        han_pct, bet_pct = pending_pcts[0], pending_pcts[1]
+        kind, gid, flag, line_v, odds_v = pending_target
+        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
+        if kind == "TOTAL":
+            if line_v is not None:
+                cur["cur_tot"] = line_v
+            cur["tot_m"] = han_pct if flag else (100 - han_pct)
+            cur["tot_b"] = bet_pct if flag else (100 - bet_pct)
+        else:
+            if line_v is not None:
+                cur["cur_sp"] = -line_v if flag else line_v
+                cur["sp_m"] = han_pct if flag else (100 - han_pct)
+                cur["sp_b"] = bet_pct if flag else (100 - bet_pct)
+            elif odds_v is not None or cur_section == "ML":
+                if odds_v is not None:
+                    if flag:
+                        cur["cur_mla"] = odds_v
+                    else:
+                        cur["cur_mlh"] = odds_v
+                cur["ml_m"] = han_pct if flag else (100 - han_pct)
+                cur["ml_b"] = bet_pct if flag else (100 - bet_pct)
+            else:
+                cur["sp_m"] = han_pct if flag else (100 - han_pct)
+                cur["sp_b"] = bet_pct if flag else (100 - bet_pct)
+        cur["source"], cur["locked_manual"] = "PASTED (Handle Left • Bets Right)", True
+        store[gid] = cur
+        updated_ids.add(gid)
+        detected_items += 1
+
+    for raw_ln in norm_txt.splitlines():
+        ln = re.sub(r"\s+", " ", raw_ln).strip()
+        if not ln:
+            continue
+        low = ln.lower()
+        if low in ("moneyline", "ml"):
+            commit_pending(); pending_target = None; pending_pcts = []
+            cur_section = "ML"; continue
+        if low in ("spread", "puck line", "point spread", "run line"):
+            commit_pending(); pending_target = None; pending_pcts = []
+            cur_section = "SPREAD"; continue
+        if low in ("total", "totals", "o/u"):
+            commit_pending(); pending_target = None; pending_pcts = []
+            cur_section = "TOTAL"; continue
+        if low in skip_exact or low.startswith(skip_prefixes):
+            commit_pending(); pending_target = None; pending_pcts = []
+            continue
+
+        # Matchup header line e.g. "BUF Bills @ GB Packers" or "HOU Rockets vs. CHI Bulls"
+        mh = re.match(r"^([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{2,32}?)\s+(?:vs\.?|@)\s+([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{2,32})$", ln, flags=re.I)
         if mh:
-            parsed_headers += 1
+            commit_pending(); pending_target = None; pending_pcts = []
             t1, t2 = mh.group(1).strip(), mh.group(2).strip()
             res_m = smart_match_team(t1, games_list, active_lg) or smart_match_team(t2, games_list, active_lg)
             if res_m:
@@ -603,67 +563,79 @@ def parse_cleatz_and_tables(raw_text, games_list, store, active_lg="ALL"):
             else:
                 last_gid = None
                 lbl = f"{t1} @ {t2}"
-                if lbl not in unmatched:
-                    unmatched.append(lbl)
+                if lbl not in unmatched_names:
+                    unmatched_names.append(lbl)
             continue
 
-        tm = re.match(r"^(?:Over|O)\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str, flags=re.I)
-        if tm and last_gid:
-            cur = store.get(last_gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-            cur["cur_tot"], cur["tot_m"], cur["tot_b"] = safe_float(tm.group(1)), safe_int(tm.group(2), 50), safe_int(tm.group(3), 50)
-            cur["source"], cur["locked_manual"] = "PASTED (Handle Left • Bets Right)", True
-            store[last_gid] = cur
-            updated_ids.add(last_gid)
+        # Extract any % numbers on this line
+        pcts_on_line = [safe_int(p, 50) for p in re.findall(r"(\d{1,3})%", ln)]
+        ln_no_pct = re.sub(r"\d{1,3}%", " ", ln).strip()
+
+        # Check Over / Under line (e.g. "Over 227.5 -112 76% 76%" or "o224.5")
+        ou_m = re.match(r"^(?:Over|Under|O|U)\s*(\d{1,3}(?:\.5)?)(?:\s+([+-]\d{3,4}))?$", ln_no_pct, flags=re.I)
+        if ou_m and last_gid:
+            commit_pending()
+            is_ov = ln_no_pct.lower().startswith("o")
+            tot_v = safe_float(ou_m.group(1))
+            od_v = safe_int(ou_m.group(2)) if ou_m.group(2) else None
+            pending_target = ("TOTAL", last_gid, is_ov, tot_v, od_v)
+            pending_pcts = pcts_on_line[:]
+            if len(pending_pcts) >= 2:
+                commit_pending(); pending_target = None; pending_pcts = []
             continue
 
-        um = re.match(r"^(?:Under|U)\s+(\d{1,3}(?:\.5)?)\s+(?:[+-]\d{3,4}\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str, flags=re.I)
-        if um and last_gid:
-            cur = store.get(last_gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-            cur["cur_tot"], cur["tot_m"], cur["tot_b"] = safe_float(um.group(1)), 100 - safe_int(um.group(2), 50), 100 - safe_int(um.group(3), 50)
-            cur["source"], cur["locked_manual"] = "PASTED (Handle Left • Bets Right)", True
-            store[last_gid] = cur
-            updated_ids.add(last_gid)
+        # Pure odds line (e.g. "-117" or "+124")
+        if re.match(r"^[+-]\d{3,4}$", ln_no_pct) and pending_target:
+            kind, gid, flag, line_v, _ = pending_target
+            pending_target = (kind, gid, flag, line_v, safe_int(ln_no_pct))
             continue
 
-        rm = re.match(r"^([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{1,34}?)\s+(?:([+-]\d{1,2}(?:\.5)?)\s+)?(?:([+-]\d{3,4})\s+)?(\d{1,3})%\s+(\d{1,3})%", r_str)
-        if not rm:
+        # Pure percentage line (e.g. "71%" or "71% 74%")
+        if not ln_no_pct and pcts_on_line and pending_target:
+            pending_pcts.extend(pcts_on_line)
+            if len(pending_pcts) >= 2:
+                commit_pending(); pending_target = None; pending_pcts = []
             continue
-        raw_team = rm.group(1).strip()
-        res = smart_match_team(raw_team, games_list, active_lg)
-        if not res:
-            if raw_team not in unmatched:
-                unmatched.append(raw_team)
-            continue
-        gid, is_aw = res
-        last_gid = gid
-        sp_str, odds_str, han_pct, bet_pct = rm.group(2), rm.group(3), safe_int(rm.group(4), 50), safe_int(rm.group(5), 50)
-        cur = store.get(gid, {"sp_b": 50, "sp_m": 50, "tot_b": 50, "tot_m": 50, "ml_b": 50, "ml_m": 50})
-        if sp_str:
-            sp_num = safe_float(sp_str)
-            cur["cur_sp"] = -sp_num if is_aw else sp_num
-            cur["sp_m"] = han_pct if is_aw else (100 - han_pct)
-            cur["sp_b"] = bet_pct if is_aw else (100 - bet_pct)
-        elif odds_str:
-            ov = safe_int(odds_str, -110)
-            if is_aw:
-                cur["cur_mla"], cur["ml_m"], cur["ml_b"] = ov, han_pct, bet_pct
-            else:
-                cur["cur_mlh"], cur["ml_m"], cur["ml_b"] = ov, 100 - han_pct, 100 - bet_pct
-        else:
-            cur["ml_m"] = han_pct if is_aw else (100 - han_pct)
-            cur["ml_b"] = bet_pct if is_aw else (100 - bet_pct)
-        cur["source"], cur["locked_manual"] = "PASTED (Handle Left • Bets Right)", True
-        store[gid] = cur
-        updated_ids.add(gid)
 
+        # Team line (e.g. "BUF Bills -2.5 -117 71% 74%" or "GB Packers" or "LA Clippers -4.5")
+        tm_m = re.match(r"^([A-Z0-9][a-zA-Z0-9\.'’&\-\s]{1,34}?)(?:\s+([+-]\d{1,2}(?:\.5)?))?(?:\s+([+-]\d{3,4}))?$", ln_no_pct)
+        if tm_m:
+            raw_t = tm_m.group(1).strip()
+            res_t = smart_match_team(raw_t, games_list, active_lg)
+            if res_t:
+                commit_pending()
+                gid, is_aw = res_t
+                last_gid = gid
+                sp_v = safe_float(tm_m.group(2)) if tm_m.group(2) else None
+                od_v = safe_int(tm_m.group(3)) if tm_m.group(3) else None
+                pending_target = ("TEAM", gid, is_aw, sp_v, od_v)
+                pending_pcts = pcts_on_line[:]
+                if len(pending_pcts) >= 2:
+                    commit_pending(); pending_target = None; pending_pcts = []
+            elif len(raw_t) >= 3 and not raw_t.lower().startswith(("over", "under")):
+                if raw_t not in unmatched_names:
+                    unmatched_names.append(raw_t)
+
+    commit_pending()
+
+    # Sync back to store keys AND update games_list in memory so live_slate.json saves new odds immediately
+    updated_matchups = []
     for idx, gm in enumerate(games_list):
         gid = str(gm.get("id", idx))
         if gid in store:
+            sv = store[gid]
             aw_raw, hm_raw = str(gm.get("away") or ""), str(gm.get("home") or "")
             gm_lg = str(gm.get("league") or "ALL").upper()
-            store[f"{aw_raw.lower()}|{hm_raw.lower()}"] = store[gid]
-            store[f"{normalize_team_name(aw_raw, gm_lg)}|{normalize_team_name(hm_raw, gm_lg)}"] = store[gid]
-    return len(updated_ids), parsed_headers, unmatched
+            store[f"{aw_raw.lower()}|{hm_raw.lower()}"] = sv
+            store[f"{normalize_team_name(aw_raw, gm_lg)}|{normalize_team_name(hm_raw, gm_lg)}"] = sv
+            if "cur_sp" in sv: gm["current_spread"] = sv["cur_sp"]
+            if "cur_tot" in sv: gm["current_total"] = sv["cur_tot"]
+            if "cur_mla" in sv: gm["ml_away"] = sv["cur_mla"]
+            if "cur_mlh" in sv: gm["ml_home"] = sv["cur_mlh"]
+            if gid in updated_ids:
+                updated_matchups.append(f"[{gm_lg}] {aw_raw} @ {hm_raw}")
+
+    return detected_items, updated_matchups, unmatched_names
 
 APP_PART5A_DONE = True
 
@@ -675,18 +647,37 @@ with st.expander("📋 Quick-Paste Cleatz / VSiN / DraftKings Splits", expanded=
         if not all_g:
             st.error("❌ Active slate is empty (0 games loaded)—tap ⚡ Scan Now at the top first!")
         else:
-            cnt, hdr_cnt, missed = parse_cleatz_and_tables(raw_txt, all_g, sp_data, lg_filter)
-            sync_all_records(all_g, sp_data)
+            det_cnt, matched_games, missed_teams = parse_cleatz_and_tables(raw_txt, all_g, sp_data, lg_filter)
+            slate["games"] = all_g
+            slate["updated_ct"] = datetime.now(CT).strftime("%b %d • %I:%M %p CT")
+            with open(SLATE_FILE, "w") as f:
+                json.dump(slate, f, indent=2)
             with open(SP_FILE, "w") as f:
                 json.dump(sp_data, f, indent=2)
-            if cnt > 0:
-                st.success(f"✅ Parsed {max(cnt, hdr_cnt)} matchup(s) from text → Matched & updated {cnt} game(s) on today's slate!")
-            else:
-                st.warning(f"⚠️ Parsed {hdr_cnt} matchup(s) from text, but 0 matched today's {len(all_g)} scanned games. Check league filter ('ALL') or unmatched names below.")
-            if missed:
-                st.warning(f"⚠️ Unmatched team(s): {', '.join(missed)}")
-            time.sleep(1.5)
+            sync_all_records(all_g, sp_data)
+            st.session_state["last_paste_diag"] = {
+                "det_cnt": det_cnt,
+                "matched_games": matched_games,
+                "missed_teams": missed_teams,
+                "total_slate": len(all_g),
+            }
+            st.cache_data.clear()
             st.rerun()
+
+if "last_paste_diag" in st.session_state:
+    diag = st.session_state.pop("last_paste_diag")
+    if diag["matched_games"]:
+        st.success(
+            f"✅ Detected **{diag['det_cnt']}** split row(s) → Updated **{len(diag['matched_games'])}** game(s): "
+            + ", ".join(diag["matched_games"])
+        )
+    else:
+        st.warning(
+            f"⚠️ Detected **{diag['det_cnt']}** split row(s), but **0** matched today's **{diag['total_slate']}** active games. "
+            "Check that League filter is set to **ALL** or tap **⚡ Scan Now** first."
+        )
+    if diag["missed_teams"]:
+        st.info(f"ℹ️ Unmatched team name(s) in pasted text: {', '.join(diag['missed_teams'])}")
 
 filt_g = all_g if lg_filter == "ALL" else [g for g in all_g if str(g.get("league") or "").upper() == lg_filter]
 
@@ -845,9 +836,6 @@ if st.button("☁️ 1-Click Save All Results, Gaps & Splits Directly to GitHub"
         st.caption(f"Skipped not-yet-created files: {', '.join(missing_list)}")
 
 APP_REBUILD_COMPLETE = True
-
-
-
 
 
 
