@@ -31,30 +31,44 @@ def show_splits_tab():
         st.info("Tap **⚡ Scan Now** at the top first to load today's games.")
         return
 
+    games = []
     try:
-        games = json.load(open(SLATE_FILE, "r")).get("games", [])
+        with open(SLATE_FILE, "r") as f:
+            payload = json.load(f)
+            if isinstance(payload, dict):
+                games = payload.get("games") or []
     except Exception:
         games = []
 
     manual_store = {}
     if os.path.exists(MANUAL_FILE):
         try:
-            manual_store = json.load(open(MANUAL_FILE, "r"))
+            with open(MANUAL_FILE, "r") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    manual_store = loaded
         except Exception:
-            pass
+            manual_store = {}
 
     shown = 0
     for idx, g in enumerate(games):
-        lg = g.get("league", "")
+        if not isinstance(g, dict):
+            continue
+        lg = str(g.get("league") or "").upper()
         if lg not in TEAM_LEAGUES:
             continue
 
         gid = str(g.get("id", idx))
-        away_name = g.get("away", "Away")
-        home_name = g.get("home", "Home")
+        away_name = str(g.get("away") or "Away").strip() or "Away"
+        home_name = str(g.get("home") or "Home").strip() or "Home"
+        aw_short = away_name.split()[-1]
+        hm_short = home_name.split()[-1]
         mkey = f"{away_name.lower()}|{home_name.lower()}"
 
         sv = manual_store.get(gid) or manual_store.get(mkey) or {}
+        if not isinstance(sv, dict):
+            sv = {}
+
         sm_a, sb_a = safe_int(sv.get("sp_m"), 50), safe_int(sv.get("sp_b"), 50)
         tm_a, tb_a = safe_int(sv.get("tot_m"), 50), safe_int(sv.get("tot_b"), 50)
         mm_a, mb_a = safe_int(sv.get("ml_m"), 50), safe_int(sv.get("ml_b"), 50)
@@ -68,29 +82,29 @@ def show_splits_tab():
         tot_move = round(c_tot - o_tot, 1)
 
         max_gap = max(abs(sm_a - sb_a), abs(tm_a - tb_a), abs(mm_a - mb_a))
-        src_tag = "SAVED SPLITS" if sv else "50/50 DEFAULT"
+        src_tag = sv.get("source", "SAVED SPLITS") if sv else "50/50 DEFAULT"
         badge = f"🔥 {max_gap}% SHARP GAP" if max_gap >= 15 else (f"⚡ {max_gap}% Lean" if max_gap >= 8 else f"{max_gap}% Gap")
 
         with st.expander(f"{lg} • {away_name} vs {home_name} — {badge} [{src_tag}]"):
             st.caption(f"Line Movement: Spread Open {o_sp} → {c_sp} ({sp_move:+.1f}) | Total Open {o_tot} → {c_tot} ({tot_move:+.1f})")
             for label, side_a_lbl, side_h_lbl, m_a, b_a in [
-                ("Spread", away_name.split()[-1], home_name.split()[-1], sm_a, sb_a),
+                ("Spread", aw_short, hm_short, sm_a, sb_a),
                 ("Total (O/U)", "Over", "Under", tm_a, tb_a),
-                ("Moneyline", away_name.split()[-1], home_name.split()[-1], mm_a, mb_a),
+                ("Moneyline", aw_short, hm_short, mm_a, mb_a),
             ]:
                 m_h, b_h = 100 - m_a, 100 - b_a
                 diff = m_a - b_a
                 gap = abs(diff)
-                lean_side = side_a_lbl if diff >= 0 else side_h_lbl
+                lean_side = side_a_lbl if diff > 0 else (side_h_lbl if diff < 0 else "Even")
                 tag = f"🔥 {gap}% GAP → {lean_side}" if gap >= 15 else (f"⚡ {gap}% Lean → {lean_side}" if gap >= 8 else f"{gap}% Gap")
 
                 st.markdown(f"""
                 <div style="margin:6px 0 10px 0; font-size:0.84rem;">
-                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                         <span><b>{label}:</b> {side_a_lbl} {m_a}% Handle / {b_a}% Bets</span>
                         <span>{side_h_lbl} {m_h}% Handle / {b_h}% Bets &nbsp;|&nbsp; <b>{tag}</b></span>
                     </div>
-                    <div style="width:100%; height:10px; background:#1E293B; border-radius:99px; overflow:hidden; display:flex; margin-top:3px;">
+                    <div style="width:100%; height:10px; background:#1E293B; border-radius:99px; overflow:hidden; display:flex; margin-top:4px;">
                         <div style="background:#38BDF8; height:100%; width:{m_a}%"></div>
                         <div style="background:#818CF8; height:100%; width:{m_h}%"></div>
                     </div>
