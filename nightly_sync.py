@@ -17,10 +17,34 @@ HISTORY_FILE = os.path.join(DATA_DIR, "final_results_history.csv")
 GAP_STATS_FILE = os.path.join(DATA_DIR, "individual_gap_results.csv")
 SP_FILE = os.path.join(DATA_DIR, "vsin_dk_cleatz_manual.json")
 
+ALL_TRACKED_FILES = [SLATE_FILE, PROPS_FILE, LOG_FILE, HISTORY_FILE, GAP_STATS_FILE, SP_FILE]
+
+def is_valid_data_file(fpath):
+    if not os.path.exists(fpath) or os.path.getsize(fpath) <= 10:
+        return False
+    try:
+        if fpath.endswith(".json"):
+            with open(fpath, "r") as f:
+                data = json.load(f)
+            if not data:
+                return False
+            if fpath == SLATE_FILE and isinstance(data, dict) and len(data.get("games") or []) == 0:
+                return False
+            if fpath == PROPS_FILE and isinstance(data, dict) and len(data.get("props") or []) == 0:
+                return False
+            return True
+        if fpath.endswith(".csv"):
+            with open(fpath, "r") as f:
+                lines = [ln for ln in f.readlines() if ln.strip()]
+            return len(lines) > 1
+    except Exception:
+        return False
+    return True
+
 def backup_existing_files():
-    """Creates safe pre-sync backups of all non-empty JSON and CSV data files."""
-    for fpath in [SLATE_FILE, PROPS_FILE, LOG_FILE, HISTORY_FILE, GAP_STATS_FILE, SP_FILE]:
-        if os.path.exists(fpath) and os.path.getsize(fpath) > 10:
+    """Creates safe backups of all valid JSON and CSV data files."""
+    for fpath in ALL_TRACKED_FILES:
+        if is_valid_data_file(fpath):
             try:
                 dst = os.path.join(BACKUP_DIR, f"{os.path.basename(fpath)}.bak")
                 shutil.copy2(fpath, dst)
@@ -28,21 +52,11 @@ def backup_existing_files():
                 print(f"[Backup Warning] Could not back up {fpath}: {e}")
 
 def restore_if_corrupted(fpath):
-    """Restores a file from its .bak copy if a write left it empty or invalid."""
+    """Restores a file from its .bak copy if a write left it empty, header-only, or invalid."""
     bak = os.path.join(BACKUP_DIR, f"{os.path.basename(fpath)}.bak")
     if not os.path.exists(bak):
         return
-    needs_restore = False
-    if not os.path.exists(fpath) or os.path.getsize(fpath) <= 10:
-        needs_restore = True
-    elif fpath.endswith(".json"):
-        try:
-            data = json.load(open(fpath, "r"))
-            if not data:
-                needs_restore = True
-        except Exception:
-            needs_restore = True
-    if needs_restore:
+    if not is_valid_data_file(fpath):
         try:
             shutil.copy2(bak, fpath)
             print(f"[Restore] Recovered {fpath} from backup.")
@@ -54,22 +68,24 @@ def step1_run_scanner():
     try:
         from scanner import run_scan
         payload = run_scan()
-        games = (payload or {}).get("games", [])
+        games = (payload or {}).get("games") or []
         print(f"      Scanned {len(games)} games.")
         restore_if_corrupted(SLATE_FILE)
         restore_if_corrupted(LOG_FILE)
+        if not games and os.path.exists(SLATE_FILE):
+            with open(SLATE_FILE, "r") as f:
+                games = (json.load(f) or {}).get("games") or []
         return games
     except Exception as e:
         print(f"[1/4 Error] scanner.py failed: {e}")
         restore_if_corrupted(SLATE_FILE)
         if os.path.exists(SLATE_FILE):
             try:
-                return json.load(open(SLATE_FILE, "r")).get("games", [])
+                with open(SLATE_FILE, "r") as f:
+                    return (json.load(f) or {}).get("games") or []
             except Exception:
                 pass
         return []
-
-NIGHTLY_PART1_DONE = True
 
 def step2_sync_splits(games_list):
     print("[2/4] Syncing splits_feed.py...")
@@ -78,10 +94,12 @@ def step2_sync_splits(games_list):
         manual = load_manual()
         added = 0
         for idx, g in enumerate(games_list):
+            if not isinstance(g, dict):
+                continue
             lg = g.get("league", "")
             gid = str(g.get("id", idx))
-            away = g.get("away", "Away")
-            home = g.get("home", "Home")
+            away = str(g.get("away") or "Away").strip()
+            home = str(g.get("home") or "Home").strip()
             mkey = f"{away.lower()}|{home.lower()}"
             if gid in manual or mkey in manual:
                 continue
@@ -95,6 +113,8 @@ def step2_sync_splits(games_list):
                     "tot_b": matched["tot_b"],
                     "ml_m": matched["ml_m"] if is_away else (100 - matched["ml_m"]),
                     "ml_b": matched["ml_b"] if is_away else (100 - matched["ml_b"]),
+                    "source": matched.get("source", "Live Feed"),
+                    "locked_manual": False,
                 }
                 manual[gid] = entry
                 manual[mkey] = entry
@@ -112,7 +132,7 @@ def step3_scan_props(games_list):
     try:
         from props_engine import scan_player_props
         res = scan_player_props(games_list)
-        props_cnt = len((res or {}).get("props", []))
+        props_cnt = len((res or {}).get("props") or [])
         restore_if_corrupted(PROPS_FILE)
         print(f"      Tracked {props_cnt} player prop(s).")
     except Exception as e:
@@ -141,8 +161,8 @@ def run_nightly():
     step2_sync_splits(games)
     step3_scan_props(games)
     step4_run_grader(games)
+    backup_existing_files()
     print(f"=== Nightly Sync Completed Safely ({datetime.now(CT).strftime('%I:%M %p CT')}) ===")
 
 if __name__ == "__main__":
     run_nightly()
-
