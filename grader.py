@@ -1,5 +1,6 @@
 import os
 import json
+import math
 from datetime import datetime, timedelta
 import pytz
 import requests
@@ -28,24 +29,34 @@ SPORT_MAP = {
 
 def safe_float(val, default=0.0):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return float(val)
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "" or cleaned.lower() == "nan":
+            return default
+        num = float(cleaned)
+        return default if (math.isnan(num) or math.isinf(num)) else num
     except Exception:
         return default
 
 def safe_int(val, default=0):
     try:
-        if val is None or str(val).strip() == "":
+        if val is None:
             return default
-        return int(float(val))
+        cleaned = str(val).replace("%", "").strip()
+        if cleaned == "" or cleaned.lower() == "nan":
+            return default
+        num = float(cleaned)
+        if math.isnan(num) or math.isinf(num):
+            return default
+        return int(round(num))
     except Exception:
         return default
 
 def raw_implied_prob(odds):
     o = safe_float(odds, -110.0)
-    if o == 0:
-        return 0.5
+    if -100.0 < o < 100.0:
+        o = -110.0
     return (-o) / (-o + 100.0) if o < 0 else 100.0 / (o + 100.0)
 
 def remove_vig_probs(odds_away, odds_home):
@@ -76,8 +87,6 @@ def grade_single_market(mkt_type, side_key, a_sc, h_sc, c_sp, c_tot):
     if a_sc == h_sc:
         return "➖ PUSH"
     return "✅ WON" if ((side_key == "HOME" and h_sc > a_sc) or (side_key == "AWAY" and a_sc > h_sc)) else "❌ LOST"
-
-GRADER_PART1_DONE = True
 
 def fetch_espn_scoreboard(sp, lg, days_back=7):
     evs, seen, now = [], set(), datetime.now(CT)
@@ -115,7 +124,7 @@ def build_espn_lookup():
             st_type = (e.get("status") or {}).get("type") or {}
             info = {
                 "state": str(st_type.get("state") or "pre").lower(),
-                "detail": st_type.get("shortDetail") or st_type.get("description") or "",
+                "detail": str(st_type.get("shortDetail") or st_type.get("description") or ""),
                 "h_score": safe_float(hc.get("score"), 0.0),
                 "a_score": safe_float(ac.get("score"), 0.0),
             }
@@ -123,7 +132,7 @@ def build_espn_lookup():
             espn_lookup[f"{at.lower()}|{ht.lower()}"] = info
     return espn_lookup
 
-GRADER_PART2_DONE = True
+GRADER_PART1_DONE = True
 
 def grade_all_games(games_list=None):
     now_ct = datetime.now(CT)
@@ -133,7 +142,8 @@ def grade_all_games(games_list=None):
         if os.path.exists(SLATE_FILE):
             try:
                 with open(SLATE_FILE, "r") as f:
-                    games_list = (json.load(f) or {}).get("games", [])
+                    payload = json.load(f)
+                    games_list = (payload.get("games") or []) if isinstance(payload, dict) else []
             except Exception:
                 games_list = []
         else:
@@ -169,6 +179,7 @@ def grade_all_games(games_list=None):
 
         live = espn_lookup.get(gid) or espn_lookup.get(mkey) or {}
         state = str(live.get("state") or g.get("state") or "pre").lower()
+        detail_low = str(live.get("detail") or g.get("clock") or "").lower()
         a_sc = live["a_score"] if "a_score" in live else safe_float(g.get("a_score"), 0.0)
         h_sc = live["h_score"] if "h_score" in live else safe_float(g.get("h_score"), 0.0)
 
@@ -202,8 +213,10 @@ def grade_all_games(games_list=None):
 
         verd = "STRONG PLAY" if max_gap >= 15 else ("LEAN" if max_gap >= 8 else "PASS")
         hp = round(min(91.0, max(nv_a, nv_h) + max_gap * 0.60), 1)
-        is_valid_final = (state == "post") and not (lg in ("NFL", "NBA", "NCAAF", "NCAAB") and a_sc == 0 and h_sc == 0)
-        grade = grade_single_market(mkt_t, s_k, a_sc, h_sc, c_sp, c_tot) if is_valid_final else ("POSTPONED" if "postpon" in state else "PENDING")
+
+        is_aborted = any(w in state or w in detail_low for w in ("postpon", "cancel", "suspend", "delay"))
+        is_valid_final = (state == "post") and (not is_aborted) and not (lg in ("NFL", "NBA", "NCAAF", "NCAAB") and a_sc == 0 and h_sc == 0)
+        grade = grade_single_market(mkt_t, s_k, a_sc, h_sc, c_sp, c_tot) if is_valid_final else ("POSTPONED" if is_aborted else "PENDING")
 
         tracker_rows.append({
             "date": today_str, "league": lg, "matchup": f"{away} @ {home}",
@@ -230,7 +243,7 @@ def grade_all_games(games_list=None):
             ("TOTAL", abs(tot_diff), "OVER" if tot_diff > 0 else ("UNDER" if tot_diff < 0 else "EVEN"), f"{tot_side} {c_tot}"),
             ("ML", abs(ml_diff), "AWAY" if ml_diff > 0 else ("HOME" if ml_diff < 0 else "EVEN"), f"{ml_side} ML"),
         ]:
-            uid = f"{mkey}_{m_name}"
+            uid = f"{today_str}_{mkey}_{m_name}"
             if sk == "EVEN" or uid in done_uids:
                 continue
             m_res = grade_single_market(m_name, sk, a_sc, h_sc, c_sp, c_tot)
@@ -257,5 +270,4 @@ def grade_all_games(games_list=None):
 
 if __name__ == "__main__":
     grade_all_games()
-
 
