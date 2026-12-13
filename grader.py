@@ -1,6 +1,5 @@
 import os
 import json
-import time
 from datetime import datetime, timedelta
 import pytz
 import requests
@@ -48,9 +47,6 @@ def raw_implied_prob(odds):
     if o == 0:
         return 0.5
     return (-o) / (-o + 100.0) if o < 0 else 100.0 / (o + 100.0)
-
-def american_to_prob(odds):
-    return round(raw_implied_prob(odds) * 100.0, 1)
 
 def remove_vig_probs(odds_away, odds_home):
     pa = raw_implied_prob(odds_away)
@@ -102,12 +98,7 @@ def fetch_espn_scoreboard(sp, lg, days_back=7):
             pass
     return evs
 
-def grade_all_games(games_list=None):
-    now_ct = datetime.now(CT)
-    if games_list is None:
-        games_list = json.load(open(SLATE_FILE, "r")).get("games", []) if os.path.exists(SLATE_FILE) else []
-
-    store = json.load(open(SP_FILE, "r")) if os.path.exists(SP_FILE) else {}
+def build_espn_lookup():
     espn_lookup = {}
     for lg, (_, sp, elg) in SPORT_MAP.items():
         if lg in ("GOLF", "UFC", "TENNIS"):
@@ -123,32 +114,68 @@ def grade_all_games(games_list=None):
             at = (ac.get("team") or {}).get("displayName", "Away")
             st_type = (e.get("status") or {}).get("type") or {}
             info = {
-                "state": st_type.get("state", "pre"),
+                "state": str(st_type.get("state") or "pre").lower(),
                 "detail": st_type.get("shortDetail") or st_type.get("description") or "",
                 "h_score": safe_float(hc.get("score"), 0.0),
                 "a_score": safe_float(ac.get("score"), 0.0),
             }
             espn_lookup[str(e.get("id", ""))] = info
             espn_lookup[f"{at.lower()}|{ht.lower()}"] = info
+    return espn_lookup
 
+GRADER_PART2_DONE = True
+
+def grade_all_games(games_list=None):
+    now_ct = datetime.now(CT)
+    today_str = now_ct.strftime("%Y-%m-%d")
+
+    if games_list is None:
+        if os.path.exists(SLATE_FILE):
+            try:
+                with open(SLATE_FILE, "r") as f:
+                    games_list = (json.load(f) or {}).get("games", [])
+            except Exception:
+                games_list = []
+        else:
+            games_list = []
+
+    store = {}
+    if os.path.exists(SP_FILE):
+        try:
+            with open(SP_FILE, "r") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    store = loaded
+        except Exception:
+            store = {}
+
+    espn_lookup = build_espn_lookup()
     hist_df = pd.read_csv(HISTORY_FILE) if os.path.exists(HISTORY_FILE) else pd.DataFrame()
     done_ids = set(hist_df["game_id"].astype(str)) if (not hist_df.empty and "game_id" in hist_df.columns) else set()
     gap_df = pd.read_csv(GAP_STATS_FILE) if os.path.exists(GAP_STATS_FILE) else pd.DataFrame()
     done_uids = set(gap_df["uid"].astype(str)) if (not gap_df.empty and "uid" in gap_df.columns) else set()
+    old_log_df = pd.read_csv(LOG_FILE) if os.path.exists(LOG_FILE) else pd.DataFrame()
 
     new_hist, new_gaps, tracker_rows = [], [], []
 
     for idx, g in enumerate(games_list):
+        if not isinstance(g, dict):
+            continue
         gid = str(g.get("id", idx))
-        away = g.get("away", "Away")
-        home = g.get("home", "Home")
+        lg = str(g.get("league") or "").upper()
+        away = str(g.get("away") or "Away").strip() or "Away"
+        home = str(g.get("home") or "Home").strip() or "Home"
         mkey = f"{away.lower()}|{home.lower()}"
+
         live = espn_lookup.get(gid) or espn_lookup.get(mkey) or {}
-        state = live.get("state", g.get("state", "pre"))
-        a_sc = live.get("a_score", safe_float(g.get("a_score"), 0.0))
-        h_sc = live.get("h_score", safe_float(g.get("h_score"), 0.0))
+        state = str(live.get("state") or g.get("state") or "pre").lower()
+        a_sc = live["a_score"] if "a_score" in live else safe_float(g.get("a_score"), 0.0)
+        h_sc = live["h_score"] if "h_score" in live else safe_float(g.get("h_score"), 0.0)
 
         sv = store.get(gid) or store.get(mkey) or {}
+        if not isinstance(sv, dict):
+            sv = {}
+
         sb, sm = safe_int(sv.get("sp_b"), 50), safe_int(sv.get("sp_m"), 50)
         tb, tm = safe_int(sv.get("tot_b"), 50), safe_int(sv.get("tot_m"), 50)
         mb, mm = safe_int(sv.get("ml_b"), 50), safe_int(sv.get("ml_m"), 50)
@@ -175,25 +202,25 @@ def grade_all_games(games_list=None):
 
         verd = "STRONG PLAY" if max_gap >= 15 else ("LEAN" if max_gap >= 8 else "PASS")
         hp = round(min(91.0, max(nv_a, nv_h) + max_gap * 0.60), 1)
-        grade = grade_single_market(mkt_t, s_k, a_sc, h_sc, c_sp, c_tot) if state == "post" else "PENDING"
+        is_valid_final = (state == "post") and not (lg in ("NFL", "NBA", "NCAAF", "NCAAB") and a_sc == 0 and h_sc == 0)
+        grade = grade_single_market(mkt_t, s_k, a_sc, h_sc, c_sp, c_tot) if is_valid_final else ("POSTPONED" if "postpon" in state else "PENDING")
 
         tracker_rows.append({
-            "date": now_ct.strftime("%Y-%m-%d"), "league": g.get("league", ""),
-            "matchup": f"{away} @ {home}", "score": f"{int(a_sc)}-{int(h_sc)}" if state in ("in", "post") else "Pre",
+            "date": today_str, "league": lg, "matchup": f"{away} @ {home}",
+            "score": f"{int(a_sc)}-{int(h_sc)}" if state in ("in", "post") else "Pre",
             "line_score": g.get("linescore", ""), "no_vig_prob": f"{nv_a}% / {nv_h}%",
             "pick": best_pick, "result": grade, "verdict": verd, "hit_prob": hp,
         })
 
-        # Strictly grade only completed games (skips postponed, canceled, pre-game, or live games)
-        if state != "post":
+        if not is_valid_final:
             continue
 
         if gid not in done_ids:
             done_ids.add(gid)
             new_hist.append({
-                "game_id": gid, "date": now_ct.strftime("%Y-%m-%d"), "league": g.get("league", ""),
-                "matchup": f"{away} @ {home}", "final_score": f"{int(a_sc)}-{int(h_sc)}",
-                "line_score": g.get("linescore", ""), "pick": best_pick, "verdict": verd, "result": grade,
+                "game_id": gid, "date": today_str, "league": lg, "matchup": f"{away} @ {home}",
+                "final_score": f"{int(a_sc)}-{int(h_sc)}", "line_score": g.get("linescore", ""),
+                "pick": best_pick, "verdict": verd, "result": grade,
                 "spread_gap": f"{abs(sp_diff)}% ({sp_side})", "total_gap": f"{abs(tot_diff)}% ({tot_side})",
                 "ml_gap": f"{abs(ml_diff)}% ({ml_side})", "hit_prob": hp,
             })
@@ -210,13 +237,17 @@ def grade_all_games(games_list=None):
             if m_res != "SKIP":
                 done_uids.add(uid)
                 new_gaps.append({
-                    "uid": uid, "date": now_ct.strftime("%Y-%m-%d"), "league": g.get("league", ""),
-                    "matchup": f"{away} @ {home}", "market": m_name,
-                    "gap_number": int(g_num), "pick": pl, "result": m_res,
+                    "uid": uid, "date": today_str, "league": lg, "matchup": f"{away} @ {home}",
+                    "market": m_name, "gap_number": int(g_num), "pick": pl, "result": m_res,
                 })
 
     if tracker_rows:
-        pd.DataFrame(tracker_rows).drop_duplicates(subset=["date", "matchup"]).to_csv(LOG_FILE, index=False)
+        new_log_df = pd.DataFrame(tracker_rows)
+        if not old_log_df.empty and {"date", "matchup"}.issubset(old_log_df.columns):
+            pd.concat([old_log_df, new_log_df], ignore_index=True).drop_duplicates(subset=["date", "matchup"], keep="last").to_csv(LOG_FILE, index=False)
+        else:
+            new_log_df.drop_duplicates(subset=["date", "matchup"], keep="last").to_csv(LOG_FILE, index=False)
+
     if new_hist:
         pd.concat([hist_df, pd.DataFrame(new_hist)], ignore_index=True).drop_duplicates(subset=["game_id"]).to_csv(HISTORY_FILE, index=False)
     if new_gaps:
@@ -226,4 +257,5 @@ def grade_all_games(games_list=None):
 
 if __name__ == "__main__":
     grade_all_games()
+
 
