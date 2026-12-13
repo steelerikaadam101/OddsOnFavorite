@@ -805,6 +805,27 @@ with st.expander("📦 Unlimited Bulk Historical Importer (Auto-Grade 500–5,00
 
 PART8_DONE = True
 
+def force_refresh_gap_results():
+    cur_games = (st.session_state.get("slate") or {}).get("games", [])
+    store = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+    if not cur_games or not store:
+        return
+    # Ensure every game's splits are accessible by both gid and away|home
+    for idx, g in enumerate(cur_games):
+        gid = str(g.get("id", idx))
+        mkey = f"{g.get('away','').lower()}|{g.get('home','').lower()}"
+        if gid in store and mkey not in store:
+            store[mkey] = store[gid]
+        elif mkey in store and gid not in store:
+            store[gid] = store[mkey]
+    json.dump(store, open(SP_FILE, "w"))
+    save_final_games_history(cur_games, store)
+
+force_refresh_gap_results()
+
+PART9_DONE = True
+
+
 
 
 
