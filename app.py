@@ -1439,6 +1439,86 @@ with st.expander("⚡ Auto-Generate Pre-Filled Historical CSV From ESPN (No Manu
 # === OPEN ADD-ON HOOK: Paste future modules directly below PART17_DONE = True ===
 PART17_DONE = True
 
+with st.expander("🚀 One-Click Back-Fill Past Games Straight Into Final Results History (No CSV Needed)"):
+    st.caption("Automatically pulls completed games from ESPN across all sports and saves them directly into your Final Results History table.")
+    bf_days = st.slider("How Many Days Back to Load Into Final Results History", min_value=1, max_value=30, value=14, key="bf_days_sl")
+    if st.button("🚀 Load Past Games Into Final Results History Now", use_container_width=True, type="primary", key="btn_bf_hist"):
+        now_ct = datetime.now(CT)
+        dot = chr(46)
+        host = f"https://site{dot}api{dot}espn{dot}com"
+        store = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+        existing = pd.read_csv(HISTORY_FILE) if os.path.exists(HISTORY_FILE) else pd.DataFrame()
+        done_ids = set(existing["game_id"].astype(str)) if (not existing.empty and "game_id" in existing.columns) else set()
+        new_rows = []
+        pbar = st.progress(0, text="Scanning past ESPN scoreboards...")
+        sports_to_scan = ["NBA", "NFL", "NHL", "MLB", "NCAAB", "NCAAF"]
+
+        for s_idx, lg in enumerate(sports_to_scan):
+            pbar.progress((s_idx + 1) / len(sports_to_scan), text=f"Loading completed {lg} games...")
+            _, esp, elg = SPORT_MAP[lg]
+            extra = "&groups=50" if lg in ("NCAAB", "NCAAF") else ""
+            for d in range(-bf_days, 1):
+                dt_obj = now_ct + timedelta(days=d)
+                ds = dt_obj.strftime("%Y%m%d")
+                dt_iso = dt_obj.strftime("%Y-%m-%d")
+                try:
+                    r = requests.get(f"{host}/apis/site/v2/sports/{esp}/{elg}/scoreboard?dates={ds}&limit=500{extra}", timeout=8)
+                    if r.status_code != 200:
+                        continue
+                    for e in r.json().get("events", []):
+                        gid = str(e.get("id", ""))
+                        if not gid or gid in done_ids:
+                            continue
+                        st_obj = (e.get("status") or {}).get("type") or {}
+                        if st_obj.get("state") != "post":
+                            continue
+                        comp = (e.get("competitions") or [{}])[0]
+                        cs = comp.get("competitors") or []
+                        if len(cs) < 2:
+                            continue
+                        hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+                        ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+                        ht = (hc.get("team") or {}).get("displayName", "Home")
+                        at = (ac.get("team") or {}).get("displayName", "Away")
+                        a_sc, h_sc = float(ac.get("score") or 0), float(hc.get("score") or 0)
+                        ls_txt = format_linescores(lg, ac.get("linescores") or [], hc.get("linescores") or [])
+                        odds_obj = (comp.get("odds") or [{}])[0]
+                        mkey = f"{at.lower()}|{ht.lower()}"
+                        sv = store.get(gid) or store.get(mkey) or {}
+                        c_sp = float(sv["cur_sp"]) if "cur_sp" in sv else float(odds_obj.get("spread") or 0.0)
+                        c_tot = float(sv["cur_tot"]) if "cur_tot" in sv else float(odds_obj.get("overUnder") or 0.0)
+                        c_mlh = int(sv["cur_mlh"]) if "cur_mlh" in sv else int((odds_obj.get("homeTeamOdds") or {}).get("moneyLine") or -110)
+                        c_mla = int(sv["cur_mla"]) if "cur_mla" in sv else int((odds_obj.get("awayTeamOdds") or {}).get("moneyLine") or -110)
+
+                        g_obj = {"id": gid, "league": lg, "away": at, "home": ht, "state": "post", "a_score": a_sc, "h_score": h_sc, "current_spread": c_sp, "current_total": c_tot, "ml_away": c_mla, "ml_home": c_mlh, "linescore": ls_txt}
+                        _, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g_obj, sv)
+                        sp_side = at if sp_diff > 0 else (ht if sp_diff < 0 else "Even")
+                        tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
+                        ml_side = at if ml_diff > 0 else (ht if ml_diff < 0 else "Even")
+
+                        done_ids.add(gid)
+                        new_rows.append({
+                            "game_id": gid, "date": dt_iso, "league": lg,
+                            "matchup": f"{at} @ {ht}", "final_score": f"{int(a_sc)}-{int(h_sc)}",
+                            "line_score": ls_txt, "pick": best_pick, "verdict": dyn_verd, "result": grade,
+                            "spread_gap": f"{abs(sp_diff)}% ({sp_side})", "total_gap": f"{abs(tot_diff)}% ({tot_side})",
+                            "ml_gap": f"{abs(ml_diff)}% ({ml_side})", "hit_prob": dyn_prob,
+                        })
+                except Exception:
+                    pass
+
+        if new_rows:
+            merged = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True)
+            merged.to_csv(HISTORY_FILE, index=False)
+            st.success(f"Loaded {len(new_rows)} completed games into Final Results History (Total saved: {len(merged)})!")
+            st.rerun()
+        else:
+            st.info("All completed games in that window are already saved in Final Results History.")
+
+# === OPEN ADD-ON HOOK: Paste future modules directly below PART18_DONE = True ===
+PART18_DONE = True
+
+
 
 
 
