@@ -1195,6 +1195,171 @@ with t_track:
 
 PART13_DONE = True
 
+with t_parlay:
+    st.divider()
+    auto_parlay_on = st.toggle("🤖 Auto-Pick Parlay Legs From Top Model Plays (Turn OFF for Manual Entry)", value=True, key="auto_parlay_tog")
+    if auto_parlay_on:
+        candidates = []
+        p_store_cur = json.load(open(SP_FILE)) if os.path.exists(SP_FILE) else {}
+        for idx_g, g in enumerate(all_g):
+            if g.get("state") == "post":
+                continue
+            gid = str(g.get("id", idx_g))
+            mkey = f"{g.get('away','').lower()}|{g.get('home','').lower()}"
+            sv = p_store_cur.get(gid) or p_store_cur.get(mkey) or {}
+            _, best_pick, dyn_verd, dyn_prob, _, _, _, _ = evaluate_game_pick(g, sv)
+            if dyn_verd in ("STRONG PLAY", "LEAN"):
+                c_mla = int(sv.get("cur_mla", g.get("ml_away", -110)))
+                c_mlh = int(sv.get("cur_mlh", g.get("ml_home", -110)))
+                est_od = c_mla if g["away"] in best_pick else (c_mlh if g["home"] in best_pick else -110)
+                candidates.append((f"[{g['league']}] {dyn_verd}: {best_pick} ({dyn_prob}%)", est_od, dyn_prob))
+
+        p_pay = st.session_state.get("props_data") or (json.load(open(PROPS_FILE)) if os.path.exists(PROPS_FILE) else {"props": []})
+        pr_st = json.load(open(PROP_SP_FILE)) if os.path.exists(PROP_SP_FILE) else {}
+        for p in p_pay.get("props", []):
+            pid = str(p.get("pid", ""))
+            sv = pr_st.get(pid, {})
+            diff = int(sv.get("ov_m", 50)) - int(sv.get("ov_b", 50))
+            if abs(diff) >= 8:
+                side = "Over" if diff > 0 else "Under"
+                ln = sv.get("line", p.get("line", 0.5))
+                od = int(sv.get("over_odds", p.get("over_odds", -110))) if side == "Over" else int(sv.get("under_odds", p.get("under_odds", -110)))
+                hp = round(min(91.0, american_to_prob(od) + abs(diff) * 0.65), 1)
+                candidates.append((f"[PROP] {p.get('player')} {side} {ln} {p.get('stat')} ({hp}%)", od, hp))
+
+        if len(candidates) >= 2:
+            n_legs = st.radio("Auto-Parlay Legs", [2, 3], horizontal=True, key="auto_p_legs")
+            labels = [c[0] for c in candidates]
+            comb_prob = 1.0
+            dec_mult = 1.0
+            for i in range(n_legs):
+                sel_i = st.selectbox(f"Auto Leg {i+1}", range(len(candidates)), index=min(i, len(candidates)-1), format_func=lambda k: labels[k], key=f"auto_leg_{i}")
+                _, od_val, hp_val = candidates[sel_i]
+                comb_prob *= (hp_val / 100.0)
+                dec_mult *= (1 + abs(od_val)/100.0) if od_val > 0 else (1 + 100.0/abs(od_val))
+            am_payout = round((dec_mult - 1) * 100) if dec_mult >= 2.0 else round(-100 / max(0.01, (dec_mult - 1)))
+            st.success(f"🎯 Combined Hit Probability: **{round(comb_prob * 100, 1)}%** &nbsp;|&nbsp; Est. Parlay Odds: **{am_payout:+d}**")
+        else:
+            st.info("Need at least 2 active STRONG PLAY or LEAN games/props—paste splits or click ⚡ Scan Now, or toggle OFF above for manual entry.")
+
+PART14_DONE = True
+
+STAT_KEY_MAP = {
+    "points": ("PTS", "points"),
+    "rebounds": ("REB", "rebounds"),
+    "assists": ("AST", "assists"),
+    "threes": ("3PT", "threePointFieldGoalsMade"),
+    "pass yds": ("YDS", "passingYards"),
+    "rush yds": ("YDS", "rushingYards"),
+    "rec yds": ("YDS", "receivingYards"),
+    "shots on goal": ("SOG", "shotsTotal"),
+    "goals": ("G", "goals"),
+    "strikeouts": ("SO", "strikeouts"),
+    "hits": ("H", "hits"),
+}
+
+def auto_grade_props_from_espn():
+    p_pay = st.session_state.get("props_data") or (json.load(open(PROPS_FILE)) if os.path.exists(PROPS_FILE) else {"props": []})
+    p_st = json.load(open(PROP_SP_FILE)) if os.path.exists(PROP_SP_FILE) else {}
+    props_list = p_pay.get("props", [])
+    if not props_list:
+        return 0
+
+    cur_games = (st.session_state.get("slate") or {}).get("games", [])
+    final_by_pair = {}
+    for g in cur_games:
+        if g.get("state") == "post":
+            mkey = f"{g.get('away','').lower()}|{g.get('home','').lower()}"
+            final_by_pair[mkey] = (str(g.get("id", "")), g.get("league", ""))
+
+    dot = chr(46)
+    host = f"https://site{dot}api{dot}espn{dot}com"
+    box_cache = {}
+    graded_cnt = 0
+
+    for p in props_list:
+        pid = str(p.get("pid", ""))
+        sv = p_st.get(pid, {})
+        if sv.get("actual") is not None or p.get("actual") is not None:
+            continue
+        lg = p.get("league", "")
+        matchup = str(p.get("matchup", "")).lower()
+        if " @ " not in matchup or lg not in SPORT_MAP:
+            continue
+        aw_s, hm_s = matchup.split(" @ ", 1)
+        mkey = f"{aw_s.strip()}|{hm_s.strip()}"
+        if mkey not in final_by_pair:
+            continue
+        eid, _ = final_by_pair[mkey]
+        if not eid.isdigit():
+            continue
+
+        if eid not in box_cache:
+            _, esp, elg = SPORT_MAP[lg]
+            try:
+                r = requests.get(f"{host}/apis/site/v2/sports/{esp}/{elg}/summary?event={eid}", timeout=7)
+                box_cache[eid] = r.json() if r.status_code == 200 else {}
+            except Exception:
+                box_cache[eid] = {}
+
+        bs = (box_cache.get(eid) or {}).get("boxscore") or {}
+        pl_target = str(p.get("player", "")).strip().lower()
+        st_target = str(p.get("stat", "")).strip().lower()
+        lbl_match, name_match = STAT_KEY_MAP.get(st_target, ("", ""))
+
+        found_val = None
+        for grp in bs.get("players") or []:
+            for cat in grp.get("statistics") or []:
+                labels = [str(x).upper() for x in (cat.get("labels") or [])]
+                names = [str(x).lower() for x in (cat.get("names") or [])]
+                col_idx = -1
+                if lbl_match and lbl_match.upper() in labels:
+                    col_idx = labels.index(lbl_match.upper())
+                elif name_match and name_match.lower() in names:
+                    col_idx = names.index(name_match.lower())
+                if col_idx < 0:
+                    continue
+                for ath in cat.get("athletes") or []:
+                    aname = ((ath.get("athlete") or {}).get("displayName") or "").lower()
+                    if pl_target and (pl_target in aname or aname in pl_target):
+                        stats_arr = ath.get("stats") or []
+                        if col_idx < len(stats_arr):
+                            raw_v = str(stats_arr[col_idx]).split("-")[0]
+                            try:
+                                found_val = float(raw_v)
+                            except Exception:
+                                pass
+                        break
+                if found_val is not None:
+                    break
+            if found_val is not None:
+                break
+
+        if found_val is not None:
+            sv["actual"] = found_val
+            p_st[pid] = sv
+            p["actual"] = found_val
+            graded_cnt += 1
+
+    if graded_cnt > 0:
+        json.dump(p_st, open(PROP_SP_FILE, "w"))
+        json.dump(p_pay, open(PROPS_FILE, "w"))
+        separate_prop_gaps()
+    return graded_cnt
+
+with t_props:
+    st.divider()
+    auto_prop_grade = st.toggle("🤖 Auto-Grade Finished Props From ESPN Box Scores (Turn OFF for Manual Only)", value=True, key="auto_prop_grade_tog")
+    if auto_prop_grade:
+        newly_graded = auto_grade_props_from_espn()
+        if newly_graded > 0:
+            st.success(f"✅ Auto-graded {newly_graded} finished player prop(s) from ESPN box scores!")
+
+# === OPEN ADD-ON HOOK: Paste future modules directly below PART15_DONE = True ===
+PART15_DONE = True
+
+
+
 
 
 
