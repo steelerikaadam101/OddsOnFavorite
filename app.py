@@ -643,6 +643,170 @@ with st.expander("💾 Backup & Restore Splits & History"):
 
 PART6_DONE = True
 
+def merge_and_sync_espn():
+    cur_slate = st.session_state.get("slate") or {}
+    g_list = cur_slate.get("games", [])
+    existing_pairs = {f"{g.get('away','').lower()}|{g.get('home','').lower()}" for g in g_list}
+    added = 0
+    for lg, (_, esp, elg) in SPORT_MAP.items():
+        if lg == "GOLF": continue
+        eevs = fetch_espn(esp, elg)
+        lmap = parse_espn_live_map(lg, eevs)
+        for e in eevs:
+            comp = (e.get("competitions") or [{}])[0]
+            cs = comp.get("competitors") or []
+            if len(cs) < 2: continue
+            hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+            ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+            ht = (hc.get("team") or hc.get("athlete") or {}).get("displayName", "Home")
+            at = (ac.get("team") or ac.get("athlete") or {}).get("displayName", "Away")
+            pair = f"{at.lower()}|{ht.lower()}"
+            if pair in existing_pairs: continue
+            existing_pairs.add(pair)
+            odds_obj = (comp.get("odds") or [{}])[0]
+            sp = float(odds_obj.get("spread") or 0.0)
+            tot = float(odds_obj.get("overUnder") or 0.0)
+            mlh = int((odds_obj.get("homeTeamOdds") or {}).get("moneyLine") or -110)
+            mla = int((odds_obj.get("awayTeamOdds") or {}).get("moneyLine") or -110)
+            linfo = lmap.get(str(e.get("id", ""))) or lmap.get(pair) or {}
+            st_str = "Upcoming"
+            try:
+                st_str = datetime.fromisoformat(e.get("date", "").replace("Z", "+00:00")).astimezone(CT).strftime("%a %I:%M %p CT")
+            except Exception:
+                pass
+            g_list.append({
+                "id": str(e.get("id", f"{lg}_{ht}")), "league": lg, "home": ht, "away": at, "start_ct": st_str,
+                "open_spread": sp, "current_spread": sp, "open_total": tot, "current_total": tot,
+                "ml_home": mlh, "ml_away": mla, "verdict": "PASS", "hit_prob": round(max(american_to_prob(mlh), american_to_prob(mla)), 1),
+                "state": linfo.get("state", "pre"), "clock": linfo.get("detail", ""),
+                "h_score": linfo.get("h_score", "0"), "a_score": linfo.get("a_score", "0"),
+                "h_rec": linfo.get("h_rec", ""), "a_rec": linfo.get("a_rec", ""),
+                "linescore": linfo.get("linescore", ""),
+            })
+            added += 1
+    if added > 0:
+        cur_slate["games"] = g_list
+        st.session_state["slate"] = cur_slate
+        json.dump(cur_slate, open(SLATE_FILE, "w"))
+        st.rerun()
+
+merge_and_sync_espn()
+
+PART7_DONE = True
+
+with st.expander("📦 Unlimited Bulk Historical Importer (Auto-Grade 500–5,000+ Past Games)"):
+    st.caption("Upload any size CSV of past games (no row cap—scores auto-fetch from ESPN by date if blank) to populate your Individual Gap Win/Loss Record & Final Results History.")
+    tpl_cols = ["date", "league", "away", "home", "away_score", "home_score", "spread", "total", "ml_away", "ml_home", "sp_handle", "sp_bets", "tot_handle", "tot_bets", "ml_handle", "ml_bets"]
+    tpl_sample = pd.DataFrame([["2026-12-10", "NBA", "Washington Wizards", "Charlotte Hornets", 112, 118, -1.5, 215.5, -101, -117, 42, 72, 73, 59, 76, 70]], columns=tpl_cols)
+    st.download_button("📥 Download Bulk Historical CSV Template", tpl_sample.to_csv(index=False), "bulk_historical_template.csv", "text/csv", use_container_width=True)
+
+    bulk_file = st.file_uploader("📤 Upload Completed Historical Games CSV", type=["csv"], key="bulk_unlimited_up")
+    if bulk_file is not None and st.button("⚡ Auto-Grade & Import All Past Games", use_container_width=True, type="primary"):
+        bdf = pd.read_csv(bulk_file).fillna("")
+        total_rows = len(bdf)
+        pbar = st.progress(0, text=f"Processing 0 / {total_rows} past games...")
+        espn_cache = {}
+        dot = chr(46)
+        host = f"https://site{dot}api{dot}espn{dot}com"
+        imported = 0
+
+        hist_df = pd.read_csv(HISTORY_FILE) if os.path.exists(HISTORY_FILE) else pd.DataFrame()
+        gap_df = pd.read_csv(GAP_STATS_FILE) if os.path.exists(GAP_STATS_FILE) else pd.DataFrame()
+        cmp_df = pd.read_csv(PRED_COMPARE_FILE) if os.path.exists(PRED_COMPARE_FILE) else pd.DataFrame()
+        new_h, new_g, new_c = [], [], []
+
+        for r_idx, row in bdf.iterrows():
+            if r_idx % 10 == 0 or r_idx == total_rows - 1:
+                pbar.progress(min(1.0, (r_idx + 1) / max(1, total_rows)), text=f"Processing {r_idx + 1} / {total_rows} past games...")
+            lg = str(row.get("league", "NBA")).strip().upper()
+            aw = str(row.get("away", "")).strip()
+            hm = str(row.get("home", "")).strip()
+            dt_str = str(row.get("date", "")).strip()
+            if not aw or not hm:
+                continue
+
+            a_sc_raw, h_sc_raw = str(row.get("away_score", "")).strip(), str(row.get("home_score", "")).strip()
+            ls_txt = ""
+            if (not a_sc_raw or not h_sc_raw) and dt_str and lg in SPORT_MAP:
+                ds = dt_str.replace("-", "")[:8]
+                ckey = f"{lg}_{ds}"
+                if ckey not in espn_cache:
+                    _, esp, elg = SPORT_MAP[lg]
+                    extra = "&groups=50" if lg in ("NCAAB", "NCAAF") else ""
+                    try:
+                        resp = requests.get(f"{host}/apis/site/v2/sports/{esp}/{elg}/scoreboard?dates={ds}&limit=500{extra}", timeout=7)
+                        espn_cache[ckey] = parse_espn_live_map(lg, resp.json().get("events", [])) if resp.status_code == 200 else {}
+                    except Exception:
+                        espn_cache[ckey] = {}
+                lmap = espn_cache.get(ckey, {})
+                found = lmap.get(f"{aw.lower()}|{hm.lower()}")
+                if not found:
+                    for k, v in lmap.items():
+                        if "|" in k and (aw.split()[-1].lower() in k.split("|")[0]) and (hm.split()[-1].lower() in k.split("|")[1]):
+                            found = v; break
+                if found and found.get("state") == "post":
+                    a_sc_raw, h_sc_raw, ls_txt = found.get("a_score", ""), found.get("h_score", ""), found.get("linescore", "")
+
+            if not a_sc_raw or not h_sc_raw:
+                continue
+            a_sc, h_sc = float(a_sc_raw), float(h_sc_raw)
+            c_sp = float(row.get("spread") or 0.0)
+            c_tot = float(row.get("total") or 0.0)
+            c_mla = int(float(row.get("ml_away") or -110))
+            c_mlh = int(float(row.get("ml_home") or -110))
+            sv = {
+                "cur_sp": c_sp, "cur_tot": c_tot, "cur_mla": c_mla, "cur_mlh": c_mlh,
+                "sp_m": int(float(row.get("sp_handle") or 50)), "sp_b": int(float(row.get("sp_bets") or 50)),
+                "tot_m": int(float(row.get("tot_handle") or 50)), "tot_b": int(float(row.get("tot_bets") or 50)),
+                "ml_m": int(float(row.get("ml_handle") or 50)), "ml_b": int(float(row.get("ml_bets") or 50)),
+            }
+            gid = f"HIST_{dt_str}_{aw}_{hm}_{r_idx}"
+            g_obj = {"id": gid, "league": lg, "away": aw, "home": hm, "state": "post", "a_score": a_sc, "h_score": h_sc, "current_spread": c_sp, "current_total": c_tot, "ml_away": c_mla, "ml_home": c_mlh, "linescore": ls_txt}
+            _, best_pick, dyn_verd, dyn_prob, grade, sp_diff, tot_diff, ml_diff = evaluate_game_pick(g_obj, sv)
+            sp_side = aw if sp_diff > 0 else (hm if sp_diff < 0 else "Even")
+            tot_side = "Over" if tot_diff > 0 else ("Under" if tot_diff < 0 else "Even")
+            ml_side = aw if ml_diff > 0 else (hm if ml_diff < 0 else "Even")
+
+            new_h.append({
+                "game_id": gid, "date": dt_str, "league": lg, "matchup": f"{aw} @ {hm}",
+                "final_score": f"{int(a_sc)}-{int(h_sc)}", "line_score": ls_txt, "pick": best_pick,
+                "verdict": dyn_verd, "result": grade, "spread_gap": f"{abs(sp_diff)}% ({sp_side})",
+                "total_gap": f"{abs(tot_diff)}% ({tot_side})", "ml_gap": f"{abs(ml_diff)}% ({ml_side})", "hit_prob": dyn_prob,
+            })
+            for m_name, g_num, s_key, p_lbl in [
+                ("SPREAD", abs(sp_diff), "AWAY" if sp_diff > 0 else ("HOME" if sp_diff < 0 else "EVEN"), f"{sp_side} {-c_sp:+.1f}" if sp_diff > 0 else f"{sp_side} {c_sp:+.1f}"),
+                ("TOTAL", abs(tot_diff), "OVER" if tot_diff > 0 else ("UNDER" if tot_diff < 0 else "EVEN"), f"{tot_side} {c_tot}"),
+                ("ML", abs(ml_diff), "AWAY" if ml_diff > 0 else ("HOME" if ml_diff < 0 else "EVEN"), f"{ml_side} ML"),
+            ]:
+                if s_key != "EVEN":
+                    m_res = grade_single_market(m_name, s_key, a_sc, h_sc, c_sp, c_tot)
+                    if m_res != "SKIP":
+                        new_g.append({"uid": f"{gid}_{m_name}", "date": dt_str, "league": lg, "matchup": f"{aw} @ {hm}", "market": m_name, "gap_number": int(g_num), "pick": p_lbl, "result": m_res})
+            proj = project_game_scores(g_obj, sv)
+            if proj:
+                new_c.append({
+                    "game_id": gid, "date": dt_str, "league": lg, "matchup": f"{aw} @ {hm}",
+                    "pred_final": f"{proj['proj_a']}-{proj['proj_h']} (Tot {proj['proj_tot']})",
+                    "actual_final": f"{int(a_sc)}-{int(h_sc)} (Tot {int(a_sc + h_sc)})",
+                    "total_diff_err": round(abs((a_sc + h_sc) - proj["proj_tot"]), 1),
+                    "pred_splits": proj["seg_str"], "actual_splits": ls_txt, "model_pick": best_pick,
+                    "verdict": dyn_verd, "sharp_gaps": f"Sp:{abs(sp_diff)}% | Tot:{abs(tot_diff)}% | ML:{abs(ml_diff)}%", "pick_result": grade,
+                })
+            imported += 1
+
+        if new_h:
+            pd.concat([hist_df, pd.DataFrame(new_h)], ignore_index=True).drop_duplicates(subset=["game_id"]).to_csv(HISTORY_FILE, index=False)
+        if new_g:
+            pd.concat([gap_df, pd.DataFrame(new_g)], ignore_index=True).drop_duplicates(subset=["uid"]).to_csv(GAP_STATS_FILE, index=False)
+        if new_c:
+            pd.concat([cmp_df, pd.DataFrame(new_c)], ignore_index=True).drop_duplicates(subset=["game_id"]).to_csv(PRED_COMPARE_FILE, index=False)
+        st.success(f"Auto-graded & imported {imported} past games across all tracker tables!")
+        st.rerun()
+
+PART8_DONE = True
+
+
+
 
 
 
