@@ -27,23 +27,23 @@ date,league,matchup,score,line_score,no_vig_prob,pick,result,spread_gap,total_ga
 2026-12-13,NFL,New York Giants @ Seattle Seahawks,0-0,Q1: 0-0,50.0% / 50.0%,Seattle Seahawks ML (-110),PENDING,0% (Even),0% (Even),0% (Even),STRONG PLAY,62.0
 2026-12-13,NFL,Buffalo Bills @ Green Bay Packers,Pre,,50.0% / 50.0%,Green Bay Packers ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NFL,Pittsburgh Steelers @ Jacksonville Jaguars,Pre,,50.0% / 50.0%,Jacksonville Jaguars ML (-110),PENDING,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Phoenix Suns @ Houston Rockets,110-121,Q1: 25-31 | Q2: 26-41 | Q3: 26-22 | Q4: 33-27,39.3% / 60.7%,Houston Rockets -10.5,✅ WON,23% (Houston Rockets),0% (Even),3% (Phoenix Suns),STRONG PLAY,74.5
+2026-12-13,NBA,Phoenix Suns @ Houston Rockets,110-121,Q1: 25-31 | Q2: 26-41 | Q3: 26-22 | Q4: 33-27,50.0% / 50.0%,Houston Rockets ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Milwaukee Bucks @ Utah Jazz,109-136,Q1: 32-30 | Q2: 27-32 | Q3: 24-30 | Q4: 26-44,50.0% / 50.0%,Utah Jazz ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Orlando Magic @ Cleveland Cavaliers,118-105,Q1: 18-21 | Q2: 29-22 | Q3: 31-29 | Q4: 40-33,50.0% / 50.0%,Cleveland Cavaliers ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Washington Wizards @ New York Knicks,115-112,Q1: 29-25 | Q2: 26-31 | Q3: 32-27 | Q4: 28-29,50.0% / 50.0%,New York Knicks ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,104-105,Q1: 21-25 | Q2: 23-25 | Q3: 33-30 | Q4: 27-25,36.8% / 63.2%,Over 220.5,❌ LOST,12% (LA Clippers),19% (Over),5% (LA Clippers),STRONG PLAY,61.4
+2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,104-105,Q1: 21-25 | Q2: 23-25 | Q3: 33-30 | Q4: 27-25,50.0% / 50.0%,Minnesota Timberwolves ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Los Angeles Lakers @ Oklahoma City Thunder,117-113,Q1: 34-38 | Q2: 27-20 | Q3: 23-28 | Q4: 33-27,50.0% / 50.0%,Oklahoma City Thunder ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,102-115,Q1: 21-34 | Q2: 17-24 | Q3: 35-27 | Q4: 29-30,43.3% / 56.7%,Sacramento Kings ML (+150),❌ LOST,29% (Denver Nuggets),33% (Over),34% (Sacramento Kings),STRONG PLAY,70.4
-2026-12-13,NBA,Miami Heat @ Indiana Pacers,110-138,Q1: 34-33 | Q2: 36-41 | Q3: 24-39 | Q4: 16-25,50.8% / 49.2%,Indiana Pacers +1.5,✅ WON,27% (Indiana Pacers),8% (Under),22% (Indiana Pacers),STRONG PLAY,66.2
+2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,102-115,Q1: 21-34 | Q2: 17-24 | Q3: 35-27 | Q4: 29-30,50.0% / 50.0%,Denver Nuggets ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NBA,Miami Heat @ Indiana Pacers,110-138,Q1: 34-33 | Q2: 36-41 | Q3: 24-39 | Q4: 16-25,50.0% / 50.0%,Indiana Pacers +1.5,✅ WON,27% (Indiana Pacers),0% (Even),22% (Indiana Pacers),STRONG PLAY,66.2
 2026-12-13,NBA,Charlotte Hornets @ Toronto Raptors,111-117,Q1: 23-26 | Q2: 30-35 | Q3: 30-22 | Q4: 28-34,50.0% / 50.0%,Toronto Raptors ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,118-91,Q1: 38-27 | Q2: 25-26 | Q3: 35-14 | Q4: 20-24,69.3% / 30.7%,Brooklyn Nets -10.5,✅ WON,23% (Brooklyn Nets),7% (Over),3% (Chicago Bulls),STRONG PLAY,83.1
-2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,120-119,Q1: 23-20 | Q2: 33-34 | Q3: 35-33 | Q4: 29-32,44.9% / 55.1%,Golden State Warriors ML (-110),✅ WON,29% (New Orleans Pelicans),0% (Even),34% (Golden State Warriors),STRONG PLAY,70.4
+2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,118-91,Q1: 38-27 | Q2: 25-26 | Q3: 35-14 | Q4: 20-24,50.0% / 50.0%,Chicago Bulls ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
+2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,120-119,Q1: 23-20 | Q2: 33-34 | Q3: 35-33 | Q4: 29-32,50.0% / 50.0%,New Orleans Pelicans ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Boston Celtics @ Atlanta Hawks,111-97,Q1: 32-23 | Q2: 30-22 | Q3: 27-38 | Q4: 22-14,50.0% / 50.0%,Atlanta Hawks ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,109-91,Q1: 28-19 | Q2: 34-30 | Q3: 26-21 | Q4: 21-21,58.4% / 41.6%,Memphis Grizzlies +6.5,❌ LOST,12% (Memphis Grizzlies),0% (Even),5% (Memphis Grizzlies),LEAN,57.2
+2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,109-91,Q1: 28-19 | Q2: 34-30 | Q3: 26-21 | Q4: 21-21,50.0% / 50.0%,Memphis Grizzlies ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,New York Knicks @ Charlotte Hornets,114-103,Q1: 29-34 | Q2: 22-28 | Q3: 27-24 | Q4: 36-17,50.0% / 50.0%,Charlotte Hornets ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Chicago Bulls @ Orlando Magic,106-101,Q1: 27-24 | Q2: 27-29 | Q3: 28-22 | Q4: 24-26,50.0% / 50.0%,Orlando Magic ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Indiana Pacers @ Washington Wizards,105-106,Q1: 28-22 | Q2: 26-32 | Q3: 26-24 | Q4: 25-28,50.0% / 50.0%,Washington Wizards ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
-2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,110-93,Q1: 31-24 | Q2: 34-19 | Q3: 27-28 | Q4: 18-22,50.5% / 49.5%,Philadelphia 76ers +1.5,❌ LOST,27% (Philadelphia 76ers),0% (Even),22% (Philadelphia 76ers),STRONG PLAY,66.2
+2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,110-93,Q1: 31-24 | Q2: 34-19 | Q3: 27-28 | Q4: 18-22,50.0% / 50.0%,Philadelphia 76ers +1.5,❌ LOST,27% (Philadelphia 76ers),8% (Under),22% (Philadelphia 76ers),STRONG PLAY,66.2
 2026-12-13,NBA,New Orleans Pelicans @ Brooklyn Nets,116-121,Q1: 29-25 | Q2: 24-28 | Q3: 26-25 | Q4: 29-30 | OT1: 8-13,50.0% / 50.0%,Brooklyn Nets ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Cleveland Cavaliers @ Miami Heat,89-139,Q1: 15-39 | Q2: 27-30 | Q3: 26-36 | Q4: 21-34,50.0% / 50.0%,Miami Heat ML (-110),✅ WON,0% (Even),0% (Even),0% (Even),PASS,50.0
 2026-12-13,NBA,Toronto Raptors @ Milwaukee Bucks,130-119,Q1: 31-24 | Q2: 28-29 | Q3: 40-37 | Q4: 31-29,50.0% / 50.0%,Milwaukee Bucks ML (-110),❌ LOST,0% (Even),0% (Even),0% (Even),PASS,50.0
