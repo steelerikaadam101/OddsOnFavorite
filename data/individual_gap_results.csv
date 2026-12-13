@@ -32,3 +32,33 @@ buffalo bills|new england patriots_ML,2026-12-13,NFL,Buffalo Bills @ New England
 houston texans|pittsburgh steelers_SPREAD,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,SPREAD,14,Houston Texans -6.5,❌ LOST
 houston texans|pittsburgh steelers_TOTAL,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,TOTAL,6,Over 37.5,❌ LOST
 houston texans|pittsburgh steelers_ML,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,ML,1,Houston Texans ML,❌ LOST
+2026-12-13_jacksonville jaguars|chicago bears_SPREAD,2026-12-13,NFL,Jacksonville Jaguars @ Chicago Bears,SPREAD,14,Jacksonville Jaguars -6.5,❌ LOST
+2026-12-13_jacksonville jaguars|chicago bears_ML,2026-12-13,NFL,Jacksonville Jaguars @ Chicago Bears,ML,1,Jacksonville Jaguars ML,❌ LOST
+2026-12-13_green bay packers|new orleans saints_SPREAD,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,SPREAD,6,Green Bay Packers +2.5,✅ WON
+2026-12-13_green bay packers|new orleans saints_TOTAL,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,TOTAL,11,Over 51.5,✅ WON
+2026-12-13_green bay packers|new orleans saints_ML,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,ML,4,Green Bay Packers ML,✅ WON
+2026-12-13_buffalo bills|new england patriots_SPREAD,2026-12-13,NFL,Buffalo Bills @ New England Patriots,SPREAD,6,New England Patriots +2.5,✅ WON
+2026-12-13_buffalo bills|new england patriots_ML,2026-12-13,NFL,Buffalo Bills @ New England Patriots,ML,4,New England Patriots ML,✅ WON
+2026-12-13_houston texans|pittsburgh steelers_SPREAD,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,SPREAD,14,Houston Texans -6.5,❌ LOST
+2026-12-13_houston texans|pittsburgh steelers_TOTAL,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,TOTAL,6,Over 37.5,❌ LOST
+2026-12-13_houston texans|pittsburgh steelers_ML,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,ML,1,Houston Texans ML,❌ LOST
+2026-12-13_phoenix suns|houston rockets_SPREAD,2026-12-13,NBA,Phoenix Suns @ Houston Rockets,SPREAD,5,Houston Rockets -10.5,✅ WON
+2026-12-13_phoenix suns|houston rockets_ML,2026-12-13,NBA,Phoenix Suns @ Houston Rockets,ML,1,Phoenix Suns ML,❌ LOST
+2026-12-13_la clippers|minnesota timberwolves_SPREAD,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,SPREAD,12,LA Clippers +6.5,✅ WON
+2026-12-13_la clippers|minnesota timberwolves_TOTAL,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,TOTAL,31,Under 220.5,✅ WON
+2026-12-13_la clippers|minnesota timberwolves_ML,2026-12-13,NBA,LA Clippers @ Minnesota Timberwolves,ML,4,LA Clippers ML,❌ LOST
+2026-12-13_sacramento kings|denver nuggets_SPREAD,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,SPREAD,18,Denver Nuggets -4.5,✅ WON
+2026-12-13_sacramento kings|denver nuggets_TOTAL,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,TOTAL,33,Over 229.5,❌ LOST
+2026-12-13_sacramento kings|denver nuggets_ML,2026-12-13,NBA,Sacramento Kings @ Denver Nuggets,ML,36,Sacramento Kings ML,❌ LOST
+2026-12-13_miami heat|indiana pacers_SPREAD,2026-12-13,NBA,Miami Heat @ Indiana Pacers,SPREAD,27,Indiana Pacers +1.5,✅ WON
+2026-12-13_miami heat|indiana pacers_TOTAL,2026-12-13,NBA,Miami Heat @ Indiana Pacers,TOTAL,52,Under 215.5,❌ LOST
+2026-12-13_miami heat|indiana pacers_ML,2026-12-13,NBA,Miami Heat @ Indiana Pacers,ML,22,Indiana Pacers ML,✅ WON
+2026-12-13_brooklyn nets|chicago bulls_SPREAD,2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,SPREAD,5,Brooklyn Nets -10.5,✅ WON
+2026-12-13_brooklyn nets|chicago bulls_ML,2026-12-13,NBA,Brooklyn Nets @ Chicago Bulls,ML,1,Chicago Bulls ML,❌ LOST
+2026-12-13_golden state warriors|new orleans pelicans_SPREAD,2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,SPREAD,18,New Orleans Pelicans -4.5,❌ LOST
+2026-12-13_golden state warriors|new orleans pelicans_ML,2026-12-13,NBA,Golden State Warriors @ New Orleans Pelicans,ML,36,Golden State Warriors ML,✅ WON
+2026-12-13_san antonio spurs|memphis grizzlies_SPREAD,2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,SPREAD,12,Memphis Grizzlies +6.5,❌ LOST
+2026-12-13_san antonio spurs|memphis grizzlies_ML,2026-12-13,NBA,San Antonio Spurs @ Memphis Grizzlies,ML,4,Memphis Grizzlies ML,❌ LOST
+2026-12-13_detroit pistons|philadelphia 76ers_SPREAD,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,SPREAD,27,Philadelphia 76ers +1.5,❌ LOST
+2026-12-13_detroit pistons|philadelphia 76ers_TOTAL,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,TOTAL,8,Under 216.5,✅ WON
+2026-12-13_detroit pistons|philadelphia 76ers_ML,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,ML,22,Philadelphia 76ers ML,❌ LOST

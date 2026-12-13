@@ -438,3 +438,12 @@ game_id,date,league,matchup,final_score,line_score,pick,verdict,result,spread_ga
 401921769,2026-12-13,NCAAB,Coppin State Eagles @ West Virginia Mountaineers,47-89,H1: 33-52 | H2: 14-37,West Virginia Mountaineers ML (-110),STRONG PLAY,✅ WON,0% (Even),0% (Even),0% (Even),62.0
 401910098,2026-12-13,NBA,Boston Celtics @ Brooklyn Nets,115-105,Q1: 23-29 | Q2: 24-26 | Q3: 44-22 | Q4: 24-28,Brooklyn Nets ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
 401917972,2026-12-13,NCAAB,Abilene Christian Wildcats @ Utah Utes,96-100,H1: 35-48 | H2: 46-33 | H3: 15-19,Utah Utes ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401910099,2026-12-13,NBA,Toronto Raptors @ Oklahoma City Thunder,110-116,Q1: 26-27 | Q2: 28-32 | Q3: 34-26 | Q4: 22-31,Oklahoma City Thunder ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401921705,2026-12-13,NCAAB,LSU Tigers @ Houston Cougars,76-63,H1: 34-35 | H2: 42-28,Houston Cougars ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401928846,2026-12-13,NCAAB,Kent State Tuscarawas Golden Eagles @ Ohio Bobcats,51-113,H1: 29-56 | H2: 22-57,Ohio Bobcats ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401928805,2026-12-13,NCAAB,Cleary University Cougars @ Detroit Mercy Titans,66-90,H1: 27-48 | H2: 39-42,Detroit Mercy Titans ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401926149,2026-12-13,NCAAB,Missouri Baptist Spartans @ SIU Edwardsville Cougars,38-109,H1: 22-48 | H2: 16-61,SIU Edwardsville Cougars ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401920873,2026-12-13,NCAAB,Drexel Dragons @ NJIT Highlanders,62-50,H1: 34-20 | H2: 28-30,NJIT Highlanders ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401920801,2026-12-13,NCAAB,Alabama State Hornets @ Auburn Tigers,44-88,H1: 25-34 | H2: 19-54,Auburn Tigers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401920698,2026-12-13,NCAAB,Northeastern Huskies @ Vermont Catamounts,76-69,H1: 43-35 | H2: 33-34,Vermont Catamounts ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401917572,2026-12-13,NCAAB,Eastern Washington Eagles @ Portland Pilots,89-72,H1: 52-33 | H2: 37-39,Portland Pilots ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
