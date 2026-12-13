@@ -411,3 +411,7 @@ game_id,date,league,matchup,final_score,line_score,pick,verdict,result,spread_ga
 600061401,2026-12-13,UFC,Nilson Rojas @ Roque Conceição,0-0,Q1: 81-88,Roque Conceição ML (-110),PASS,➖ PUSH,0% (Even),0% (Even),0% (Even),50.0
 401920432,2026-12-13,NCAAB,Western Carolina Catamounts @ Virginia Cavaliers,54-92,H1: 23-43 | H2: 31-49,Virginia Cavaliers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
 401922214,2026-12-13,NCAAB,Alcorn State Braves @ Florida Gulf Coast Eagles,76-87,H1: 28-36 | H2: 48-51,Florida Gulf Coast Eagles ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+6074c2820bced8cf7d8d9bc4e218cbdc,2026-12-13,NHL,Boston Bruins @ Carolina Hurricanes,1-4,P1: 1-1 | P2: 0-2 | P3: 0-1,Carolina Hurricanes ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401921246,2026-12-13,NCAAB,Navy Midshipmen @ West Florida Argonauts,76-73,H1: 40-45 | H2: 36-28,West Florida Argonauts ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401920386,2026-12-13,NCAAB,Radford Highlanders @ Virginia Tech Hokies,48-86,H1: 21-34 | H2: 27-52,Virginia Tech Hokies ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401918983,2026-12-13,NCAAB,East Carolina Pirates @ App State Mountaineers,62-89,H1: 36-48 | H2: 26-41,App State Mountaineers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
