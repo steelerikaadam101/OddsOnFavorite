@@ -350,8 +350,14 @@ def parse_pasted_splits(raw_text, games_list, store, active_lg="ALL"):
 
         line_pcts = [safe_int(p, 50) for p in re.findall(r"(\d{1,3})%", ln)]
         no_pct = re.sub(r"\d{1,3}%", " ", ln).strip()
+        if not last_gid:
+            for probe_ln in norm_txt.splitlines():
+                pr_m = smart_match_team(re.sub(r"[+-]?\d+(?:\.\d+)?%?", " ", probe_ln).strip(), games_list, active_lg)
+                if pr_m:
+                    last_gid = pr_m[0]
+                    break
 
-        ou_m = re.match(r"^(?:Over|Under|O|U)\s*(\d{1,3}(?:\.5)?)(?:\s+([+-]\d{3,4}))?$", no_pct, flags=re.I)
+         ou_m = re.match(r"^(?:Over|Under|O|U)\s*(\d{1,3}(?:\.5)?)(?:\s+([+-]\d{3,4}))?$", no_pct, flags=re.I)
         if ou_m and last_gid:
             commit_pending()
             pending = ("TOTAL", last_gid, no_pct.lower().startswith("o"), safe_float(ou_m.group(1)), safe_int(ou_m.group(2)) if ou_m.group(2) else None)
