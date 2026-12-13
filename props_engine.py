@@ -3,7 +3,6 @@ import json
 from datetime import datetime
 import pytz
 import requests
-import pandas as pd
 
 CT = pytz.timezone("America/Chicago")
 DATA_DIR = "data"
@@ -86,6 +85,9 @@ def american_to_implied(odds):
     return round(raw_implied_prob(odds) * 100.0, 1)
 
 def remove_vig_probs(over_odds, under_odds):
+    if under_odds is None:
+        po = american_to_implied(over_odds)
+        return po, round(100.0 - po, 1)
     po = raw_implied_prob(over_odds)
     pu = raw_implied_prob(under_odds)
     tot = po + pu
@@ -93,24 +95,26 @@ def remove_vig_probs(over_odds, under_odds):
         return 50.0, 50.0
     return round((po / tot) * 100.0, 1), round((pu / tot) * 100.0, 1)
 
-PROPS_PART1_DONE = True
-
 def scan_player_props(games_list):
     now_ct = datetime.now(CT)
     api_key = get_api_key()
     prev_props = {}
     if os.path.exists(PROPS_FILE):
         try:
-            for p in json.load(open(PROPS_FILE, "r")).get("props", []):
-                if p.get("pid"):
-                    prev_props[p["pid"]] = p
+            with open(PROPS_FILE, "r") as f:
+                for p in (json.load(f).get("props") or []):
+                    if isinstance(p, dict) and p.get("pid"):
+                        prev_props[p["pid"]] = p
         except Exception:
             pass
 
     prop_splits = {}
     if os.path.exists(PROP_SP_FILE):
         try:
-            prop_splits = json.load(open(PROP_SP_FILE, "r"))
+            with open(PROP_SP_FILE, "r") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    prop_splits = loaded
         except Exception:
             pass
 
@@ -119,8 +123,9 @@ def scan_player_props(games_list):
 
     dot = chr(46)
     odds_base = f"https://api{dot}the-odds-api{dot}com/v4/sports"
-    active_leagues = set(g.get("league") for g in games_list if g.get("league") in PROP_MARKETS)
-    all_props = []
+    active_leagues = set(g.get("league") for g in games_list if isinstance(g, dict) and g.get("league") in PROP_MARKETS)
+    all_props = [p for pid, p in prev_props.items() if str(pid).startswith("CUSTOM_")]
+    seen_pids = {p["pid"] for p in all_props}
 
     for lg in active_leagues:
         odds_key, markets_str = PROP_MARKETS[lg]
@@ -151,12 +156,12 @@ def scan_player_props(games_list):
 
             for mkt in (bm.get("markets") or []):
                 m_key = mkt.get("key", "")
-                m_label = MARKET_LABELS.get(m_key, m_key.replace("player_", "").replace("_", " ").title())
+                m_label = MARKET_LABELS.get(m_key, m_key.replace("player_", "").replace("pitcher_", "").replace("batter_", "").replace("_", " ").title())
                 by_player = {}
 
                 for out in (mkt.get("outcomes") or []):
-                    pl = (out.get("description") or out.get("name") or "").strip()
-                    side = out.get("name", "Over")
+                    pl = str(out.get("description") or out.get("name") or "").strip()
+                    side = str(out.get("name") or "Over").strip()
                     if not pl:
                         continue
                     pt = safe_float(out.get("point"), 0.5)
@@ -164,11 +169,24 @@ def scan_player_props(games_list):
                     by_player.setdefault(pl, {})[side] = (pt, pr)
 
                 for pl, sides in by_player.items():
-                    ov_pt, ov_od = sides.get("Over", sides.get("Yes", (0.5, -110)))
-                    un_pt, un_od = sides.get("Under", (ov_pt, -110))
+                    if "Over" in sides:
+                        ov_pt, ov_od = sides["Over"]
+                    elif "Yes" in sides:
+                        ov_pt, ov_od = sides["Yes"]
+                    else:
+                        continue
+
+                    un_pair = sides.get("Under") or sides.get("No")
+                    has_two_way = un_pair is not None and abs(ov_pt - un_pair[0]) < 0.01
+                    un_od = un_pair[1] if has_two_way else -110
+
                     pid = f"{eid}_{pl}_{m_key}"
+                    if pid in seen_pids:
+                        continue
+                    seen_pids.add(pid)
+
                     old = prev_props.get(pid, {})
-                    sv = prop_splits.get(pid, {})
+                    sv = prop_splits.get(pid, {}) if isinstance(prop_splits.get(pid), dict) else {}
 
                     open_ln = safe_float(old.get("open_line"), ov_pt)
                     l_move = round(ov_pt - open_ln, 1)
@@ -176,7 +194,7 @@ def scan_player_props(games_list):
                     ov_b = safe_int(sv.get("ov_b"), 50)
                     gap = abs(ov_m - ov_b)
 
-                    nv_ov, nv_un = remove_vig_probs(ov_od, un_od)
+                    nv_ov, nv_un = remove_vig_probs(ov_od, un_od if has_two_way else None)
                     lean_side = "Over" if (ov_m - ov_b) > 0 or ((ov_m == ov_b) and l_move >= 0) else "Under"
                     base_prob = nv_ov if lean_side == "Over" else nv_un
                     hit_prob = round(min(91.0, max(50.0, base_prob + (gap * 0.60) + (abs(l_move) * 2.0))), 1)
@@ -210,4 +228,3 @@ def scan_player_props(games_list):
     with open(PROPS_FILE, "w") as f:
         json.dump(payload, f, indent=2)
     return payload
-
