@@ -22,3 +22,13 @@ san antonio spurs|memphis grizzlies_ML,2026-12-13,NBA,San Antonio Spurs @ Memphi
 detroit pistons|philadelphia 76ers_SPREAD,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,SPREAD,27,Philadelphia 76ers +1.5,❌ LOST
 detroit pistons|philadelphia 76ers_TOTAL,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,TOTAL,8,Under 216.5,✅ WON
 detroit pistons|philadelphia 76ers_ML,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,ML,22,Philadelphia 76ers ML,❌ LOST
+jacksonville jaguars|chicago bears_SPREAD,2026-12-13,NFL,Jacksonville Jaguars @ Chicago Bears,SPREAD,14,Jacksonville Jaguars -6.5,❌ LOST
+jacksonville jaguars|chicago bears_ML,2026-12-13,NFL,Jacksonville Jaguars @ Chicago Bears,ML,1,Jacksonville Jaguars ML,❌ LOST
+green bay packers|new orleans saints_SPREAD,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,SPREAD,3,Green Bay Packers +2.5,✅ WON
+green bay packers|new orleans saints_TOTAL,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,TOTAL,13,Over 51.5,✅ WON
+green bay packers|new orleans saints_ML,2026-12-13,NFL,Green Bay Packers @ New Orleans Saints,ML,6,Green Bay Packers ML,✅ WON
+buffalo bills|new england patriots_SPREAD,2026-12-13,NFL,Buffalo Bills @ New England Patriots,SPREAD,3,New England Patriots +2.5,✅ WON
+buffalo bills|new england patriots_ML,2026-12-13,NFL,Buffalo Bills @ New England Patriots,ML,6,New England Patriots ML,✅ WON
+houston texans|pittsburgh steelers_SPREAD,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,SPREAD,14,Houston Texans -6.5,❌ LOST
+houston texans|pittsburgh steelers_TOTAL,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,TOTAL,6,Over 37.5,❌ LOST
+houston texans|pittsburgh steelers_ML,2026-12-13,NFL,Houston Texans @ Pittsburgh Steelers,ML,1,Houston Texans ML,❌ LOST
