@@ -235,6 +235,28 @@ def run_scan():
         json.dump(payload, f, indent=2)
     return payload
 
+
+_QUICK_ALIASES = {
+    "atl": "atlanta", "bos": "boston", "bkn": "brooklyn", "cha": "charlotte", "chi": "chicago",
+    "cle": "cleveland", "dal": "dallas", "den": "denver", "det": "detroit", "gsw": "golden state",
+    "gs": "golden state", "hou": "houston", "ind": "indiana", "lac": "los angeles clippers",
+    "la clippers": "los angeles clippers", "lal": "los angeles lakers", "la lakers": "los angeles lakers",
+    "mem": "memphis", "mia": "miami", "mil": "milwaukee", "min": "minnesota", "nop": "new orleans",
+    "no": "new orleans", "nyk": "new york knicks", "ny knicks": "new york knicks", "okc": "oklahoma city",
+    "orl": "orlando", "phi": "philadelphia", "phx": "phoenix", "por": "portland", "sac": "sacramento",
+    "sas": "san antonio", "sa": "san antonio", "tor": "toronto", "uta": "utah", "was": "washington",
+    "wsh": "washington", "buf": "buffalo", "gb": "green bay", "kc": "kansas city", "sf": "san francisco",
+    "lv": "las vegas", "ne": "new england", "tb": "tampa bay", "jac": "jacksonville", "jax": "jacksonville",
+}
+
+def norm_team(name):
+    tk = re.sub(r"\s+", " ", str(name or "").strip()).lower().replace("’", "'")
+    tk = re.sub(r"\bst\.?\b", "state", tk)
+    parts = tk.split()
+    if parts and parts[0] in _QUICK_ALIASES:
+        tk = f"{_QUICK_ALIASES[parts[0]]} {' '.join(parts[1:])}".strip()
+    return tk
+
 def smart_match_team(raw_name, games_list, active_lg="ALL"):
     tk = norm_team(raw_name)
     if len(tk) < 2:
