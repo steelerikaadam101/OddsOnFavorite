@@ -301,9 +301,9 @@ def parse_pasted_splits(raw_text, games_list, store, active_lg="ALL"):
         updated_ids.add(gid)
         det_cnt += 1
 
-PART3A_OK = True
 
-    for raw_ln in norm_txt.splitlines():
+
+        for raw_ln in norm_txt.splitlines():
         ln = re.sub(r"\s+", " ", raw_ln).strip()
         if not ln:
             continue
