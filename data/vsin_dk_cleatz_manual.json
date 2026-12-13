@@ -1,1 +1,264 @@
-{"401937103": {"sp_b": 59, "sp_m": 32, "tot_b": 59, "tot_m": 7, "ml_b": 55, "ml_m": 33, "cur_sp": 1.5, "cur_mlh": -103, "cur_tot": 215.5}, "401938680": {"sp_b": 59, "sp_m": 32, "tot_b": 64, "tot_m": 56, "ml_b": 55, "ml_m": 33, "cur_sp": 1.5, "cur_tot": 216.5, "cur_mla": -115}, "401937105": {"sp_b": 65, "sp_m": 70, "tot_b": 76, "tot_m": 76, "ml_b": 94, "ml_m": 93, "cur_mlh": 319, "cur_sp": 10.5, "cur_tot": 227.5}, "401937096": {"sp_b": 35, "sp_m": 30, "tot_b": 50, "tot_m": 50, "ml_b": 6, "ml_m": 7, "cur_mlh": -406, "cur_sp": -10.5}, "401937080": {"sp_b": 80, "sp_m": 68, "tot_b": 50, "tot_m": 50, "ml_b": 94, "ml_m": 90, "cur_mla": -243, "cur_sp": 6.5}, "401937100": {"sp_b": 20, "sp_m": 32, "tot_b": 57, "tot_m": 26, "ml_b": 6, "ml_m": 10, "cur_mla": 200, "cur_sp": -6.5, "cur_tot": 220.5}, "401937102": {"sp_b": 48, "sp_m": 30, "tot_b": 35, "tot_m": 68, "ml_b": 30, "ml_m": 66, "cur_mla": 155, "cur_sp": -4.5, "cur_tot": 229.5}, "401937106": {"sp_b": 48, "sp_m": 30, "tot_b": 50, "tot_m": 50, "ml_b": 30, "ml_m": 66, "cur_mlh": -185, "cur_sp": -4.5}, "phoenix suns|houston rockets": {"sp_b": 35, "sp_m": 30, "tot_b": 50, "tot_m": 50, "ml_b": 6, "ml_m": 7, "cur_mlh": -406, "cur_sp": -10.5}, "la clippers|minnesota timberwolves": {"sp_b": 20, "sp_m": 32, "tot_b": 57, "tot_m": 26, "ml_b": 6, "ml_m": 10, "cur_mla": 200, "cur_sp": -6.5, "cur_tot": 220.5}, "sacramento kings|denver nuggets": {"sp_b": 48, "sp_m": 30, "tot_b": 35, "tot_m": 68, "ml_b": 30, "ml_m": 66, "cur_mla": 155, "cur_sp": -4.5, "cur_tot": 229.5}, "miami heat|indiana pacers": {"sp_b": 59, "sp_m": 32, "tot_b": 59, "tot_m": 7, "ml_b": 55, "ml_m": 33, "cur_sp": 1.5, "cur_mlh": -103, "cur_tot": 215.5}, "brooklyn nets|chicago bulls": {"sp_b": 65, "sp_m": 70, "tot_b": 76, "tot_m": 76, "ml_b": 94, "ml_m": 93, "cur_mlh": 319, "cur_sp": 10.5, "cur_tot": 227.5}, "golden state warriors|new orleans pelicans": {"sp_b": 48, "sp_m": 30, "tot_b": 50, "tot_m": 50, "ml_b": 30, "ml_m": 66, "cur_mlh": -185, "cur_sp": -4.5}, "san antonio spurs|memphis grizzlies": {"sp_b": 80, "sp_m": 68, "tot_b": 50, "tot_m": 50, "ml_b": 94, "ml_m": 90, "cur_mla": -243, "cur_sp": 6.5}, "detroit pistons|philadelphia 76ers": {"sp_b": 59, "sp_m": 32, "tot_b": 64, "tot_m": 56, "ml_b": 55, "ml_m": 33, "cur_sp": 1.5, "cur_tot": 216.5, "cur_mla": -115}, "401873099": {"sp_b": 27, "sp_m": 33, "tot_b": 73, "tot_m": 84, "ml_b": 44, "ml_m": 48, "cur_mla": 124, "cur_sp": -2.5, "cur_tot": 51.5}, "401873105": {"sp_b": 73, "sp_m": 67, "tot_b": 50, "tot_m": 50, "ml_b": 56, "ml_m": 52, "cur_mla": -147, "cur_sp": 2.5}, "401873100": {"sp_b": 64, "sp_m": 78, "tot_b": 50, "tot_m": 50, "ml_b": 85, "ml_m": 86, "cur_mla": -284, "cur_sp": 6.5}, "401873107": {"sp_b": 64, "sp_m": 78, "tot_b": 69, "tot_m": 75, "ml_b": 85, "ml_m": 86, "cur_mlh": 233, "cur_sp": 6.5, "cur_tot": 37.5}, "jacksonville jaguars|chicago bears": {"sp_b": 64, "sp_m": 78, "tot_b": 50, "tot_m": 50, "ml_b": 85, "ml_m": 86, "cur_mla": -284, "cur_sp": 6.5}, "green bay packers|new orleans saints": {"sp_b": 27, "sp_m": 33, "tot_b": 73, "tot_m": 84, "ml_b": 44, "ml_m": 48, "cur_mla": 124, "cur_sp": -2.5, "cur_tot": 51.5}, "buffalo bills|new england patriots": {"sp_b": 73, "sp_m": 67, "tot_b": 50, "tot_m": 50, "ml_b": 56, "ml_m": 52, "cur_mla": -147, "cur_sp": 2.5}, "houston texans|pittsburgh steelers": {"sp_b": 64, "sp_m": 78, "tot_b": 69, "tot_m": 75, "ml_b": 85, "ml_m": 86, "cur_mlh": 233, "cur_sp": 6.5, "cur_tot": 37.5}}
+{
+  "401937103": {
+    "sp_b": 59,
+    "sp_m": 32,
+    "tot_b": 59,
+    "tot_m": 7,
+    "ml_b": 55,
+    "ml_m": 33,
+    "cur_sp": 1.5,
+    "cur_mlh": -103,
+    "cur_tot": 215.5
+  },
+  "401938680": {
+    "sp_b": 59,
+    "sp_m": 32,
+    "tot_b": 64,
+    "tot_m": 56,
+    "ml_b": 55,
+    "ml_m": 33,
+    "cur_sp": 1.5,
+    "cur_tot": 216.5,
+    "cur_mla": -115
+  },
+  "401937105": {
+    "sp_b": 65,
+    "sp_m": 70,
+    "tot_b": 76,
+    "tot_m": 76,
+    "ml_b": 94,
+    "ml_m": 93,
+    "cur_mlh": 319,
+    "cur_sp": 10.5,
+    "cur_tot": 227.5
+  },
+  "401937096": {
+    "sp_b": 35,
+    "sp_m": 30,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 6,
+    "ml_m": 7,
+    "cur_mlh": -406,
+    "cur_sp": -10.5
+  },
+  "401937080": {
+    "sp_b": 80,
+    "sp_m": 68,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 94,
+    "ml_m": 90,
+    "cur_mla": -243,
+    "cur_sp": 6.5
+  },
+  "401937100": {
+    "sp_b": 20,
+    "sp_m": 32,
+    "tot_b": 57,
+    "tot_m": 26,
+    "ml_b": 6,
+    "ml_m": 10,
+    "cur_mla": 200,
+    "cur_sp": -6.5,
+    "cur_tot": 220.5
+  },
+  "401937102": {
+    "sp_b": 48,
+    "sp_m": 30,
+    "tot_b": 35,
+    "tot_m": 68,
+    "ml_b": 30,
+    "ml_m": 66,
+    "cur_mla": 155,
+    "cur_sp": -4.5,
+    "cur_tot": 229.5
+  },
+  "401937106": {
+    "sp_b": 48,
+    "sp_m": 30,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 30,
+    "ml_m": 66,
+    "cur_mlh": -185,
+    "cur_sp": -4.5
+  },
+  "phoenix suns|houston rockets": {
+    "sp_b": 35,
+    "sp_m": 30,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 6,
+    "ml_m": 7,
+    "cur_mlh": -406,
+    "cur_sp": -10.5
+  },
+  "la clippers|minnesota timberwolves": {
+    "sp_b": 20,
+    "sp_m": 32,
+    "tot_b": 57,
+    "tot_m": 26,
+    "ml_b": 6,
+    "ml_m": 10,
+    "cur_mla": 200,
+    "cur_sp": -6.5,
+    "cur_tot": 220.5
+  },
+  "sacramento kings|denver nuggets": {
+    "sp_b": 48,
+    "sp_m": 30,
+    "tot_b": 35,
+    "tot_m": 68,
+    "ml_b": 30,
+    "ml_m": 66,
+    "cur_mla": 155,
+    "cur_sp": -4.5,
+    "cur_tot": 229.5
+  },
+  "miami heat|indiana pacers": {
+    "sp_b": 59,
+    "sp_m": 32,
+    "tot_b": 59,
+    "tot_m": 7,
+    "ml_b": 55,
+    "ml_m": 33,
+    "cur_sp": 1.5,
+    "cur_mlh": -103,
+    "cur_tot": 215.5
+  },
+  "brooklyn nets|chicago bulls": {
+    "sp_b": 65,
+    "sp_m": 70,
+    "tot_b": 76,
+    "tot_m": 76,
+    "ml_b": 94,
+    "ml_m": 93,
+    "cur_mlh": 319,
+    "cur_sp": 10.5,
+    "cur_tot": 227.5
+  },
+  "golden state warriors|new orleans pelicans": {
+    "sp_b": 48,
+    "sp_m": 30,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 30,
+    "ml_m": 66,
+    "cur_mlh": -185,
+    "cur_sp": -4.5
+  },
+  "san antonio spurs|memphis grizzlies": {
+    "sp_b": 80,
+    "sp_m": 68,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 94,
+    "ml_m": 90,
+    "cur_mla": -243,
+    "cur_sp": 6.5
+  },
+  "detroit pistons|philadelphia 76ers": {
+    "sp_b": 59,
+    "sp_m": 32,
+    "tot_b": 64,
+    "tot_m": 56,
+    "ml_b": 55,
+    "ml_m": 33,
+    "cur_sp": 1.5,
+    "cur_tot": 216.5,
+    "cur_mla": -115
+  },
+  "401873099": {
+    "sp_b": 27,
+    "sp_m": 33,
+    "tot_b": 73,
+    "tot_m": 84,
+    "ml_b": 44,
+    "ml_m": 48,
+    "cur_mla": 124,
+    "cur_sp": -2.5,
+    "cur_tot": 51.5,
+    "source": "PASTED (Handle Left \u2022 Bets Right)",
+    "locked_manual": true
+  },
+  "401873105": {
+    "sp_b": 73,
+    "sp_m": 67,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 56,
+    "ml_m": 52,
+    "cur_mla": -147,
+    "cur_sp": 2.5,
+    "source": "PASTED (Handle Left \u2022 Bets Right)",
+    "locked_manual": true
+  },
+  "401873100": {
+    "sp_b": 64,
+    "sp_m": 78,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 85,
+    "ml_m": 86,
+    "cur_mla": -284,
+    "cur_sp": 6.5
+  },
+  "401873107": {
+    "sp_b": 64,
+    "sp_m": 78,
+    "tot_b": 69,
+    "tot_m": 75,
+    "ml_b": 85,
+    "ml_m": 86,
+    "cur_mlh": 233,
+    "cur_sp": 6.5,
+    "cur_tot": 37.5
+  },
+  "jacksonville jaguars|chicago bears": {
+    "sp_b": 64,
+    "sp_m": 78,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 85,
+    "ml_m": 86,
+    "cur_mla": -284,
+    "cur_sp": 6.5
+  },
+  "green bay packers|new orleans saints": {
+    "sp_b": 27,
+    "sp_m": 33,
+    "tot_b": 73,
+    "tot_m": 84,
+    "ml_b": 44,
+    "ml_m": 48,
+    "cur_mla": 124,
+    "cur_sp": -2.5,
+    "cur_tot": 51.5,
+    "source": "PASTED (Handle Left \u2022 Bets Right)",
+    "locked_manual": true
+  },
+  "buffalo bills|new england patriots": {
+    "sp_b": 73,
+    "sp_m": 67,
+    "tot_b": 50,
+    "tot_m": 50,
+    "ml_b": 56,
+    "ml_m": 52,
+    "cur_mla": -147,
+    "cur_sp": 2.5,
+    "source": "PASTED (Handle Left \u2022 Bets Right)",
+    "locked_manual": true
+  },
+  "houston texans|pittsburgh steelers": {
+    "sp_b": 64,
+    "sp_m": 78,
+    "tot_b": 69,
+    "tot_m": 75,
+    "ml_b": 85,
+    "ml_m": 86,
+    "cur_mlh": 233,
+    "cur_sp": 6.5,
+    "cur_tot": 37.5
+  }
+}
