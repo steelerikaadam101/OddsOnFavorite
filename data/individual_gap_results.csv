@@ -62,3 +62,15 @@ houston texans|pittsburgh steelers_ML,2026-12-13,NFL,Houston Texans @ Pittsburgh
 2026-12-13_detroit pistons|philadelphia 76ers_SPREAD,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,SPREAD,27,Philadelphia 76ers +1.5,❌ LOST
 2026-12-13_detroit pistons|philadelphia 76ers_TOTAL,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,TOTAL,8,Under 216.5,✅ WON
 2026-12-13_detroit pistons|philadelphia 76ers_ML,2026-12-13,NBA,Detroit Pistons @ Philadelphia 76ers,ML,22,Philadelphia 76ers ML,❌ LOST
+2026-12-14_miami heat|indiana pacers_SPREAD,2026-12-14,NBA,Miami Heat @ Indiana Pacers,SPREAD,27,Indiana Pacers +1.5,✅ WON
+2026-12-14_miami heat|indiana pacers_TOTAL,2026-12-14,NBA,Miami Heat @ Indiana Pacers,TOTAL,52,Under 215.5,❌ LOST
+2026-12-14_miami heat|indiana pacers_ML,2026-12-14,NBA,Miami Heat @ Indiana Pacers,ML,22,Indiana Pacers ML,✅ WON
+2026-12-14_brooklyn nets|chicago bulls_SPREAD,2026-12-14,NBA,Brooklyn Nets @ Chicago Bulls,SPREAD,5,Brooklyn Nets -10.5,✅ WON
+2026-12-14_brooklyn nets|chicago bulls_ML,2026-12-14,NBA,Brooklyn Nets @ Chicago Bulls,ML,1,Chicago Bulls ML,❌ LOST
+2026-12-14_golden state warriors|new orleans pelicans_SPREAD,2026-12-14,NBA,Golden State Warriors @ New Orleans Pelicans,SPREAD,18,New Orleans Pelicans -4.5,❌ LOST
+2026-12-14_golden state warriors|new orleans pelicans_ML,2026-12-14,NBA,Golden State Warriors @ New Orleans Pelicans,ML,36,Golden State Warriors ML,✅ WON
+2026-12-14_san antonio spurs|memphis grizzlies_SPREAD,2026-12-14,NBA,San Antonio Spurs @ Memphis Grizzlies,SPREAD,12,Memphis Grizzlies +6.5,❌ LOST
+2026-12-14_san antonio spurs|memphis grizzlies_ML,2026-12-14,NBA,San Antonio Spurs @ Memphis Grizzlies,ML,4,Memphis Grizzlies ML,❌ LOST
+2026-12-14_detroit pistons|philadelphia 76ers_SPREAD,2026-12-14,NBA,Detroit Pistons @ Philadelphia 76ers,SPREAD,27,Philadelphia 76ers +1.5,❌ LOST
+2026-12-14_detroit pistons|philadelphia 76ers_TOTAL,2026-12-14,NBA,Detroit Pistons @ Philadelphia 76ers,TOTAL,8,Under 216.5,✅ WON
+2026-12-14_detroit pistons|philadelphia 76ers_ML,2026-12-14,NBA,Detroit Pistons @ Philadelphia 76ers,ML,22,Philadelphia 76ers ML,❌ LOST
