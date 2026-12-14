@@ -447,3 +447,14 @@ game_id,date,league,matchup,final_score,line_score,pick,verdict,result,spread_ga
 401920801,2026-12-13,NCAAB,Alabama State Hornets @ Auburn Tigers,44-88,H1: 25-34 | H2: 19-54,Auburn Tigers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
 401920698,2026-12-13,NCAAB,Northeastern Huskies @ Vermont Catamounts,76-69,H1: 43-35 | H2: 33-34,Vermont Catamounts ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
 401917572,2026-12-13,NCAAB,Eastern Washington Eagles @ Portland Pilots,89-72,H1: 52-33 | H2: 37-39,Portland Pilots ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+f5ab9d8455daf9e2a6c4c443fe0cd19f,2026-12-13,NFL,New York Giants @ Seattle Seahawks,10-38,Q1: 7-7 | Q2: 3-10 | Q3: 0-14 | Q4: 0-7,Seattle Seahawks ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401873118,2026-12-13,NFL,Los Angeles Chargers @ Las Vegas Raiders,41-18,Q1: 14-3 | Q2: 7-3 | Q3: 0-6 | Q4: 20-6,Las Vegas Raiders ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401873120,2026-12-13,NFL,Los Angeles Rams @ San Francisco 49ers,12-27,Q1: 3-7 | Q2: 3-10 | Q3: 3-7 | Q4: 3-3,San Francisco 49ers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+da1f721bc9aa6db90dd73d1f7796417b,2026-12-13,NBA,Detroit Pistons @ Indiana Pacers,108-122,Q1: 24-23 | Q2: 29-41 | Q3: 28-29 | Q4: 27-29,Indiana Pacers ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401920712,2026-12-13,NCAAB,Lipscomb Bisons @ Eastern Kentucky Colonels,103-105,H1: 47-42 | H2: 34-39 | H3: 15-15 | H4: 7-9,Eastern Kentucky Colonels ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401921421,2026-12-13,NCAAB,Texas State Bobcats @ North Texas Mean Green,83-73,H1: 41-30 | H2: 42-43,North Texas Mean Green ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401929360,2026-12-13,NCAAB,UT Arlington Mavericks @ Arkansas Razorbacks,71-101,H1: 26-48 | H2: 45-53,Arkansas Razorbacks ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401927376,2026-12-13,NCAAB,North Dakota State Bison @ Illinois State Redbirds,73-94,H1: 31-36 | H2: 42-58,Illinois State Redbirds ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401921270,2026-12-13,NCAAB,Central Connecticut Blue Devils @ Loyola Maryland Greyhounds,53-69,H1: 25-30 | H2: 28-39,Loyola Maryland Greyhounds ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
+401920352,2026-12-13,NCAAB,Pepperdine Waves @ Sacramento State Hornets,76-63,H1: 41-35 | H2: 35-28,Sacramento State Hornets ML (-110),PASS,❌ LOST,0% (Even),0% (Even),0% (Even),50.0
+401919789,2026-12-13,NCAAB,Le Moyne Dolphins @ Fairfield Stags,63-75,H1: 25-43 | H2: 38-32,Fairfield Stags ML (-110),PASS,✅ WON,0% (Even),0% (Even),0% (Even),50.0
