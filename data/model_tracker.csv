@@ -1,19 +1,20 @@
 date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
-2026-12-14,NFL,Pittsburgh Steelers @ Jacksonville Jaguars,9-27,Q1: 3-3 | Q2: 3-14 | Q3: 3-3 | Q4: 0-7,50.0% / 50.0%,PASS,50.0,Jacksonville Jaguars ML (-110),✅ WON
-2026-12-14,NFL,San Francisco 49ers @ Los Angeles Chargers,Pre,,83.9% / 16.1%,PASS,83.9,San Francisco 49ers ML (-690),PENDING
+2026-12-14,NFL,San Francisco 49ers @ Los Angeles Chargers,Pre,,83.8% / 16.2%,PASS,83.8,San Francisco 49ers ML (-680),PENDING
 2026-12-14,NFL,Seattle Seahawks @ Philadelphia Eagles,Pre,,82.8% / 17.2%,PASS,82.8,Seattle Seahawks ML (-620),PENDING
-2026-12-14,NFL,Chicago Bears @ Buffalo Bills,Pre,,42.9% / 57.1%,PASS,57.1,Buffalo Bills ML (-147),PENDING
+2026-12-14,NFL,Chicago Bears @ Buffalo Bills,Pre,,42.7% / 57.3%,PASS,57.3,Buffalo Bills ML (-148),PENDING
 2026-12-14,NFL,Atlanta Falcons @ Washington Commanders,Pre,,31.4% / 68.6%,PASS,68.6,Washington Commanders ML (-250),PENDING
+2026-12-14,NFL,Baltimore Ravens @ Pittsburgh Steelers,Pre,,43.5% / 56.5%,PASS,56.5,Pittsburgh Steelers ML (-143),PENDING
 2026-12-14,NFL,Cincinnati Bengals @ Carolina Panthers,Pre,,64.4% / 35.6%,PASS,64.4,Cincinnati Bengals ML (-204),PENDING
-2026-12-14,NFL,Cleveland Browns @ New York Giants,Pre,,43.0% / 57.0%,PASS,57.0,New York Giants ML (-146),PENDING
+2026-12-14,NFL,Cleveland Browns @ New York Giants,Pre,,43.5% / 56.5%,PASS,56.5,New York Giants ML (-143),PENDING
 2026-12-14,NFL,Miami Dolphins @ Green Bay Packers,Pre,,12.8% / 87.2%,PASS,87.2,Green Bay Packers ML (-980),PENDING
+2026-12-14,NFL,Jacksonville Jaguars @ Houston Texans,Pre,,48.2% / 51.8%,PASS,51.8,Houston Texans ML (-117),PENDING
 2026-12-14,NFL,Indianapolis Colts @ Tennessee Titans,Pre,,49.4% / 50.6%,PASS,50.6,Tennessee Titans ML (-111),PENDING
 2026-12-14,NFL,New Orleans Saints @ Tampa Bay Buccaneers,Pre,,27.7% / 72.3%,PASS,72.3,Tampa Bay Buccaneers ML (-304),PENDING
 2026-12-14,NFL,New York Jets @ Arizona Cardinals,Pre,,62.6% / 37.4%,PASS,62.6,New York Jets ML (-187),PENDING
 2026-12-14,NFL,Dallas Cowboys @ Los Angeles Rams,Pre,,34.2% / 65.8%,PASS,65.8,Los Angeles Rams ML (-217),PENDING
 2026-12-14,NFL,Denver Broncos @ Las Vegas Raiders,Pre,,72.5% / 27.5%,PASS,72.5,Denver Broncos ML (-306),PENDING
 2026-12-14,NFL,Detroit Lions @ Minnesota Vikings,Pre,,36.1% / 63.9%,PASS,63.9,Minnesota Vikings ML (-198),PENDING
-2026-12-14,NFL,New England Patriots @ Kansas City Chiefs,Pre,,16.9% / 83.1%,PASS,83.1,Kansas City Chiefs ML (-640),PENDING
+2026-12-14,NFL,New England Patriots @ Kansas City Chiefs,Pre,,18.2% / 81.8%,PASS,81.8,Kansas City Chiefs ML (-570),PENDING
 2026-12-14,NFL,Dallas Cowboys @ Seattle Seahawks,10-36,Q1: 10-14 | Q2: 0-16 | Q3: 0-0 | Q4: 0-6,50.0% / 50.0%,PASS,50.0,Seattle Seahawks ML (-110),✅ WON
 2026-12-14,NFL,Minnesota Vikings @ New England Patriots,10-9,Q1: 0-0 | Q2: 0-3 | Q3: 7-0 | Q4: 3-6,50.0% / 50.0%,PASS,50.0,New England Patriots ML (-110),❌ LOST
 2026-12-14,NFL,Kansas City Chiefs @ Cincinnati Bengals,20-30,Q1: 3-3 | Q2: 3-10 | Q3: 14-7 | Q4: 0-10,50.0% / 50.0%,PASS,50.0,Cincinnati Bengals ML (-110),✅ WON
@@ -29,11 +30,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NFL,Los Angeles Rams @ San Francisco 49ers,12-27,Q1: 3-7 | Q2: 3-10 | Q3: 3-7 | Q4: 3-3,50.0% / 50.0%,PASS,50.0,San Francisco 49ers ML (-110),✅ WON
 2026-12-14,NFL,New York Giants @ Seattle Seahawks,10-38,Q1: 7-7 | Q2: 3-10 | Q3: 0-14 | Q4: 0-7,50.0% / 50.0%,PASS,50.0,Seattle Seahawks ML (-110),✅ WON
 2026-12-14,NFL,Buffalo Bills @ Green Bay Packers,40-37,Q1: 7-3 | Q2: 6-20 | Q3: 14-7 | Q4: 13-7,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),❌ LOST
-2026-12-14,NBA,New York Knicks @ Houston Rockets,113-107,Q1: 31-24 | Q2: 24-32 | Q3: 37-23 | Q4: 21-28,50.0% / 50.0%,PASS,50.0,Houston Rockets ML (-110),❌ LOST
-2026-12-14,NBA,Atlanta Hawks @ Phoenix Suns,97-117,Q1: 31-29 | Q2: 27-35 | Q3: 23-37 | Q4: 16-16,50.0% / 50.0%,PASS,50.0,Phoenix Suns ML (-110),PENDING
-2026-12-14,NBA,Minnesota Timberwolves @ Utah Jazz,106-103,Q1: 35-23 | Q2: 26-19 | Q3: 27-37 | Q4: 18-24,79.7% / 20.3%,PASS,79.7,Minnesota Timberwolves ML (-522),PENDING
-2026-12-14,NBA,New Orleans Pelicans @ Los Angeles Lakers,55-57,Q1: 30-28 | Q2: 25-29,27.7% / 72.3%,PASS,72.3,Los Angeles Lakers ML (-330),PENDING
-2026-12-14,NBA,San Antonio Spurs @ Cleveland Cavaliers,Pre,,63.9% / 36.1%,PASS,63.9,San Antonio Spurs ML (-198),PENDING
+2026-12-14,NFL,Pittsburgh Steelers @ Jacksonville Jaguars,9-27,Q1: 3-3 | Q2: 3-14 | Q3: 3-3 | Q4: 0-7,50.0% / 50.0%,PASS,50.0,Jacksonville Jaguars ML (-110),✅ WON
+2026-12-14,NBA,San Antonio Spurs @ Cleveland Cavaliers,Pre,,63.6% / 36.4%,PASS,63.6,San Antonio Spurs ML (-196),PENDING
 2026-12-14,NBA,Denver Nuggets @ Portland Trail Blazers,Pre,,52.5% / 47.5%,PASS,52.5,Denver Nuggets ML (-121),PENDING
 2026-12-14,NBA,Miami Heat @ Indiana Pacers,110-138,Q1: 34-33 | Q2: 36-41 | Q3: 24-39 | Q4: 16-25,50.8% / 49.2%,STRONG PLAY,82.0,Under 215.5,❌ LOST
 2026-12-14,NBA,Charlotte Hornets @ Toronto Raptors,111-117,Q1: 23-26 | Q2: 30-35 | Q3: 30-22 | Q4: 28-34,50.0% / 50.0%,PASS,50.0,Toronto Raptors ML (-110),✅ WON
@@ -76,6 +74,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NBA,Miami Heat @ Chicago Bulls,125-120,Q1: 27-33 | Q2: 47-24 | Q3: 28-34 | Q4: 23-29,50.0% / 50.0%,PASS,50.0,Chicago Bulls ML (-110),❌ LOST
 2026-12-14,NBA,Milwaukee Bucks @ Dallas Mavericks,104-119,Q1: 26-20 | Q2: 26-28 | Q3: 24-40 | Q4: 28-31,50.0% / 50.0%,PASS,50.0,Dallas Mavericks ML (-110),✅ WON
 2026-12-14,NBA,Golden State Warriors @ Memphis Grizzlies,129-135,Q1: 34-43 | Q2: 29-24 | Q3: 35-34 | Q4: 31-34,50.0% / 50.0%,PASS,50.0,Memphis Grizzlies ML (-110),✅ WON
+2026-12-14,NBA,New York Knicks @ Houston Rockets,113-107,Q1: 31-24 | Q2: 24-32 | Q3: 37-23 | Q4: 21-28,50.0% / 50.0%,PASS,50.0,Houston Rockets ML (-110),❌ LOST
+2026-12-14,NBA,Atlanta Hawks @ Phoenix Suns,106-124,Q1: 31-29 | Q2: 27-35 | Q3: 23-37 | Q4: 25-23,50.0% / 50.0%,PASS,50.0,Phoenix Suns ML (-110),✅ WON
+2026-12-14,NBA,Minnesota Timberwolves @ Utah Jazz,119-115,Q1: 35-23 | Q2: 26-19 | Q3: 27-37 | Q4: 31-36,50.0% / 50.0%,PASS,50.0,Utah Jazz ML (-110),❌ LOST
+2026-12-14,NBA,New Orleans Pelicans @ Los Angeles Lakers,103-111,Q1: 30-28 | Q2: 25-29 | Q3: 26-22 | Q4: 22-32,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),✅ WON
 2026-12-14,NBA,LA Clippers @ Charlotte Hornets,Pre,,50.0% / 50.0%,PASS,50.0,Charlotte Hornets ML (-110),PENDING
 2026-12-14,NBA,Phoenix Suns @ Detroit Pistons,Pre,,50.0% / 50.0%,PASS,50.0,Detroit Pistons ML (-110),PENDING
 2026-12-14,NBA,Golden State Warriors @ Indiana Pacers,Pre,,50.0% / 50.0%,PASS,50.0,Indiana Pacers ML (-110),PENDING
@@ -88,12 +90,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NBA,Sacramento Kings @ Oklahoma City Thunder,Pre,,50.0% / 50.0%,PASS,50.0,Oklahoma City Thunder ML (-110),PENDING
 2026-12-14,NBA,Milwaukee Bucks @ Houston Rockets,Pre,,50.0% / 50.0%,PASS,50.0,Houston Rockets ML (-110),PENDING
 2026-12-14,NBA,Los Angeles Lakers @ Minnesota Timberwolves,Pre,,50.0% / 50.0%,PASS,50.0,Minnesota Timberwolves ML (-110),PENDING
-2026-12-14,NHL,Utah Mammoth @ Colorado Avalanche,2-1,P1: 1-0 | P2: 1-1 | P3: 0-0,72.3% / 27.7%,PASS,72.3,Utah Mammoth ML (-330),PENDING
-2026-12-14,NHL,Vancouver Canucks @ San Jose Sharks,1-3,P1: 1-2 | P2: 0-1,13.5% / 86.5%,PASS,86.5,San Jose Sharks ML (-1050),PENDING
 2026-12-14,NHL,Florida Panthers @ Boston Bruins,Pre,,48.9% / 51.1%,PASS,51.1,Boston Bruins ML (-115),PENDING
 2026-12-14,NHL,Calgary Flames @ Buffalo Sabres,Pre,,40.7% / 59.3%,PASS,59.3,Buffalo Sabres ML (-162),PENDING
 2026-12-14,NHL,Carolina Hurricanes @ Columbus Blue Jackets,Pre,,68.5% / 31.5%,PASS,68.5,Carolina Hurricanes ML (-250),PENDING
-2026-12-14,NHL,New York Rangers @ New Jersey Devils,Pre,,34.3% / 65.7%,PASS,65.7,New Jersey Devils ML (-218),PENDING
+2026-12-14,NHL,New York Rangers @ New Jersey Devils,Pre,,33.6% / 66.4%,PASS,66.4,New Jersey Devils ML (-225),PENDING
 2026-12-14,NHL,Tampa Bay Lightning @ Pittsburgh Penguins,Pre,,54.3% / 45.7%,PASS,54.3,Tampa Bay Lightning ML (-130),PENDING
 2026-12-14,NHL,Los Angeles Kings @ Detroit Red Wings,Pre,,49.6% / 50.4%,PASS,50.4,Detroit Red Wings ML (-112),PENDING
 2026-12-14,NHL,Toronto Maple Leafs @ Minnesota Wild,Pre,,36.9% / 63.1%,PASS,63.1,Minnesota Wild ML (-192),PENDING
@@ -153,6 +153,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NHL,Buffalo Sabres @ Ottawa Senators,4-3,P1: 0-2 | P2: 2-1 | P3: 1-0 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Ottawa Senators ML (-110),❌ LOST
 2026-12-14,NHL,Florida Panthers @ Philadelphia Flyers,3-4,P1: 0-1 | P2: 1-2 | P3: 2-0 | OT1: 0-0 | OT2: 0-1,50.0% / 50.0%,PASS,50.0,Philadelphia Flyers ML (-110),✅ WON
 2026-12-14,NHL,Edmonton Oilers @ Montreal Canadiens,1-4,P1: 1-3 | P2: 0-1 | P3: 0-0,50.0% / 50.0%,PASS,50.0,Montreal Canadiens ML (-110),✅ WON
+2026-12-14,NHL,Utah Mammoth @ Colorado Avalanche,3-2,P1: 1-0 | P2: 1-1 | P3: 0-1 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),❌ LOST
+2026-12-14,NHL,Vancouver Canucks @ San Jose Sharks,2-5,P1: 1-2 | P2: 0-1 | P3: 1-2,50.0% / 50.0%,PASS,50.0,San Jose Sharks ML (-110),✅ WON
 2026-12-14,NHL,Winnipeg Jets @ St. Louis Blues,Pre,,50.0% / 50.0%,PASS,50.0,St. Louis Blues ML (-110),PENDING
 2026-12-14,NHL,New York Rangers @ Philadelphia Flyers,Pre,,50.0% / 50.0%,PASS,50.0,Philadelphia Flyers ML (-110),PENDING
 2026-12-14,NHL,New York Islanders @ Colorado Avalanche,Pre,,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),PENDING
@@ -165,7 +167,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NCAAF,Cincinnati Bearcats @ Alabama Crimson Tide,Pre,,17.4% / 82.6%,PASS,82.6,Alabama Crimson Tide ML (-630),PENDING
 2026-12-14,NCAAF,Indiana Hoosiers @ BYU Cougars,Pre,,50.0% / 50.0%,PASS,50.0,BYU Cougars ML (-110),PENDING
 2026-12-14,NCAAF,Iowa Hawkeyes @ Tennessee Volunteers,Pre,,34.2% / 65.8%,PASS,65.8,Tennessee Volunteers ML (-220),PENDING
-2026-12-14,NCAAF,Boise State Broncos @ Texas Longhorns,Pre,,9.7% / 90.3%,PASS,90.3,Texas Longhorns ML (-1700),PENDING
+2026-12-14,NCAAF,Boise State Broncos @ Texas Longhorns,Pre,,10.5% / 89.5%,PASS,89.5,Texas Longhorns ML (-1450),PENDING
 2026-12-14,NCAAF,Texas Tech Red Raiders @ Miami Hurricanes,Pre,,30.4% / 69.6%,PASS,69.6,Miami Hurricanes ML (-265),PENDING
 2026-12-14,NCAAF,Appalachian State Mountaineers @ Middle Tennessee Blue Raiders,Pre,,67.0% / 33.0%,PASS,67.0,Appalachian State Mountaineers ML (-235),PENDING
 2026-12-14,NCAAF,Western Michigan Broncos @ Texas State Bobcats,Pre,,21.7% / 78.3%,PASS,78.3,Texas State Bobcats ML (-450),PENDING
@@ -206,10 +208,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NCAAF,Memphis Tigers @ Louisiana Tech Bulldogs,Pre,,61.2% / 38.8%,PASS,61.2,Memphis Tigers ML (-178),PENDING
 2026-12-14,NCAAF,Ohio Bobcats @ North Dakota State Bison,Pre,,24.0% / 76.0%,PASS,76.0,North Dakota State Bison ML (-385),PENDING
 2026-12-14,NCAAF,Iowa State Cyclones @ LSU Tigers,Pre,,33.7% / 66.3%,PASS,66.3,LSU Tigers ML (-225),PENDING
-2026-12-14,NCAAB,McNeese Cowboys @ Santa Clara Broncos,Pre,,50.0% / 50.0%,PASS,50.0,Santa Clara Broncos ML (-110),PENDING
-2026-12-14,NCAAB,Arizona St Sun Devils @ Oregon St Beavers,Pre,,33.3% / 66.7%,PASS,66.7,Oregon St Beavers ML (-235),PENDING
-2026-12-14,NCAAB,N Colorado Bears @ Stanford Cardinal,Pre,,2.9% / 97.1%,PASS,91.0,Stanford Cardinal ML (-10000),PENDING
-2026-12-14,NCAAB,Siena Saints @ Monmouth Hawks,Pre,,69.5% / 30.5%,PASS,69.5,Siena Saints ML (-260),PENDING
+2026-12-14,NCAAB,Siena Saints @ Monmouth Hawks,Pre,,69.1% / 30.9%,PASS,69.1,Siena Saints ML (-255),PENDING
 2026-12-14,NCAAB,North Alabama Lions @ Morehead St Eagles,Pre,,52.2% / 47.8%,PASS,52.2,North Alabama Lions ML (-120),PENDING
 2026-12-14,NCAAB,Stony Brook Seawolves @ Ohio State Buckeyes,Pre,,6.0% / 94.0%,PASS,91.0,Ohio State Buckeyes ML (-4500),PENDING
 2026-12-14,NCAAB,Campbell Fighting Camels @ Duke Blue Devils,Pre,,50.0% / 50.0%,PASS,50.0,Duke Blue Devils ML (-110),PENDING
@@ -235,12 +234,12 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NCAAB,Florida A&M Rattlers @ Saint Louis Billikens,Pre,,50.0% / 50.0%,PASS,50.0,Saint Louis Billikens ML (-110),PENDING
 2026-12-14,NCAAB,Jackson St Tigers @ Tulsa Golden Hurricane,Pre,,50.0% / 50.0%,PASS,50.0,Tulsa Golden Hurricane ML (-110),PENDING
 2026-12-14,NCAAB,Morgan St Bears @ Maryland Terrapins,Pre,,50.0% / 50.0%,PASS,50.0,Maryland Terrapins ML (-110),PENDING
-2026-12-14,NCAAB,UC San Diego Tritons @ St. Thomas (MN) Tommies,Pre,,32.1% / 67.9%,PASS,67.9,St. Thomas (MN) Tommies ML (-240),PENDING
+2026-12-14,NCAAB,UC San Diego Tritons @ St. Thomas (MN) Tommies,Pre,,32.9% / 67.1%,PASS,67.1,St. Thomas (MN) Tommies ML (-230),PENDING
 2026-12-14,NCAAB,Pacific Tigers @ New Mexico St Aggies,Pre,,48.5% / 51.5%,PASS,51.5,New Mexico St Aggies ML (-117),PENDING
 2026-12-14,NCAAB,Sam Houston St Bearkats @ Omaha Mavericks,Pre,,64.6% / 35.4%,PASS,64.6,Sam Houston St Bearkats ML (-200),PENDING
 2026-12-14,NCAAB,Weber State Wildcats @ BYU Cougars,Pre,,50.0% / 50.0%,PASS,50.0,BYU Cougars ML (-110),PENDING
 2026-12-14,NCAAB,Cal Poly Mustangs @ Colorado Buffaloes,Pre,,8.4% / 91.6%,PASS,91.0,Colorado Buffaloes ML (-2000),PENDING
-2026-12-14,NCAAB,Clemson Tigers @ South Carolina Gamecocks,Pre,,39.5% / 60.5%,PASS,60.5,South Carolina Gamecocks ML (-172),PENDING
+2026-12-14,NCAAB,Clemson Tigers @ South Carolina Gamecocks,Pre,,41.2% / 58.8%,PASS,58.8,South Carolina Gamecocks ML (-160),PENDING
 2026-12-14,NCAAB,Gardner-Webb Bulldogs @ Wake Forest Demon Deacons,Pre,,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),PENDING
 2026-12-14,NCAAB,Mercer Bears @ New Mexico Lobos,Pre,,5.6% / 94.4%,PASS,91.0,New Mexico Lobos ML (-6500),PENDING
 2026-12-14,NCAAB,Austin Peay Governors @ Seattle Redhawks,Pre,,11.0% / 89.0%,PASS,89.0,Seattle Redhawks ML (-1250),PENDING
@@ -548,9 +547,6 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NCAAB,Western Illinois Leathernecks @ Iowa Hawkeyes,49-76,H1: 21-35 | H2: 28-41,50.0% / 50.0%,PASS,50.0,Iowa Hawkeyes ML (-110),✅ WON
 2026-12-14,NCAAB,North Carolina Central Eagles @ Iowa State Cyclones,42-93,H1: 14-44 | H2: 28-49,50.0% / 50.0%,PASS,50.0,Iowa State Cyclones ML (-110),✅ WON
 2026-12-14,NCAAB,McNeese Cowboys @ Loyola Marymount Lions,75-56,H1: 36-27 | H2: 39-29,50.0% / 50.0%,PASS,50.0,Loyola Marymount Lions ML (-110),❌ LOST
-2026-12-14,NCAAB,Santa Clara Broncos @ McNeese Cowboys,84-86,H1: 44-54 | H2: 40-32,50.0% / 50.0%,PASS,50.0,McNeese Cowboys ML (-110),✅ WON
-2026-12-14,NCAAB,Arizona State Sun Devils @ Oregon State Beavers,36-43,H1: 34-39 | H2: 2-4,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),PENDING
-2026-12-14,NCAAB,Northern Colorado Bears @ Stanford Cardinal,43-60,H1: 35-51 | H2: 8-9,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),PENDING
 2026-12-14,NCAAB,Queens University Royals @ Sacred Heart Pioneers,89-85,H1: 37-34 | H2: 52-51,50.0% / 50.0%,PASS,50.0,Sacred Heart Pioneers ML (-110),❌ LOST
 2026-12-14,NCAAB,Justice Lions @ Northern Arizona Lumberjacks,65-93,H1: 33-46 | H2: 32-47,50.0% / 50.0%,PASS,50.0,Northern Arizona Lumberjacks ML (-110),✅ WON
 2026-12-14,NCAAB,Mount Aloysius Mounties @ Mercyhurst Lakers,51-87,H1: 22-33 | H2: 29-54,50.0% / 50.0%,PASS,50.0,Mercyhurst Lakers ML (-110),✅ WON
@@ -563,7 +559,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,NCAAB,Buena Vista Beavers @ South Dakota State Jackrabbits,39-93,H1: 25-49 | H2: 14-44,50.0% / 50.0%,PASS,50.0,South Dakota State Jackrabbits ML (-110),✅ WON
 2026-12-14,NCAAB,Winthrop Eagles @ Wyoming Cowboys,79-88,H1: 38-38 | H2: 41-50,50.0% / 50.0%,PASS,50.0,Wyoming Cowboys ML (-110),✅ WON
 2026-12-14,NCAAB,Denver Pioneers @ Utah Tech Trailblazers,78-89,H1: 30-37 | H2: 48-52,50.0% / 50.0%,PASS,50.0,Utah Tech Trailblazers ML (-110),✅ WON
+2026-12-14,NCAAB,Santa Clara Broncos @ McNeese Cowboys,84-86,H1: 44-54 | H2: 40-32,50.0% / 50.0%,PASS,50.0,McNeese Cowboys ML (-110),✅ WON
 2026-12-14,NCAAB,California Baptist Lancers @ UC Davis Aggies,53-71,H1: 17-42 | H2: 36-29,50.0% / 50.0%,PASS,50.0,UC Davis Aggies ML (-110),✅ WON
+2026-12-14,NCAAB,Arizona State Sun Devils @ Oregon State Beavers,81-83,H1: 34-39 | H2: 47-44,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),✅ WON
+2026-12-14,NCAAB,Northern Colorado Bears @ Stanford Cardinal,80-92,H1: 35-51 | H2: 45-41,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
 2026-12-14,NCAAB,Regis College Pride @ Stonehill Skyhawks,Pre,,50.0% / 50.0%,PASS,50.0,Stonehill Skyhawks ML (-110),PENDING
 2026-12-14,NCAAB,LeTourneau Yellow Jackets @ UT Arlington Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
 2026-12-14,NCAAB,Allen Yellow Jackets @ Presbyterian Blue Hose,Pre,,50.0% / 50.0%,PASS,50.0,Presbyterian Blue Hose ML (-110),PENDING
@@ -649,13 +648,18 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-14,UFC,Mason Carzino-Hartshorn @ Davi Bittencourt,Pre,,35.7% / 64.3%,PASS,64.3,Davi Bittencourt ML (-225),PENDING
 2026-12-14,UFC,Wildemar Santos @ Shealor Ladd,Pre,,30.8% / 69.2%,PASS,69.2,Shealor Ladd ML (-300),PENDING
 2026-12-14,UFC,Andreeas Binder @ Abdoul Abdouraguimov,Pre,,23.8% / 76.2%,PASS,76.2,Abdoul Abdouraguimov ML (-400),PENDING
+2026-12-14,UFC,Dawid Kuczmarski @ Adam Niedzwiedz,Pre,,62.5% / 37.5%,PASS,62.5,Dawid Kuczmarski ML (-200),PENDING
+2026-12-14,UFC,Adam Soldaev @ Hugo Deux,Pre,,62.5% / 37.5%,PASS,62.5,Adam Soldaev ML (-200),PENDING
 2026-12-14,UFC,Alex Lohore @ Oualy Tandia,Pre,,32.1% / 67.9%,PASS,67.9,Oualy Tandia ML (-240),PENDING
+2026-12-14,UFC,Tefan Vojcak @ Artur Szpilka,Pre,,69.2% / 30.8%,PASS,69.2,Tefan Vojcak ML (-300),PENDING
 2026-12-14,UFC,Jack Shore @ Baris Adiguzel,Pre,,50.0% / 50.0%,PASS,50.0,Baris Adiguzel ML (-110),PENDING
 2026-12-14,UFC,Bryan Battle @ Boris Mbarga Atangana,Pre,,38.3% / 61.7%,PASS,61.7,Boris Mbarga Atangana ML (-175),PENDING
 2026-12-14,UFC,Bryce Meredith @ Dean Garnett,Pre,,65.1% / 34.9%,PASS,65.1,Bryce Meredith ML (-205),PENDING
 2026-12-14,UFC,Gocha Shainidze @ Ciaran Clarke,Pre,,58.8% / 41.2%,PASS,58.8,Gocha Shainidze ML (-155),PENDING
 2026-12-14,UFC,Ilian Bouafia @ Fabian Edwards,Pre,,35.4% / 64.6%,PASS,64.6,Fabian Edwards ML (-200),PENDING
+2026-12-14,UFC,Patryk Kaczmarczyk @ Josef Stummer,Pre,,71.7% / 28.3%,PASS,71.7,Patryk Kaczmarczyk ML (-350),PENDING
 2026-12-14,UFC,Stiven Shehu @ Lorenzo Parente,Pre,,42.0% / 58.0%,PASS,58.0,Lorenzo Parente ML (-150),PENDING
+2026-12-14,UFC,Pawel Pawlak @ Piotr Kuberski,Pre,,48.1% / 51.9%,PASS,51.9,Piotr Kuberski ML (-130),PENDING
 2026-12-14,UFC,Juan Archuleta @ Aljamain Sterling,Pre,,15.6% / 84.4%,PASS,84.4,Aljamain Sterling ML (-900),PENDING
 2026-12-14,UFC,Yoel Romero @ Bo Nickal,Pre,,13.2% / 86.8%,PASS,86.8,Bo Nickal ML (-1500),PENDING
 2026-12-14,UFC,Raul Rosas Jr @ Jimmie Rivera,Pre,,79.4% / 20.6%,PASS,79.4,Raul Rosas Jr ML (-600),PENDING
