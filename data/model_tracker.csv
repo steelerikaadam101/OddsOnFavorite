@@ -446,10 +446,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NCAAB,California Baptist Lancers @ UC Davis Aggies,53-71,H1: 17-42 | H2: 36-29,50.0% / 50.0%,PASS,50.0,UC Davis Aggies ML (-110),✅ WON
 2026-12-15,NCAAB,Arizona State Sun Devils @ Oregon State Beavers,81-83,H1: 34-39 | H2: 47-44,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),✅ WON
 2026-12-15,NCAAB,Northern Colorado Bears @ Stanford Cardinal,80-92,H1: 35-51 | H2: 45-41,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
-2026-12-15,NCAAB,Regis College Pride @ Stonehill Skyhawks,2-10,H1: 2-10,50.0% / 50.0%,PASS,50.0,Stonehill Skyhawks ML (-110),PENDING
-2026-12-15,NCAAB,LeTourneau Yellow Jackets @ UT Arlington Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
-2026-12-15,NCAAB,Allen Yellow Jackets @ Presbyterian Blue Hose,Pre,,50.0% / 50.0%,PASS,50.0,Presbyterian Blue Hose ML (-110),PENDING
-2026-12-15,NCAAB,Bryan Lions @ Samford Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Samford Bulldogs ML (-110),PENDING
+2026-12-15,NCAAB,Regis College Pride @ Stonehill Skyhawks,42-89,H1: 20-46 | H2: 22-43,50.0% / 50.0%,PASS,50.0,Stonehill Skyhawks ML (-110),PENDING
+2026-12-15,NCAAB,LeTourneau Yellow Jackets @ UT Arlington Mavericks,25-43,H1: 25-43,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
+2026-12-15,NCAAB,Allen Yellow Jackets @ Presbyterian Blue Hose,24-40,H1: 24-40,50.0% / 50.0%,PASS,50.0,Presbyterian Blue Hose ML (-110),PENDING
+2026-12-15,NCAAB,Bryan Lions @ Samford Bulldogs,10-41,H1: 10-41,50.0% / 50.0%,PASS,50.0,Samford Bulldogs ML (-110),PENDING
 2026-12-15,NCAAB,Texas College Steers @ Prairie View A&M Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Prairie View A&M Panthers ML (-110),PENDING
 2026-12-15,NCAAB,Siena Saints @ Monmouth Hawks,Pre,,50.0% / 50.0%,PASS,50.0,Monmouth Hawks ML (-110),PENDING
 2026-12-15,NCAAB,North Alabama Lions @ Morehead State Eagles,Pre,,50.0% / 50.0%,PASS,50.0,Morehead State Eagles ML (-110),PENDING
@@ -483,11 +483,11 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NCAAB,Morgan State Bears @ Maryland Terrapins,Pre,,50.0% / 50.0%,PASS,50.0,Maryland Terrapins ML (-110),PENDING
 2026-12-15,NCAAB,Florida A&M Rattlers @ Saint Louis Billikens,Pre,,50.0% / 50.0%,PASS,50.0,Saint Louis Billikens ML (-110),PENDING
 2026-12-15,NCAAB,Mount St. Mary's Mountaineers @ Creighton Bluejays,Pre,,50.0% / 50.0%,PASS,50.0,Creighton Bluejays ML (-110),PENDING
-2026-12-15,NCAAB,Pacific Tigers @ New Mexico State Aggies,Pre,,50.0% / 50.0%,PASS,50.0,New Mexico State Aggies ML (-110),PENDING
 2026-12-15,NCAAB,Sam Houston Bearkats @ Omaha Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,Omaha Mavericks ML (-110),PENDING
 2026-12-15,NCAAB,Weber State Wildcats @ BYU Cougars,Pre,,50.0% / 50.0%,PASS,50.0,BYU Cougars ML (-110),PENDING
 2026-12-15,NCAAB,Mercer Bears @ New Mexico Lobos,Pre,,50.0% / 50.0%,PASS,50.0,New Mexico Lobos ML (-110),PENDING
 2026-12-15,NCAAB,Clemson Tigers @ South Carolina Gamecocks,Pre,,50.0% / 50.0%,PASS,50.0,South Carolina Gamecocks ML (-110),PENDING
+2026-12-15,NCAAB,Pacific Tigers @ New Mexico State Aggies,Pre,,50.0% / 50.0%,PASS,50.0,New Mexico State Aggies ML (-110),PENDING
 2026-12-15,NCAAB,Cal Poly Mustangs @ Colorado Buffaloes,Pre,,50.0% / 50.0%,PASS,50.0,Colorado Buffaloes ML (-110),PENDING
 2026-12-15,NCAAB,Gardner-Webb Runnin' Bulldogs @ Wake Forest Demon Deacons,Pre,,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),PENDING
 2026-12-15,NCAAB,Austin Peay Governors @ Seattle U Redhawks,Pre,,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),PENDING
