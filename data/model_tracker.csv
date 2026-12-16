@@ -57,7 +57,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NBA,Minnesota Timberwolves @ Utah Jazz,119-115,Q1: 35-23 | Q2: 26-19 | Q3: 27-37 | Q4: 31-36,50.0% / 50.0%,PASS,50.0,Utah Jazz ML (-110),❌ LOST
 2026-12-15,NBA,New Orleans Pelicans @ Los Angeles Lakers,103-111,Q1: 30-28 | Q2: 25-29 | Q3: 26-22 | Q4: 22-32,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),✅ WON
 2026-12-15,NBA,San Antonio Spurs @ Cleveland Cavaliers,117-113,Q1: 34-34 | Q2: 31-25 | Q3: 24-28 | Q4: 28-26,50.0% / 50.0%,PASS,50.0,Cleveland Cavaliers ML (-110),❌ LOST
-2026-12-15,NBA,Denver Nuggets @ Portland Trail Blazers,12-18,Q1: 12-18,50.0% / 50.0%,PASS,50.0,Portland Trail Blazers ML (-110),PENDING
+2026-12-15,NBA,Denver Nuggets @ Portland Trail Blazers,56-45,Q1: 24-26 | Q2: 32-19,50.0% / 50.0%,PASS,50.0,Portland Trail Blazers ML (-110),PENDING
 2026-12-15,NBA,LA Clippers @ Charlotte Hornets,Pre,,50.0% / 50.0%,PASS,50.0,Charlotte Hornets ML (-110),PENDING
 2026-12-15,NBA,Phoenix Suns @ Detroit Pistons,Pre,,50.0% / 50.0%,PASS,50.0,Detroit Pistons ML (-110),PENDING
 2026-12-15,NBA,Golden State Warriors @ Indiana Pacers,Pre,,50.0% / 50.0%,PASS,50.0,Indiana Pacers ML (-110),PENDING
@@ -132,8 +132,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NHL,Winnipeg Jets @ St. Louis Blues,2-1,P1: 0-0 | P2: 1-1 | P3: 0-0 | OT1: 0-0 | OT2: 1-0,50.0% / 50.0%,PASS,50.0,St. Louis Blues ML (-110),❌ LOST
 2026-12-15,NHL,Seattle Kraken @ Nashville Predators,8-2,P1: 2-1 | P2: 2-1 | P3: 4-0,50.0% / 50.0%,PASS,50.0,Nashville Predators ML (-110),❌ LOST
 2026-12-15,NHL,Toronto Maple Leafs @ Minnesota Wild,2-3,P1: 2-1 | P2: 0-0 | P3: 0-1 | OT1: 0-1,50.0% / 50.0%,PASS,50.0,Minnesota Wild ML (-110),✅ WON
-2026-12-15,NHL,New York Islanders @ Utah Mammoth,2-2,P1: 1-0 | P2: 0-2 | P3: 1-0,50.0% / 50.0%,PASS,50.0,Utah Mammoth ML (-110),PENDING
-2026-12-15,NHL,Washington Capitals @ Dallas Stars,2-1,P1: 0-1 | P2: 2-0,50.0% / 50.0%,PASS,50.0,Dallas Stars ML (-110),PENDING
+2026-12-15,NHL,New York Islanders @ Utah Mammoth,3-2,P1: 1-0 | P2: 0-2 | P3: 1-0 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Utah Mammoth ML (-110),❌ LOST
+2026-12-15,NHL,Washington Capitals @ Dallas Stars,3-1,P1: 0-1 | P2: 2-0 | P3: 1-0,50.0% / 50.0%,PASS,50.0,Dallas Stars ML (-110),PENDING
 2026-12-15,NHL,New York Rangers @ Philadelphia Flyers,Pre,,50.0% / 50.0%,PASS,50.0,Philadelphia Flyers ML (-110),PENDING
 2026-12-15,NHL,New York Islanders @ Colorado Avalanche,Pre,,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),PENDING
 2026-12-15,NHL,Vancouver Canucks @ Anaheim Ducks,Pre,,50.0% / 50.0%,PASS,50.0,Anaheim Ducks ML (-110),PENDING
@@ -446,7 +446,6 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NCAAB,California Baptist Lancers @ UC Davis Aggies,53-71,H1: 17-42 | H2: 36-29,50.0% / 50.0%,PASS,50.0,UC Davis Aggies ML (-110),✅ WON
 2026-12-15,NCAAB,Arizona State Sun Devils @ Oregon State Beavers,81-83,H1: 34-39 | H2: 47-44,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),✅ WON
 2026-12-15,NCAAB,Northern Colorado Bears @ Stanford Cardinal,80-92,H1: 35-51 | H2: 45-41,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
-2026-12-15,NCAAB,Austin Peay Governors @ Seattle U Redhawks,41-57,H1: 27-36 | H2: 14-21,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),PENDING
 2026-12-15,NCAAB,Campbell Fighting Camels @ Duke Blue Devils,69-80,H1: 29-42 | H2: 40-38,50.0% / 50.0%,PASS,50.0,Duke Blue Devils ML (-110),✅ WON
 2026-12-15,NCAAB,Delaware State Hornets @ UConn Huskies,54-97,H1: 21-54 | H2: 33-43,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),✅ WON
 2026-12-15,NCAAB,Incarnate Word Cardinals @ Texas Tech Red Raiders,35-79,H1: 21-31 | H2: 14-48,50.0% / 50.0%,PASS,50.0,Texas Tech Red Raiders ML (-110),✅ WON
@@ -491,6 +490,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-15,NCAAB,Pacific Tigers @ New Mexico State Aggies,52-55,H1: 17-24 | H2: 35-31,50.0% / 50.0%,PASS,50.0,New Mexico State Aggies ML (-110),✅ WON
 2026-12-15,NCAAB,Cal Poly Mustangs @ Colorado Buffaloes,79-99,H1: 33-42 | H2: 46-57,50.0% / 50.0%,PASS,50.0,Colorado Buffaloes ML (-110),✅ WON
 2026-12-15,NCAAB,Gardner-Webb Runnin' Bulldogs @ Wake Forest Demon Deacons,61-96,H1: 28-49 | H2: 33-47,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),✅ WON
+2026-12-15,NCAAB,Austin Peay Governors @ Seattle U Redhawks,61-81,H1: 27-36 | H2: 34-45,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),✅ WON
 2026-12-15,NCAAB,Ecclesia Royals @ Arkansas-Pine Bluff Golden Lions,Pre,,50.0% / 50.0%,PASS,50.0,Arkansas-Pine Bluff Golden Lions ML (-110),PENDING
 2026-12-15,NCAAB,Reinhardt Eagles @ Jacksonville State Gamecocks,Pre,,50.0% / 50.0%,PASS,50.0,Jacksonville State Gamecocks ML (-110),PENDING
 2026-12-15,NCAAB,College of Biblical Studies Ambassadors @ Rice Owls,Pre,,50.0% / 50.0%,PASS,50.0,Rice Owls ML (-110),PENDING
