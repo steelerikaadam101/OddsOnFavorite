@@ -145,7 +145,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-18,NHL,Toronto Maple Leafs @ New Jersey Devils,1-2,P1: 0-1 | P2: 0-1 | P3: 1-0,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),✅ WON
 2026-12-18,NHL,Dallas Stars @ Edmonton Oilers,1-5,P1: 0-2 | P2: 0-1 | P3: 1-2,50.0% / 50.0%,PASS,50.0,Edmonton Oilers ML (-110),✅ WON
 2026-12-18,NHL,Carolina Hurricanes @ Utah Mammoth,0-1,P1: 0-0 | P2: 0-1 | P3: 0-0,50.0% / 50.0%,PASS,50.0,Utah Mammoth ML (-110),✅ WON
-2026-12-18,NHL,Chicago Blackhawks @ Ottawa Senators,5-1,P1: 1-0 | P2: 0-0 | P3: 4-1,50.0% / 50.0%,PASS,50.0,Ottawa Senators ML (-110),PENDING
+2026-12-18,NHL,Chicago Blackhawks @ Ottawa Senators,5-1,P1: 1-0 | P2: 0-0 | P3: 4-1,50.0% / 50.0%,PASS,50.0,Ottawa Senators ML (-110),❌ LOST
 2026-12-18,NHL,Nashville Predators @ New York Rangers,Pre,,50.0% / 50.0%,PASS,50.0,New York Rangers ML (-110),PENDING
 2026-12-18,NHL,Detroit Red Wings @ Philadelphia Flyers,Pre,,50.0% / 50.0%,PASS,50.0,Philadelphia Flyers ML (-110),PENDING
 2026-12-18,NHL,Seattle Kraken @ Pittsburgh Penguins,Pre,,50.0% / 50.0%,PASS,50.0,Pittsburgh Penguins ML (-110),PENDING
@@ -456,11 +456,11 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-18,NCAAB,Idaho State Bengals @ UC Davis Aggies,58-83,H1: 22-46 | H2: 36-37,50.0% / 50.0%,PASS,50.0,UC Davis Aggies ML (-110),✅ WON
 2026-12-18,NCAAB,Jackson State Tigers @ Oklahoma Sooners,58-100,H1: 30-51 | H2: 28-49,50.0% / 50.0%,PASS,50.0,Oklahoma Sooners ML (-110),✅ WON
 2026-12-18,NCAAB,Cleveland State Vikings @ Oregon State Beavers,76-107,H1: 29-49 | H2: 47-58,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),✅ WON
-2026-12-18,NCAAB,Florida Atlantic Owls @ Loyola Chicago Ramblers,50-72,H1: 28-25 | H2: 22-47,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),PENDING
 2026-12-18,NCAAB,Penn State Shenango Nittany Lions @ Youngstown State Penguins,56-127,H1: 24-56 | H2: 32-71,50.0% / 50.0%,PASS,50.0,Youngstown State Penguins ML (-110),✅ WON
 2026-12-18,NCAAB,Champion Christian Tigers @ Arkansas-Pine Bluff Golden Lions,56-109,H1: 23-52 | H2: 33-57,50.0% / 50.0%,PASS,50.0,Arkansas-Pine Bluff Golden Lions ML (-110),✅ WON
 2026-12-18,NCAAB,Charlotte 49ers @ UIC Flames,67-63,H1: 21-33 | H2: 46-30,50.0% / 50.0%,PASS,50.0,UIC Flames ML (-110),❌ LOST
 2026-12-18,NCAAB,Piedmont Lions @ Charleston Southern Buccaneers,65-102,H1: 36-44 | H2: 29-58,50.0% / 50.0%,PASS,50.0,Charleston Southern Buccaneers ML (-110),✅ WON
+2026-12-18,NCAAB,Florida Atlantic Owls @ Loyola Chicago Ramblers,50-72,H1: 28-25 | H2: 22-47,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),✅ WON
 2026-12-18,NCAAB,Colorado State Rams @ Nevada Wolf Pack,Pre,,50.0% / 50.0%,PASS,50.0,Nevada Wolf Pack ML (-110),PENDING
 2026-12-18,NCAAB,Southern Indiana Screaming Eagles @ Vanderbilt Commodores,Pre,,50.0% / 50.0%,PASS,50.0,Vanderbilt Commodores ML (-110),PENDING
 2026-12-18,NCAAB,Missouri Tigers @ Indiana Hoosiers,Pre,,50.0% / 50.0%,PASS,50.0,Indiana Hoosiers ML (-110),PENDING
