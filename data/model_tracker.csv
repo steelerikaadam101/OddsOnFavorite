@@ -14,7 +14,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NFL,Buffalo Bills @ Green Bay Packers,40-37,Q1: 7-3 | Q2: 6-20 | Q3: 14-7 | Q4: 13-7,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),❌ LOST
 2026-12-19,NFL,Pittsburgh Steelers @ Jacksonville Jaguars,9-27,Q1: 3-3 | Q2: 3-14 | Q3: 3-3 | Q4: 0-7,50.0% / 50.0%,PASS,50.0,Jacksonville Jaguars ML (-110),✅ WON
 2026-12-19,NFL,San Francisco 49ers @ Los Angeles Chargers,31-21,Q1: 14-7 | Q2: 7-0 | Q3: 7-0 | Q4: 3-14,50.0% / 50.0%,PASS,50.0,Los Angeles Chargers ML (-110),❌ LOST
-2026-12-19,NFL,Seattle Seahawks @ Philadelphia Eagles,6-10,Q1: 3-3 | Q2: 3-7 | Q3: 0-0,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),PENDING
+2026-12-19,NFL,Seattle Seahawks @ Philadelphia Eagles,15-17,Q1: 3-3 | Q2: 3-7 | Q3: 9-7,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),PENDING
 2026-12-19,NFL,Chicago Bears @ Buffalo Bills,Pre,,50.0% / 50.0%,PASS,50.0,Buffalo Bills ML (-110),PENDING
 2026-12-19,NFL,Miami Dolphins @ Green Bay Packers,Pre,,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),PENDING
 2026-12-19,NFL,Indianapolis Colts @ Tennessee Titans,Pre,,50.0% / 50.0%,PASS,50.0,Tennessee Titans ML (-110),PENDING
@@ -82,7 +82,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NBA,Phoenix Suns @ Milwaukee Bucks,119-113,Q1: 24-24 | Q2: 36-21 | Q3: 29-32 | Q4: 30-36,50.0% / 50.0%,PASS,50.0,Milwaukee Bucks ML (-110),❌ LOST
 2026-12-19,NBA,Sacramento Kings @ New Orleans Pelicans,123-112,Q1: 31-24 | Q2: 28-33 | Q3: 30-26 | Q4: 34-29,50.0% / 50.0%,PASS,50.0,New Orleans Pelicans ML (-110),❌ LOST
 2026-12-19,NBA,Chicago Bulls @ San Antonio Spurs,111-107,Q1: 22-20 | Q2: 24-30 | Q3: 29-31 | Q4: 36-26,50.0% / 50.0%,PASS,50.0,San Antonio Spurs ML (-110),❌ LOST
-2026-12-19,NBA,Portland Trail Blazers @ Charlotte Hornets,26-20,Q1: 26-20,50.0% / 50.0%,PASS,50.0,Charlotte Hornets ML (-110),PENDING
+2026-12-19,NBA,Portland Trail Blazers @ Charlotte Hornets,43-48,Q1: 26-20 | Q2: 17-28,50.0% / 50.0%,PASS,50.0,Charlotte Hornets ML (-110),PENDING
 2026-12-19,NBA,Orlando Magic @ Atlanta Hawks,Pre,,50.0% / 50.0%,PASS,50.0,Atlanta Hawks ML (-110),PENDING
 2026-12-19,NBA,Chicago Bulls @ Dallas Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,Dallas Mavericks ML (-110),PENDING
 2026-12-19,NBA,Los Angeles Lakers @ Denver Nuggets,Pre,,50.0% / 50.0%,PASS,50.0,Denver Nuggets ML (-110),PENDING
@@ -491,27 +491,23 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NCAAB,Iona Gaels @ Saint Mary's Gaels,75-83,H1: 42-45 | H2: 33-38,50.0% / 50.0%,PASS,50.0,Saint Mary's Gaels ML (-110),✅ WON
 2026-12-19,NCAAB,San José State Spartans @ Stanford Cardinal,55-61,H1: 31-29 | H2: 24-32,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
 2026-12-19,NCAAB,Southern Jaguars @ Pacific Tigers,83-88,H1: 41-41 | H2: 42-47,50.0% / 50.0%,PASS,50.0,Pacific Tigers ML (-110),✅ WON
-2026-12-19,NCAAB,Gonzaga Bulldogs @ Michigan State Spartans,51-47,H1: 32-32 | H2: 17-15,50.0% / 50.0%,PASS,50.0,Michigan State Spartans ML (-110),PENDING
+2026-12-19,NCAAB,Gonzaga Bulldogs @ Michigan State Spartans,59-61,H1: 32-32 | H2: 27-29,50.0% / 50.0%,PASS,50.0,Michigan State Spartans ML (-110),PENDING
+2026-12-19,NCAAB,Arkansas Razorbacks @ Arizona Wildcats,23-27,H1: 23-27,50.0% / 50.0%,PASS,50.0,Arizona Wildcats ML (-110),PENDING
+2026-12-19,NCAAB,Nicholls Colonels @ Incarnate Word Cardinals,56-59,H1: 28-30 | H2: 28-29,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
+2026-12-19,NCAAB,Southeast Missouri State Redhawks @ Lipscomb Bisons,69-66,H1: 46-29 | H2: 23-37,50.0% / 50.0%,PASS,50.0,Lipscomb Bisons ML (-110),PENDING
+2026-12-19,NCAAB,Holy Cross Crusaders @ TCU Horned Frogs,67-87,H1: 30-42 | H2: 37-45,50.0% / 50.0%,PASS,50.0,TCU Horned Frogs ML (-110),PENDING
+2026-12-19,NCAAB,Wofford Terriers @ Samford Bulldogs,73-72,H1: 31-38 | H2: 42-34,50.0% / 50.0%,PASS,50.0,Samford Bulldogs ML (-110),PENDING
+2026-12-19,NCAAB,Stephen F. Austin Lumberjacks @ UT Rio Grande Valley Vaqueros,37-41,H1: 34-34 | H2: 3-7,50.0% / 50.0%,PASS,50.0,UT Rio Grande Valley Vaqueros ML (-110),PENDING
+2026-12-19,NCAAB,Old Dominion Monarchs @ South Alabama Jaguars,73-47,H1: 42-26 | H2: 31-21,50.0% / 50.0%,PASS,50.0,South Alabama Jaguars ML (-110),PENDING
+2026-12-19,NCAAB,Colorado Buffaloes @ Purdue Boilermakers,36-40,H1: 31-38 | H2: 5-2,50.0% / 50.0%,PASS,50.0,Purdue Boilermakers ML (-110),PENDING
+2026-12-19,NCAAB,North Florida Ospreys @ UT Arlington Mavericks,49-26,H1: 49-26,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
+2026-12-19,NCAAB,SE Louisiana Lions @ East Texas A&M Lions,54-31,H1: 54-31,50.0% / 50.0%,PASS,50.0,East Texas A&M Lions ML (-110),PENDING
+2026-12-19,NCAAB,San Francisco Dons @ George Washington Revolutionaries,24-31,H1: 24-31,50.0% / 50.0%,PASS,50.0,George Washington Revolutionaries ML (-110),PENDING
+2026-12-19,NCAAB,Dayton Flyers @ Liberty Flames,35-47,H1: 35-43 | H2: 0-4,50.0% / 50.0%,PASS,50.0,Liberty Flames ML (-110),PENDING
+2026-12-19,NCAAB,Xavier Musketeers @ Marquette Golden Eagles,10-20,H1: 10-20,50.0% / 50.0%,PASS,50.0,Marquette Golden Eagles ML (-110),PENDING
 2026-12-19,NCAAB,Quinnipiac Bobcats @ UCLA Bruins,46-114,H1: 20-54 | H2: 26-60,50.0% / 50.0%,PASS,50.0,UCLA Bruins ML (-110),✅ WON
-2026-12-19,NCAAB,Jacksonville Dolphins @ USC Trojans,52-97,H1: 23-45 | H2: 29-52,50.0% / 50.0%,PASS,50.0,USC Trojans ML (-110),✅ WON
-2026-12-19,NCAAB,McNeese Cowboys @ Northwestern State Demons,68-69,H1: 33-36 | H2: 35-33,50.0% / 50.0%,PASS,50.0,Northwestern State Demons ML (-110),PENDING
-2026-12-19,NCAAB,Lamar Cardinals @ Texas A&M-Corpus Christi Islanders,65-72,H1: 34-54 | H2: 31-18,50.0% / 50.0%,PASS,50.0,Texas A&M-Corpus Christi Islanders ML (-110),PENDING
-2026-12-19,NCAAB,Morehead State Eagles @ UNC Asheville Bulldogs,81-54,H1: 41-29 | H2: 40-25,50.0% / 50.0%,PASS,50.0,UNC Asheville Bulldogs ML (-110),PENDING
-2026-12-19,NCAAB,Virginia Tech Hokies @ UCF Knights,69-68,H1: 29-29 | H2: 40-39,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),❌ LOST
-2026-12-19,NCAAB,Sacramento State Hornets @ Fresno State Bulldogs,88-68,H1: 40-40 | H2: 48-28,50.0% / 50.0%,PASS,50.0,Fresno State Bulldogs ML (-110),❌ LOST
-2026-12-19,NCAAB,Coastal Carolina Chanticleers @ Troy Trojans,86-71,H1: 33-40 | H2: 53-31,50.0% / 50.0%,PASS,50.0,Troy Trojans ML (-110),PENDING
-2026-12-19,NCAAB,Nicholls Colonels @ Incarnate Word Cardinals,41-50,H1: 28-30 | H2: 13-20,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
-2026-12-19,NCAAB,Southeast Missouri State Redhawks @ Lipscomb Bisons,61-44,H1: 46-29 | H2: 15-15,50.0% / 50.0%,PASS,50.0,Lipscomb Bisons ML (-110),PENDING
-2026-12-19,NCAAB,Holy Cross Crusaders @ TCU Horned Frogs,48-68,H1: 30-42 | H2: 18-26,50.0% / 50.0%,PASS,50.0,TCU Horned Frogs ML (-110),PENDING
-2026-12-19,NCAAB,Wofford Terriers @ Samford Bulldogs,55-56,H1: 31-38 | H2: 22-18,50.0% / 50.0%,PASS,50.0,Samford Bulldogs ML (-110),PENDING
-2026-12-19,NCAAB,Stephen F. Austin Lumberjacks @ UT Rio Grande Valley Vaqueros,34-34,H1: 34-34,50.0% / 50.0%,PASS,50.0,UT Rio Grande Valley Vaqueros ML (-110),PENDING
-2026-12-19,NCAAB,Old Dominion Monarchs @ South Alabama Jaguars,48-31,H1: 42-26 | H2: 6-5,50.0% / 50.0%,PASS,50.0,South Alabama Jaguars ML (-110),PENDING
-2026-12-19,NCAAB,Colorado Buffaloes @ Purdue Boilermakers,31-36,H1: 31-36,50.0% / 50.0%,PASS,50.0,Purdue Boilermakers ML (-110),PENDING
-2026-12-19,NCAAB,North Florida Ospreys @ UT Arlington Mavericks,37-16,H1: 37-16,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
-2026-12-19,NCAAB,SE Louisiana Lions @ East Texas A&M Lions,38-18,H1: 38-18,50.0% / 50.0%,PASS,50.0,East Texas A&M Lions ML (-110),PENDING
-2026-12-19,NCAAB,San Francisco Dons @ George Washington Revolutionaries,20-21,H1: 20-21,50.0% / 50.0%,PASS,50.0,George Washington Revolutionaries ML (-110),PENDING
-2026-12-19,NCAAB,Dayton Flyers @ Liberty Flames,29-36,H1: 29-36,50.0% / 50.0%,PASS,50.0,Liberty Flames ML (-110),PENDING
 2026-12-19,NCAAB,Kansas Jayhawks @ Ohio State Buckeyes,90-82,H1: 40-34 | H2: 50-48,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),❌ LOST
+2026-12-19,NCAAB,Jacksonville Dolphins @ USC Trojans,52-97,H1: 23-45 | H2: 29-52,50.0% / 50.0%,PASS,50.0,USC Trojans ML (-110),✅ WON
 2026-12-19,NCAAB,West Virginia Mountaineers @ Wake Forest Demon Deacons,83-69,H1: 40-38 | H2: 43-31,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),❌ LOST
 2026-12-19,NCAAB,Seton Hall Pirates @ Georgetown Hoyas,69-66,H1: 27-36 | H2: 42-30,50.0% / 50.0%,PASS,50.0,Georgetown Hoyas ML (-110),❌ LOST
 2026-12-19,NCAAB,Chicago State Cougars @ South Dakota Coyotes,53-71,H1: 19-34 | H2: 34-37,50.0% / 50.0%,PASS,50.0,South Dakota Coyotes ML (-110),✅ WON
@@ -562,10 +558,14 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NCAAB,App State Mountaineers @ Louisiana Tech Bulldogs,51-47,H1: 21-27 | H2: 30-20,50.0% / 50.0%,PASS,50.0,Louisiana Tech Bulldogs ML (-110),❌ LOST
 2026-12-19,NCAAB,Western Carolina Catamounts @ Furman Paladins,60-78,H1: 31-45 | H2: 29-33,50.0% / 50.0%,PASS,50.0,Furman Paladins ML (-110),✅ WON
 2026-12-19,NCAAB,UNC Greensboro Spartans @ East Tennessee State Buccaneers,67-73,H1: 26-35 | H2: 41-38,50.0% / 50.0%,PASS,50.0,East Tennessee State Buccaneers ML (-110),✅ WON
+2026-12-19,NCAAB,McNeese Cowboys @ Northwestern State Demons,73-70,H1: 33-36 | H2: 40-34,50.0% / 50.0%,PASS,50.0,Northwestern State Demons ML (-110),❌ LOST
+2026-12-19,NCAAB,Lamar Cardinals @ Texas A&M-Corpus Christi Islanders,74-82,H1: 34-54 | H2: 40-28,50.0% / 50.0%,PASS,50.0,Texas A&M-Corpus Christi Islanders ML (-110),✅ WON
 2026-12-19,NCAAB,LSU New Orleans Privateers @ Houston Christian Huskies,67-91,H1: 22-53 | H2: 45-38,50.0% / 50.0%,PASS,50.0,Houston Christian Huskies ML (-110),✅ WON
+2026-12-19,NCAAB,Morehead State Eagles @ UNC Asheville Bulldogs,93-63,H1: 41-29 | H2: 52-34,50.0% / 50.0%,PASS,50.0,UNC Asheville Bulldogs ML (-110),❌ LOST
 2026-12-19,NCAAB,Alabama A&M Bulldogs @ Tennessee State Tigers,63-81,H1: 26-41 | H2: 37-40,50.0% / 50.0%,PASS,50.0,Tennessee State Tigers ML (-110),✅ WON
-2026-12-19,NCAAB,Arkansas Razorbacks @ Arizona Wildcats,2-0,H1: 2-0,50.0% / 50.0%,PASS,50.0,Arizona Wildcats ML (-110),PENDING
-2026-12-19,NCAAB,Xavier Musketeers @ Marquette Golden Eagles,0-2,H1: 0-2,50.0% / 50.0%,PASS,50.0,Marquette Golden Eagles ML (-110),PENDING
+2026-12-19,NCAAB,Virginia Tech Hokies @ UCF Knights,69-68,H1: 29-29 | H2: 40-39,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),❌ LOST
+2026-12-19,NCAAB,Sacramento State Hornets @ Fresno State Bulldogs,88-68,H1: 40-40 | H2: 48-28,50.0% / 50.0%,PASS,50.0,Fresno State Bulldogs ML (-110),❌ LOST
+2026-12-19,NCAAB,Coastal Carolina Chanticleers @ Troy Trojans,86-71,H1: 33-40 | H2: 53-31,50.0% / 50.0%,PASS,50.0,Troy Trojans ML (-110),❌ LOST
 2026-12-19,NCAAB,NC State Wolfpack @ Ole Miss Rebels,Pre,,50.0% / 50.0%,PASS,50.0,Ole Miss Rebels ML (-110),PENDING
 2026-12-19,NCAAB,Sam Houston Bearkats @ Utah Utes,Pre,,50.0% / 50.0%,PASS,50.0,Utah Utes ML (-110),PENDING
 2026-12-19,NCAAB,Montreat Cavaliers @ Elon Phoenix,Pre,,50.0% / 50.0%,PASS,50.0,Elon Phoenix ML (-110),PENDING
