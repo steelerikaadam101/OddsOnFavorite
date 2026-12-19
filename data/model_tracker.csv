@@ -159,8 +159,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NHL,Anaheim Ducks @ Minnesota Wild,2-3,P1: 2-1 | P2: 0-1 | P3: 0-1,50.0% / 50.0%,PASS,50.0,Minnesota Wild ML (-110),✅ WON
 2026-12-19,NHL,Carolina Hurricanes @ Colorado Avalanche,4-3,P1: 0-0 | P2: 1-2 | P3: 2-1 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),❌ LOST
 2026-12-19,NHL,New York Islanders @ Vegas Golden Knights,3-2,P1: 1-0 | P2: 0-0 | P3: 1-2 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Vegas Golden Knights ML (-110),❌ LOST
-2026-12-19,NHL,Boston Bruins @ New Jersey Devils,2-4,P1: 1-2 | P2: 0-2 | P3: 1-0,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),PENDING
-2026-12-19,NHL,Calgary Flames @ Florida Panthers,1-4,P1: 0-3 | P2: 1-1,50.0% / 50.0%,PASS,50.0,Florida Panthers ML (-110),PENDING
+2026-12-19,NHL,Boston Bruins @ New Jersey Devils,2-5,P1: 1-2 | P2: 0-2 | P3: 1-1,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),✅ WON
+2026-12-19,NHL,Calgary Flames @ Florida Panthers,1-4,P1: 0-3 | P2: 1-1 | P3: 0-0,50.0% / 50.0%,PASS,50.0,Florida Panthers ML (-110),PENDING
 2026-12-19,NHL,Utah Mammoth @ Edmonton Oilers,Pre,,50.0% / 50.0%,PASS,50.0,Edmonton Oilers ML (-110),PENDING
 2026-12-19,NHL,Tampa Bay Lightning @ Toronto Maple Leafs,Pre,,50.0% / 50.0%,PASS,50.0,Toronto Maple Leafs ML (-110),PENDING
 2026-12-19,NHL,St. Louis Blues @ Washington Capitals,Pre,,50.0% / 50.0%,PASS,50.0,Washington Capitals ML (-110),PENDING
@@ -491,46 +491,46 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NCAAB,Iona Gaels @ Saint Mary's Gaels,75-83,H1: 42-45 | H2: 33-38,50.0% / 50.0%,PASS,50.0,Saint Mary's Gaels ML (-110),✅ WON
 2026-12-19,NCAAB,San José State Spartans @ Stanford Cardinal,55-61,H1: 31-29 | H2: 24-32,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
 2026-12-19,NCAAB,Southern Jaguars @ Pacific Tigers,83-88,H1: 41-41 | H2: 42-47,50.0% / 50.0%,PASS,50.0,Pacific Tigers ML (-110),✅ WON
-2026-12-19,NCAAB,Franklin Pierce Ravens @ Delaware State Hornets,60-72,H1: 29-46 | H2: 31-23,50.0% / 50.0%,PASS,50.0,Delaware State Hornets ML (-110),PENDING
-2026-12-19,NCAAB,Murray State Racers @ Indiana State Sycamores,73-54,H1: 50-30 | H2: 23-22,50.0% / 50.0%,PASS,50.0,Indiana State Sycamores ML (-110),PENDING
-2026-12-19,NCAAB,Monmouth Hawks @ Pennsylvania Quakers,46-54,H1: 29-31 | H2: 17-23,50.0% / 50.0%,PASS,50.0,Pennsylvania Quakers ML (-110),PENDING
-2026-12-19,NCAAB,Rhode Island Rams @ Northeastern Huskies,66-57,H1: 36-32 | H2: 30-25,50.0% / 50.0%,PASS,50.0,Northeastern Huskies ML (-110),PENDING
-2026-12-19,NCAAB,South Carolina Gamecocks @ Maryland Terrapins,64-53,H1: 34-29 | H2: 30-24,50.0% / 50.0%,PASS,50.0,Maryland Terrapins ML (-110),PENDING
-2026-12-19,NCAAB,Tennessee Tech Golden Eagles @ The Citadel Bulldogs,83-48,H1: 55-32 | H2: 28-16,50.0% / 50.0%,PASS,50.0,The Citadel Bulldogs ML (-110),PENDING
-2026-12-19,NCAAB,Stonehill Skyhawks @ Massachusetts Minutemen,48-65,H1: 26-36 | H2: 22-29,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),PENDING
-2026-12-19,NCAAB,Ball State Cardinals @ Miami (OH) RedHawks,37-67,H1: 21-46 | H2: 16-21,50.0% / 50.0%,PASS,50.0,Miami (OH) RedHawks ML (-110),PENDING
-2026-12-19,NCAAB,Eastern Michigan Eagles @ Louisville Cardinals,29-34,H1: 29-34,50.0% / 50.0%,PASS,50.0,Louisville Cardinals ML (-110),PENDING
-2026-12-19,NCAAB,Kuyper Cougars @ Purdue Fort Wayne Mastodons,8-56,H1: 8-56,50.0% / 50.0%,PASS,50.0,Purdue Fort Wayne Mastodons ML (-110),PENDING
-2026-12-19,NCAAB,Wright State Raiders @ Temple Owls,27-30,H1: 25-30,50.0% / 50.0%,PASS,50.0,Temple Owls ML (-110),PENDING
-2026-12-19,NCAAB,Maryland Eastern Shore Hawks @ Hampton Pirates,18-16,H1: 18-18,50.0% / 50.0%,PASS,50.0,Hampton Pirates ML (-110),PENDING
-2026-12-19,NCAAB,Tarleton State Texans @ Florida Gulf Coast Eagles,33-42,H1: 30-42,50.0% / 50.0%,PASS,50.0,Florida Gulf Coast Eagles ML (-110),PENDING
-2026-12-19,NCAAB,Radford Highlanders @ UNC Wilmington Seahawks,16-36,H1: 16-36,50.0% / 50.0%,PASS,50.0,UNC Wilmington Seahawks ML (-110),PENDING
-2026-12-19,NCAAB,Presbyterian Blue Hose @ Navy Midshipmen,24-25,H1: 23-25,50.0% / 50.0%,PASS,50.0,Navy Midshipmen ML (-110),PENDING
-2026-12-19,NCAAB,Coppin State Eagles @ Saint Joseph's Hawks,26-17,H1: 26-17,50.0% / 50.0%,PASS,50.0,Saint Joseph's Hawks ML (-110),PENDING
-2026-12-19,NCAAB,Kennesaw State Owls @ South Florida Bulls,28-39,H1: 28-38,50.0% / 50.0%,PASS,50.0,South Florida Bulls ML (-110),PENDING
-2026-12-19,NCAAB,Abilene Christian Wildcats @ Stetson Hatters,33-29,H1: 33-29,50.0% / 50.0%,PASS,50.0,Stetson Hatters ML (-110),PENDING
-2026-12-19,NCAAB,West Florida Argonauts @ West Georgia Wolves,19-35,H1: 18-35,50.0% / 50.0%,PASS,50.0,West Georgia Wolves ML (-110),PENDING
-2026-12-19,NCAAB,Mercer Bears @ Chattanooga Mocs,36-31,H1: 36-31,50.0% / 50.0%,PASS,50.0,Chattanooga Mocs ML (-110),PENDING
-2026-12-19,NCAAB,Buffalo Bulls @ Ohio Bobcats,24-27,H1: 24-26,50.0% / 50.0%,PASS,50.0,Ohio Bobcats ML (-110),PENDING
-2026-12-19,NCAAB,Bowling Green Falcons @ Akron Zips,27-39,H1: 27-39,50.0% / 50.0%,PASS,50.0,Akron Zips ML (-110),PENDING
-2026-12-19,NCAAB,Texas Southern Tigers @ Texas State Bobcats,2-7,H1: 2-7,50.0% / 50.0%,PASS,50.0,Texas State Bobcats ML (-110),PENDING
-2026-12-19,NCAAB,Lafayette Leopards @ Penn State Nittany Lions,7-10,H1: 7-10,50.0% / 50.0%,PASS,50.0,Penn State Nittany Lions ML (-110),PENDING
+2026-12-19,NCAAB,Murray State Racers @ Indiana State Sycamores,90-70,H1: 50-30 | H2: 40-40,50.0% / 50.0%,PASS,50.0,Indiana State Sycamores ML (-110),PENDING
+2026-12-19,NCAAB,Monmouth Hawks @ Pennsylvania Quakers,59-73,H1: 29-31 | H2: 30-42,50.0% / 50.0%,PASS,50.0,Pennsylvania Quakers ML (-110),✅ WON
+2026-12-19,NCAAB,Rhode Island Rams @ Northeastern Huskies,84-70,H1: 36-32 | H2: 48-38,50.0% / 50.0%,PASS,50.0,Northeastern Huskies ML (-110),PENDING
+2026-12-19,NCAAB,South Carolina Gamecocks @ Maryland Terrapins,75-65,H1: 34-29 | H2: 41-36,50.0% / 50.0%,PASS,50.0,Maryland Terrapins ML (-110),PENDING
+2026-12-19,NCAAB,Tennessee Tech Golden Eagles @ The Citadel Bulldogs,109-57,H1: 55-32 | H2: 54-25,50.0% / 50.0%,PASS,50.0,The Citadel Bulldogs ML (-110),❌ LOST
+2026-12-19,NCAAB,Ball State Cardinals @ Miami (OH) RedHawks,54-85,H1: 21-46 | H2: 33-39,50.0% / 50.0%,PASS,50.0,Miami (OH) RedHawks ML (-110),✅ WON
+2026-12-19,NCAAB,Eastern Michigan Eagles @ Louisville Cardinals,36-45,H1: 29-34 | H2: 7-11,50.0% / 50.0%,PASS,50.0,Louisville Cardinals ML (-110),PENDING
+2026-12-19,NCAAB,Kuyper Cougars @ Purdue Fort Wayne Mastodons,19-65,H1: 16-61 | H2: 3-4,50.0% / 50.0%,PASS,50.0,Purdue Fort Wayne Mastodons ML (-110),PENDING
+2026-12-19,NCAAB,Wright State Raiders @ Temple Owls,34-41,H1: 33-38 | H2: 1-3,50.0% / 50.0%,PASS,50.0,Temple Owls ML (-110),PENDING
+2026-12-19,NCAAB,Maryland Eastern Shore Hawks @ Hampton Pirates,23-25,H1: 23-23 | H2: 0-2,50.0% / 50.0%,PASS,50.0,Hampton Pirates ML (-110),PENDING
+2026-12-19,NCAAB,Tarleton State Texans @ Florida Gulf Coast Eagles,37-45,H1: 37-45,50.0% / 50.0%,PASS,50.0,Florida Gulf Coast Eagles ML (-110),PENDING
+2026-12-19,NCAAB,Radford Highlanders @ UNC Wilmington Seahawks,27-43,H1: 27-43,50.0% / 50.0%,PASS,50.0,UNC Wilmington Seahawks ML (-110),PENDING
+2026-12-19,NCAAB,Presbyterian Blue Hose @ Navy Midshipmen,24-26,H1: 24-26 | H2: 0-0,50.0% / 50.0%,PASS,50.0,Navy Midshipmen ML (-110),PENDING
+2026-12-19,NCAAB,Coppin State Eagles @ Saint Joseph's Hawks,28-28,H1: 28-28,50.0% / 50.0%,PASS,50.0,Saint Joseph's Hawks ML (-110),PENDING
+2026-12-19,NCAAB,Kennesaw State Owls @ South Florida Bulls,41-43,H1: 41-43,50.0% / 50.0%,PASS,50.0,South Florida Bulls ML (-110),PENDING
+2026-12-19,NCAAB,Abilene Christian Wildcats @ Stetson Hatters,45-40,H1: 40-40 | H2: 5-0,50.0% / 50.0%,PASS,50.0,Stetson Hatters ML (-110),PENDING
+2026-12-19,NCAAB,West Florida Argonauts @ West Georgia Wolves,32-39,H1: 32-39,50.0% / 50.0%,PASS,50.0,West Georgia Wolves ML (-110),PENDING
+2026-12-19,NCAAB,Mercer Bears @ Chattanooga Mocs,40-35,H1: 40-35,50.0% / 50.0%,PASS,50.0,Chattanooga Mocs ML (-110),PENDING
+2026-12-19,NCAAB,Buffalo Bulls @ Ohio Bobcats,33-37,H1: 33-37,50.0% / 50.0%,PASS,50.0,Ohio Bobcats ML (-110),PENDING
+2026-12-19,NCAAB,Bowling Green Falcons @ Akron Zips,35-45,H1: 35-43 | H2: 0-2,50.0% / 50.0%,PASS,50.0,Akron Zips ML (-110),PENDING
+2026-12-19,NCAAB,Texas Southern Tigers @ Texas State Bobcats,12-36,H1: 12-34,50.0% / 50.0%,PASS,50.0,Texas State Bobcats ML (-110),PENDING
+2026-12-19,NCAAB,Lafayette Leopards @ Penn State Nittany Lions,15-31,H1: 15-31,50.0% / 50.0%,PASS,50.0,Penn State Nittany Lions ML (-110),PENDING
+2026-12-19,NCAAB,Kentucky Wildcats @ North Carolina Tar Heels,10-14,H1: 10-14,50.0% / 50.0%,PASS,50.0,North Carolina Tar Heels ML (-110),PENDING
 2026-12-19,NCAAB,Kansas Jayhawks @ Ohio State Buckeyes,90-82,H1: 40-34 | H2: 50-48,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),❌ LOST
 2026-12-19,NCAAB,Seton Hall Pirates @ Georgetown Hoyas,69-66,H1: 27-36 | H2: 42-30,50.0% / 50.0%,PASS,50.0,Georgetown Hoyas ML (-110),❌ LOST
 2026-12-19,NCAAB,Chicago State Cougars @ South Dakota Coyotes,53-71,H1: 19-34 | H2: 34-37,50.0% / 50.0%,PASS,50.0,South Dakota Coyotes ML (-110),✅ WON
 2026-12-19,NCAAB,Mercyhurst Lakers @ St. Bonaventure Bonnies,67-64,H1: 29-34 | H2: 38-30,50.0% / 50.0%,PASS,50.0,St. Bonaventure Bonnies ML (-110),❌ LOST
 2026-12-19,NCAAB,Providence Friars @ Syracuse Orange,60-80,H1: 22-38 | H2: 38-42,50.0% / 50.0%,PASS,50.0,Syracuse Orange ML (-110),✅ WON
-2026-12-19,NCAAB,Kentucky Wildcats @ North Carolina Tar Heels,Pre,,50.0% / 50.0%,PASS,50.0,North Carolina Tar Heels ML (-110),PENDING
-2026-12-19,NCAAB,Champion Christian Tigers @ UT Martin Skyhawks,Pre,,50.0% / 50.0%,PASS,50.0,UT Martin Skyhawks ML (-110),PENDING
-2026-12-19,NCAAB,Morgan State Bears @ Longwood Lancers,Pre,,50.0% / 50.0%,PASS,50.0,Longwood Lancers ML (-110),PENDING
-2026-12-19,NCAAB,Rice Owls @ Denver Pioneers,Pre,,50.0% / 50.0%,PASS,50.0,Denver Pioneers ML (-110),PENDING
+2026-12-19,NCAAB,Franklin Pierce Ravens @ Delaware State Hornets,68-77,H1: 29-46 | H2: 39-31,50.0% / 50.0%,PASS,50.0,Delaware State Hornets ML (-110),✅ WON
+2026-12-19,NCAAB,Stonehill Skyhawks @ Massachusetts Minutemen,57-69,H1: 26-36 | H2: 31-33,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),✅ WON
+2026-12-19,NCAAB,Champion Christian Tigers @ UT Martin Skyhawks,0-2,H1: 0-2,50.0% / 50.0%,PASS,50.0,UT Martin Skyhawks ML (-110),PENDING
+2026-12-19,NCAAB,Morgan State Bears @ Longwood Lancers,0-2,H1: 0-0,50.0% / 50.0%,PASS,50.0,Longwood Lancers ML (-110),PENDING
+2026-12-19,NCAAB,Rice Owls @ Denver Pioneers,0-2,H1: 0-2,50.0% / 50.0%,PASS,50.0,Denver Pioneers ML (-110),PENDING
 2026-12-19,NCAAB,Lindenwood Lions @ Kansas City Roos,Pre,,50.0% / 50.0%,PASS,50.0,Kansas City Roos ML (-110),PENDING
-2026-12-19,NCAAB,Eastern Illinois Panthers @ Northern Illinois Huskies,Pre,,50.0% / 50.0%,PASS,50.0,Northern Illinois Huskies ML (-110),PENDING
-2026-12-19,NCAAB,VCU Rams @ Mississippi State Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Mississippi State Bulldogs ML (-110),PENDING
-2026-12-19,NCAAB,Bellarmine Knights @ Austin Peay Governors,Pre,,50.0% / 50.0%,PASS,50.0,Austin Peay Governors ML (-110),PENDING
-2026-12-19,NCAAB,James Madison Dukes @ Southern Miss Golden Eagles,Pre,,50.0% / 50.0%,PASS,50.0,Southern Miss Golden Eagles ML (-110),PENDING
-2026-12-19,NCAAB,Georgia Southern Eagles @ Arkansas State Red Wolves,Pre,,50.0% / 50.0%,PASS,50.0,Arkansas State Red Wolves ML (-110),PENDING
-2026-12-19,NCAAB,Butler Bulldogs @ Georgia Tech Yellow Jackets,Pre,,50.0% / 50.0%,PASS,50.0,Georgia Tech Yellow Jackets ML (-110),PENDING
+2026-12-19,NCAAB,Eastern Illinois Panthers @ Northern Illinois Huskies,2-2,H1: 2-2,50.0% / 50.0%,PASS,50.0,Northern Illinois Huskies ML (-110),PENDING
+2026-12-19,NCAAB,VCU Rams @ Mississippi State Bulldogs,2-6,H1: 2-6,50.0% / 50.0%,PASS,50.0,Mississippi State Bulldogs ML (-110),PENDING
+2026-12-19,NCAAB,Bellarmine Knights @ Austin Peay Governors,3-0,H1: 3-0,50.0% / 50.0%,PASS,50.0,Austin Peay Governors ML (-110),PENDING
+2026-12-19,NCAAB,James Madison Dukes @ Southern Miss Golden Eagles,2-5,H1: 2-2,50.0% / 50.0%,PASS,50.0,Southern Miss Golden Eagles ML (-110),PENDING
+2026-12-19,NCAAB,Georgia Southern Eagles @ Arkansas State Red Wolves,3-5,H1: 3-5,50.0% / 50.0%,PASS,50.0,Arkansas State Red Wolves ML (-110),PENDING
+2026-12-19,NCAAB,Georgia Tech Yellow Jackets @ Butler Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Butler Bulldogs ML (-110),PENDING
 2026-12-19,NCAAB,Alabama A&M Bulldogs @ Tennessee State Tigers,Pre,,50.0% / 50.0%,PASS,50.0,Tennessee State Tigers ML (-110),PENDING
 2026-12-19,NCAAB,Towson Tigers @ George Mason Patriots,Pre,,50.0% / 50.0%,PASS,50.0,George Mason Patriots ML (-110),PENDING
 2026-12-19,NCAAB,SMU Mustangs @ UNLV Rebels,Pre,,50.0% / 50.0%,PASS,50.0,UNLV Rebels ML (-110),PENDING
