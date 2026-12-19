@@ -159,7 +159,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NHL,Anaheim Ducks @ Minnesota Wild,2-3,P1: 2-1 | P2: 0-1 | P3: 0-1,50.0% / 50.0%,PASS,50.0,Minnesota Wild ML (-110),✅ WON
 2026-12-19,NHL,Carolina Hurricanes @ Colorado Avalanche,4-3,P1: 0-0 | P2: 1-2 | P3: 2-1 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),❌ LOST
 2026-12-19,NHL,New York Islanders @ Vegas Golden Knights,3-2,P1: 1-0 | P2: 0-0 | P3: 1-2 | OT1: 1-0,50.0% / 50.0%,PASS,50.0,Vegas Golden Knights ML (-110),❌ LOST
-2026-12-19,NHL,Boston Bruins @ New Jersey Devils,Pre,,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),PENDING
+2026-12-19,NHL,Boston Bruins @ New Jersey Devils,1-0,P1: 1-0,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),PENDING
 2026-12-19,NHL,Calgary Flames @ Florida Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Florida Panthers ML (-110),PENDING
 2026-12-19,NHL,Utah Mammoth @ Edmonton Oilers,Pre,,50.0% / 50.0%,PASS,50.0,Edmonton Oilers ML (-110),PENDING
 2026-12-19,NHL,Tampa Bay Lightning @ Toronto Maple Leafs,Pre,,50.0% / 50.0%,PASS,50.0,Toronto Maple Leafs ML (-110),PENDING
@@ -491,11 +491,11 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-19,NCAAB,Iona Gaels @ Saint Mary's Gaels,75-83,H1: 42-45 | H2: 33-38,50.0% / 50.0%,PASS,50.0,Saint Mary's Gaels ML (-110),✅ WON
 2026-12-19,NCAAB,San José State Spartans @ Stanford Cardinal,55-61,H1: 31-29 | H2: 24-32,50.0% / 50.0%,PASS,50.0,Stanford Cardinal ML (-110),✅ WON
 2026-12-19,NCAAB,Southern Jaguars @ Pacific Tigers,83-88,H1: 41-41 | H2: 42-47,50.0% / 50.0%,PASS,50.0,Pacific Tigers ML (-110),✅ WON
-2026-12-19,NCAAB,Kansas Jayhawks @ Ohio State Buckeyes,Pre,,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),PENDING
-2026-12-19,NCAAB,Seton Hall Pirates @ Georgetown Hoyas,Pre,,50.0% / 50.0%,PASS,50.0,Georgetown Hoyas ML (-110),PENDING
-2026-12-19,NCAAB,Chicago State Cougars @ South Dakota Coyotes,Pre,,50.0% / 50.0%,PASS,50.0,South Dakota Coyotes ML (-110),PENDING
-2026-12-19,NCAAB,Mercyhurst Lakers @ St. Bonaventure Bonnies,Pre,,50.0% / 50.0%,PASS,50.0,St. Bonaventure Bonnies ML (-110),PENDING
-2026-12-19,NCAAB,Providence Friars @ Syracuse Orange,Pre,,50.0% / 50.0%,PASS,50.0,Syracuse Orange ML (-110),PENDING
+2026-12-19,NCAAB,Seton Hall Pirates @ Georgetown Hoyas,11-13,H1: 11-13,50.0% / 50.0%,PASS,50.0,Georgetown Hoyas ML (-110),PENDING
+2026-12-19,NCAAB,Chicago State Cougars @ South Dakota Coyotes,3-12,H1: 3-12,50.0% / 50.0%,PASS,50.0,South Dakota Coyotes ML (-110),PENDING
+2026-12-19,NCAAB,Mercyhurst Lakers @ St. Bonaventure Bonnies,12-11,H1: 12-11,50.0% / 50.0%,PASS,50.0,St. Bonaventure Bonnies ML (-110),PENDING
+2026-12-19,NCAAB,Providence Friars @ Syracuse Orange,5-10,H1: 5-10,50.0% / 50.0%,PASS,50.0,Syracuse Orange ML (-110),PENDING
+2026-12-19,NCAAB,Kansas Jayhawks @ Ohio State Buckeyes,11-10,H1: 11-10,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),PENDING
 2026-12-19,NCAAB,Franklin Pierce Ravens @ Delaware State Hornets,Pre,,50.0% / 50.0%,PASS,50.0,Delaware State Hornets ML (-110),PENDING
 2026-12-19,NCAAB,Murray State Racers @ Indiana State Sycamores,Pre,,50.0% / 50.0%,PASS,50.0,Indiana State Sycamores ML (-110),PENDING
 2026-12-19,NCAAB,Monmouth Hawks @ Pennsylvania Quakers,Pre,,50.0% / 50.0%,PASS,50.0,Pennsylvania Quakers ML (-110),PENDING
