@@ -17,13 +17,13 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NFL,Seattle Seahawks @ Philadelphia Eagles,25-17,Q1: 3-3 | Q2: 3-7 | Q3: 9-7 | Q4: 10-0,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),❌ LOST
 2026-12-20,NFL,Chicago Bears @ Buffalo Bills,28-34,Q1: 14-6 | Q2: 0-3 | Q3: 0-8 | Q4: 14-17,50.0% / 50.0%,PASS,50.0,Buffalo Bills ML (-110),✅ WON
 2026-12-20,NFL,Miami Dolphins @ Green Bay Packers,Pre,,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),PENDING
-2026-12-20,NFL,Indianapolis Colts @ Tennessee Titans,Pre,,50.0% / 50.0%,PASS,50.0,Tennessee Titans ML (-110),PENDING
-2026-12-20,NFL,Cleveland Browns @ New York Giants,Pre,,50.0% / 50.0%,PASS,50.0,New York Giants ML (-110),PENDING
-2026-12-20,NFL,Baltimore Ravens @ Pittsburgh Steelers,Pre,,50.0% / 50.0%,PASS,50.0,Pittsburgh Steelers ML (-110),PENDING
-2026-12-20,NFL,New Orleans Saints @ Tampa Bay Buccaneers,Pre,,50.0% / 50.0%,PASS,50.0,Tampa Bay Buccaneers ML (-110),PENDING
+2026-12-20,NFL,Indianapolis Colts @ Tennessee Titans,0-0,Q1: 0-0,50.0% / 50.0%,PASS,50.0,Tennessee Titans ML (-110),PENDING
+2026-12-20,NFL,Cleveland Browns @ New York Giants,0-0,Q1: 0-0,50.0% / 50.0%,PASS,50.0,New York Giants ML (-110),PENDING
+2026-12-20,NFL,Baltimore Ravens @ Pittsburgh Steelers,0-0,,50.0% / 50.0%,PASS,50.0,Pittsburgh Steelers ML (-110),PENDING
+2026-12-20,NFL,New Orleans Saints @ Tampa Bay Buccaneers,0-0,,50.0% / 50.0%,PASS,50.0,Tampa Bay Buccaneers ML (-110),PENDING
 2026-12-20,NFL,Atlanta Falcons @ Washington Commanders,Pre,,50.0% / 50.0%,PASS,50.0,Washington Commanders ML (-110),PENDING
-2026-12-20,NFL,Cincinnati Bengals @ Carolina Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Carolina Panthers ML (-110),PENDING
-2026-12-20,NFL,Jacksonville Jaguars @ Houston Texans,Pre,,50.0% / 50.0%,PASS,50.0,Houston Texans ML (-110),PENDING
+2026-12-20,NFL,Cincinnati Bengals @ Carolina Panthers,0-0,,50.0% / 50.0%,PASS,50.0,Carolina Panthers ML (-110),PENDING
+2026-12-20,NFL,Jacksonville Jaguars @ Houston Texans,0-0,Q1: 0-0,50.0% / 50.0%,PASS,50.0,Houston Texans ML (-110),PENDING
 2026-12-20,NFL,New York Jets @ Arizona Cardinals,Pre,,50.0% / 50.0%,PASS,50.0,Arizona Cardinals ML (-110),PENDING
 2026-12-20,NFL,Denver Broncos @ Las Vegas Raiders,Pre,,50.0% / 50.0%,PASS,50.0,Las Vegas Raiders ML (-110),PENDING
 2026-12-20,NFL,Dallas Cowboys @ Los Angeles Rams,Pre,,50.0% / 50.0%,PASS,50.0,Los Angeles Rams ML (-110),PENDING
@@ -473,15 +473,15 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NCAAB,Cal State Bakersfield Roadrunners @ Loyola Marymount Lions,73-59,H1: 41-27 | H2: 32-32,50.0% / 50.0%,PASS,50.0,Loyola Marymount Lions ML (-110),❌ LOST
 2026-12-20,NCAAB,La Sierra Golden Eagles @ Cal State Northridge Matadors,65-123,H1: 31-65 | H2: 34-58,50.0% / 50.0%,PASS,50.0,Cal State Northridge Matadors ML (-110),✅ WON
 2026-12-20,NCAAB,Baylor Bears @ Washington Huskies,79-70,H1: 28-29 | H2: 51-41,50.0% / 50.0%,PASS,50.0,Washington Huskies ML (-110),❌ LOST
-2026-12-20,NCAAB,Central Penn Knights @ Mount St. Mary's Mountaineers,5-26,H1: 5-26,50.0% / 50.0%,PASS,50.0,Mount St. Mary's Mountaineers ML (-110),PENDING
-2026-12-20,NCAAB,Siena Saints @ Colgate Raiders,19-28,H1: 19-28,50.0% / 50.0%,PASS,50.0,Colgate Raiders ML (-110),PENDING
-2026-12-20,NCAAB,Army Black Knights @ Rutgers Scarlet Knights,12-22,H1: 12-22,50.0% / 50.0%,PASS,50.0,Rutgers Scarlet Knights ML (-110),PENDING
-2026-12-20,NCAAB,New Haven Chargers @ Boston College Eagles,8-19,H1: 8-19,50.0% / 50.0%,PASS,50.0,Boston College Eagles ML (-110),PENDING
-2026-12-20,NCAAB,Houston Cougars @ Florida State Seminoles,Pre,,50.0% / 50.0%,PASS,50.0,Florida State Seminoles ML (-110),PENDING
-2026-12-20,NCAAB,Boston University Terriers @ UMass Lowell River Hawks,Pre,,50.0% / 50.0%,PASS,50.0,UMass Lowell River Hawks ML (-110),PENDING
+2026-12-20,NCAAB,Central Penn Knights @ Mount St. Mary's Mountaineers,18-61,H1: 18-61,50.0% / 50.0%,PASS,50.0,Mount St. Mary's Mountaineers ML (-110),PENDING
+2026-12-20,NCAAB,Siena Saints @ Colgate Raiders,45-64,H1: 41-54 | H2: 4-10,50.0% / 50.0%,PASS,50.0,Colgate Raiders ML (-110),PENDING
+2026-12-20,NCAAB,Army Black Knights @ Rutgers Scarlet Knights,21-37,H1: 21-37 | H2: 0-0,50.0% / 50.0%,PASS,50.0,Rutgers Scarlet Knights ML (-110),PENDING
+2026-12-20,NCAAB,New Haven Chargers @ Boston College Eagles,24-42,H1: 24-42,50.0% / 50.0%,PASS,50.0,Boston College Eagles ML (-110),PENDING
+2026-12-20,NCAAB,Houston Cougars @ Florida State Seminoles,2-2,H1: 2-2,50.0% / 50.0%,PASS,50.0,Florida State Seminoles ML (-110),PENDING
+2026-12-20,NCAAB,Boston University Terriers @ UMass Lowell River Hawks,3-0,H1: 0-0,50.0% / 50.0%,PASS,50.0,UMass Lowell River Hawks ML (-110),PENDING
 2026-12-20,NCAAB,Manhattan Jaspers @ New Hampshire Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
-2026-12-20,NCAAB,Delaware Blue Hens @ Bryant Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Bryant Bulldogs ML (-110),PENDING
-2026-12-20,NCAAB,Northwestern Wildcats @ Oklahoma State Cowboys,Pre,,50.0% / 50.0%,PASS,50.0,Oklahoma State Cowboys ML (-110),PENDING
+2026-12-20,NCAAB,Delaware Blue Hens @ Bryant Bulldogs,2-0,H1: 2-0,50.0% / 50.0%,PASS,50.0,Bryant Bulldogs ML (-110),PENDING
+2026-12-20,NCAAB,Northwestern Wildcats @ Oklahoma State Cowboys,0-2,H1: 0-2,50.0% / 50.0%,PASS,50.0,Oklahoma State Cowboys ML (-110),PENDING
 2026-12-20,NCAAB,Lehigh Mountain Hawks @ Florida International Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Florida International Panthers ML (-110),PENDING
 2026-12-20,NCAAB,Niagara Purple Eagles @ Duquesne Dukes,Pre,,50.0% / 50.0%,PASS,50.0,Duquesne Dukes ML (-110),PENDING
 2026-12-20,NCAAB,Idaho State Bengals @ North Dakota State Bison,Pre,,50.0% / 50.0%,PASS,50.0,North Dakota State Bison ML (-110),PENDING
