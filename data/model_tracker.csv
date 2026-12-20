@@ -473,10 +473,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NCAAB,Cal State Bakersfield Roadrunners @ Loyola Marymount Lions,73-59,H1: 41-27 | H2: 32-32,50.0% / 50.0%,PASS,50.0,Loyola Marymount Lions ML (-110),❌ LOST
 2026-12-20,NCAAB,La Sierra Golden Eagles @ Cal State Northridge Matadors,65-123,H1: 31-65 | H2: 34-58,50.0% / 50.0%,PASS,50.0,Cal State Northridge Matadors ML (-110),✅ WON
 2026-12-20,NCAAB,Baylor Bears @ Washington Huskies,79-70,H1: 28-29 | H2: 51-41,50.0% / 50.0%,PASS,50.0,Washington Huskies ML (-110),❌ LOST
-2026-12-20,NCAAB,Central Penn Knights @ Mount St. Mary's Mountaineers,Pre,,50.0% / 50.0%,PASS,50.0,Mount St. Mary's Mountaineers ML (-110),PENDING
-2026-12-20,NCAAB,Siena Saints @ Colgate Raiders,Pre,,50.0% / 50.0%,PASS,50.0,Colgate Raiders ML (-110),PENDING
-2026-12-20,NCAAB,Army Black Knights @ Rutgers Scarlet Knights,Pre,,50.0% / 50.0%,PASS,50.0,Rutgers Scarlet Knights ML (-110),PENDING
-2026-12-20,NCAAB,New Haven Chargers @ Boston College Eagles,Pre,,50.0% / 50.0%,PASS,50.0,Boston College Eagles ML (-110),PENDING
+2026-12-20,NCAAB,Central Penn Knights @ Mount St. Mary's Mountaineers,5-26,H1: 5-26,50.0% / 50.0%,PASS,50.0,Mount St. Mary's Mountaineers ML (-110),PENDING
+2026-12-20,NCAAB,Siena Saints @ Colgate Raiders,19-28,H1: 19-28,50.0% / 50.0%,PASS,50.0,Colgate Raiders ML (-110),PENDING
+2026-12-20,NCAAB,Army Black Knights @ Rutgers Scarlet Knights,12-22,H1: 12-22,50.0% / 50.0%,PASS,50.0,Rutgers Scarlet Knights ML (-110),PENDING
+2026-12-20,NCAAB,New Haven Chargers @ Boston College Eagles,8-19,H1: 8-19,50.0% / 50.0%,PASS,50.0,Boston College Eagles ML (-110),PENDING
 2026-12-20,NCAAB,Houston Cougars @ Florida State Seminoles,Pre,,50.0% / 50.0%,PASS,50.0,Florida State Seminoles ML (-110),PENDING
 2026-12-20,NCAAB,Boston University Terriers @ UMass Lowell River Hawks,Pre,,50.0% / 50.0%,PASS,50.0,UMass Lowell River Hawks ML (-110),PENDING
 2026-12-20,NCAAB,Manhattan Jaspers @ New Hampshire Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
