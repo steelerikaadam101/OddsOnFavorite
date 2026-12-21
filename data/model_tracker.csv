@@ -16,7 +16,6 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NFL,San Francisco 49ers @ Los Angeles Chargers,31-21,Q1: 14-7 | Q2: 7-0 | Q3: 7-0 | Q4: 3-14,50.0% / 50.0%,PASS,50.0,Los Angeles Chargers ML (-110),❌ LOST
 2026-12-20,NFL,Seattle Seahawks @ Philadelphia Eagles,25-17,Q1: 3-3 | Q2: 3-7 | Q3: 9-7 | Q4: 10-0,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),❌ LOST
 2026-12-20,NFL,Chicago Bears @ Buffalo Bills,28-34,Q1: 14-6 | Q2: 0-3 | Q3: 0-8 | Q4: 14-17,50.0% / 50.0%,PASS,50.0,Buffalo Bills ML (-110),✅ WON
-2026-12-20,NFL,Detroit Lions @ Minnesota Vikings,24-17,Q1: 3-7 | Q2: 7-3 | Q3: 7-7 | Q4: 7-0,50.0% / 50.0%,PASS,50.0,Minnesota Vikings ML (-110),PENDING
 2026-12-20,NFL,Miami Dolphins @ Green Bay Packers,7-28,Q1: 0-0 | Q2: 7-14 | Q3: 0-0 | Q4: 0-14,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),✅ WON
 2026-12-20,NFL,Indianapolis Colts @ Tennessee Titans,14-20,Q1: 0-14 | Q2: 7-6 | Q3: 7-0 | Q4: 0-0,50.0% / 50.0%,PASS,50.0,Tennessee Titans ML (-110),✅ WON
 2026-12-20,NFL,Cleveland Browns @ New York Giants,13-21,Q1: 3-0 | Q2: 7-0 | Q3: 0-7 | Q4: 3-14,50.0% / 50.0%,PASS,50.0,New York Giants ML (-110),✅ WON
@@ -28,6 +27,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NFL,New York Jets @ Arizona Cardinals,35-14,Q1: 7-0 | Q2: 10-0 | Q3: 10-7 | Q4: 8-7,50.0% / 50.0%,PASS,50.0,Arizona Cardinals ML (-110),❌ LOST
 2026-12-20,NFL,Denver Broncos @ Las Vegas Raiders,31-30,Q1: 3-3 | Q2: 14-17 | Q3: 7-7 | Q4: 7-3,50.0% / 50.0%,PASS,50.0,Las Vegas Raiders ML (-110),❌ LOST
 2026-12-20,NFL,Dallas Cowboys @ Los Angeles Rams,23-30,Q1: 0-0 | Q2: 13-7 | Q3: 0-16 | Q4: 10-7,50.0% / 50.0%,PASS,50.0,Los Angeles Rams ML (-110),✅ WON
+2026-12-20,NFL,Detroit Lions @ Minnesota Vikings,27-24,Q1: 3-7 | Q2: 7-3 | Q3: 7-7 | Q4: 10-7,50.0% / 50.0%,PASS,50.0,Minnesota Vikings ML (-110),❌ LOST
 2026-12-20,NFL,New England Patriots @ Kansas City Chiefs,Pre,,50.0% / 50.0%,PASS,50.0,Kansas City Chiefs ML (-110),PENDING
 2026-12-20,NBA,Boston Celtics @ Brooklyn Nets,115-105,Q1: 23-29 | Q2: 24-26 | Q3: 44-22 | Q4: 24-28,50.0% / 50.0%,PASS,50.0,Brooklyn Nets ML (-110),❌ LOST
 2026-12-20,NBA,Toronto Raptors @ Oklahoma City Thunder,110-116,Q1: 26-27 | Q2: 28-32 | Q3: 34-26 | Q4: 22-31,50.0% / 50.0%,PASS,50.0,Oklahoma City Thunder ML (-110),✅ WON
@@ -87,7 +87,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NBA,San Antonio Spurs @ New Orleans Pelicans,109-96,Q1: 28-28 | Q2: 25-19 | Q3: 30-18 | Q4: 26-31,50.0% / 50.0%,PASS,50.0,New Orleans Pelicans ML (-110),❌ LOST
 2026-12-20,NBA,Detroit Pistons @ Boston Celtics,115-118,Q1: 37-33 | Q2: 26-32 | Q3: 29-26 | Q4: 23-27,50.0% / 50.0%,PASS,50.0,Boston Celtics ML (-110),✅ WON
 2026-12-20,NBA,Golden State Warriors @ Milwaukee Bucks,116-101,Q1: 21-25 | Q2: 26-28 | Q3: 36-22 | Q4: 33-26,50.0% / 50.0%,PASS,50.0,Milwaukee Bucks ML (-110),❌ LOST
-2026-12-20,NBA,Indiana Pacers @ LA Clippers,38-35,Q1: 38-35 | Q2: 0-0,50.0% / 50.0%,PASS,50.0,LA Clippers ML (-110),PENDING
+2026-12-20,NBA,Indiana Pacers @ LA Clippers,86-81,Q1: 38-35 | Q2: 29-32 | Q3: 19-14,50.0% / 50.0%,PASS,50.0,LA Clippers ML (-110),PENDING
 2026-12-20,NBA,Philadelphia 76ers @ Charlotte Hornets,Pre,,50.0% / 50.0%,PASS,50.0,Charlotte Hornets ML (-110),PENDING
 2026-12-20,NBA,New York Knicks @ Cleveland Cavaliers,Pre,,50.0% / 50.0%,PASS,50.0,Cleveland Cavaliers ML (-110),PENDING
 2026-12-20,NBA,Sacramento Kings @ Orlando Magic,Pre,,50.0% / 50.0%,PASS,50.0,Orlando Magic ML (-110),PENDING
@@ -157,7 +157,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NHL,Nashville Predators @ New Jersey Devils,3-2,P1: 0-1 | P2: 1-1 | P3: 2-0,50.0% / 50.0%,PASS,50.0,New Jersey Devils ML (-110),❌ LOST
 2026-12-20,NHL,New York Rangers @ New York Islanders,3-4,P1: 1-0 | P2: 1-2 | P3: 1-1 | OT1: 0-1,50.0% / 50.0%,PASS,50.0,New York Islanders ML (-110),✅ WON
 2026-12-20,NHL,Anaheim Ducks @ Edmonton Oilers,2-3,P1: 0-0 | P2: 1-1 | P3: 1-2,50.0% / 50.0%,PASS,50.0,Edmonton Oilers ML (-110),✅ WON
-2026-12-20,NHL,Seattle Kraken @ Colorado Avalanche,4-4,P1: 2-1 | P2: 0-2 | P3: 2-1 | OT1: 0-0,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),PENDING
+2026-12-20,NHL,Seattle Kraken @ Colorado Avalanche,4-5,P1: 2-1 | P2: 0-2 | P3: 2-1 | OT1: 0-1,50.0% / 50.0%,PASS,50.0,Colorado Avalanche ML (-110),✅ WON
 2026-12-20,NHL,Washington Capitals @ Toronto Maple Leafs,Pre,,50.0% / 50.0%,PASS,50.0,Toronto Maple Leafs ML (-110),PENDING
 2026-12-20,NHL,St. Louis Blues @ Florida Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Florida Panthers ML (-110),PENDING
 2026-12-20,NHL,Columbus Blue Jackets @ Philadelphia Flyers,Pre,,50.0% / 50.0%,PASS,50.0,Philadelphia Flyers ML (-110),PENDING
@@ -473,9 +473,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NCAAB,Cal State Bakersfield Roadrunners @ Loyola Marymount Lions,73-59,H1: 41-27 | H2: 32-32,50.0% / 50.0%,PASS,50.0,Loyola Marymount Lions ML (-110),❌ LOST
 2026-12-20,NCAAB,La Sierra Golden Eagles @ Cal State Northridge Matadors,65-123,H1: 31-65 | H2: 34-58,50.0% / 50.0%,PASS,50.0,Cal State Northridge Matadors ML (-110),✅ WON
 2026-12-20,NCAAB,Baylor Bears @ Washington Huskies,79-70,H1: 28-29 | H2: 51-41,50.0% / 50.0%,PASS,50.0,Washington Huskies ML (-110),❌ LOST
-2026-12-20,NCAAB,Nevada Wolf Pack @ Loyola Chicago Ramblers,81-81,H1: 47-32 | H2: 34-49 | H3: 0-0,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),PENDING
-2026-12-20,NCAAB,Howard Bison @ UTEP Miners,31-32,H1: 31-32,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),PENDING
-2026-12-20,NCAAB,UC Irvine Anteaters @ Hawai'i Rainbow Warriors,27-28,H1: 27-28,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),PENDING
+2026-12-20,NCAAB,Howard Bison @ UTEP Miners,59-72,H1: 31-32 | H2: 28-40,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),PENDING
+2026-12-20,NCAAB,UC Irvine Anteaters @ Hawai'i Rainbow Warriors,49-46,H1: 27-33 | H2: 22-13,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),PENDING
 2026-12-20,NCAAB,Illinois Fighting Illini @ Missouri Tigers,103-91,H1: 55-45 | H2: 48-46,50.0% / 50.0%,PASS,50.0,Missouri Tigers ML (-110),❌ LOST
 2026-12-20,NCAAB,Houston Cougars @ Florida State Seminoles,81-70,H1: 48-35 | H2: 33-35,50.0% / 50.0%,PASS,50.0,Florida State Seminoles ML (-110),❌ LOST
 2026-12-20,NCAAB,UConn Huskies @ Virginia Cavaliers,59-70,H1: 27-32 | H2: 32-38,50.0% / 50.0%,PASS,50.0,Virginia Cavaliers ML (-110),✅ WON
@@ -510,6 +509,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-20,NCAAB,Florida Atlantic Owls @ Colorado State Rams,74-96,H1: 25-43 | H2: 49-53,50.0% / 50.0%,PASS,50.0,Colorado State Rams ML (-110),✅ WON
 2026-12-20,NCAAB,Kent State Golden Flashes @ Omaha Mavericks,63-56,H1: 29-22 | H2: 34-34,50.0% / 50.0%,PASS,50.0,Omaha Mavericks ML (-110),❌ LOST
 2026-12-20,NCAAB,San Diego Toreros @ Arizona State Sun Devils,59-78,H1: 31-38 | H2: 28-40,50.0% / 50.0%,PASS,50.0,Arizona State Sun Devils ML (-110),✅ WON
+2026-12-20,NCAAB,Nevada Wolf Pack @ Loyola Chicago Ramblers,89-86,H1: 47-32 | H2: 34-49 | H3: 8-5,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),❌ LOST
 2026-12-20,NCAAB,UMass Boston Beacons @ Massachusetts Minutemen,Pre,,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),PENDING
 2026-12-20,NCAAB,Carolina University Bruins @ UNC Greensboro Spartans,Pre,,50.0% / 50.0%,PASS,50.0,UNC Greensboro Spartans ML (-110),PENDING
 2026-12-20,NCAAB,Toccoa Falls Eagles @ Winthrop Eagles,Pre,,50.0% / 50.0%,PASS,50.0,Winthrop Eagles ML (-110),PENDING
