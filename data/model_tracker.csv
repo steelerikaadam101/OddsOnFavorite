@@ -465,14 +465,14 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-21,NCAAB,Nevada Wolf Pack @ Loyola Chicago Ramblers,89-86,H1: 47-32 | H2: 34-49 | H3: 8-5,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),❌ LOST
 2026-12-21,NCAAB,Howard Bison @ UTEP Miners,67-80,H1: 31-32 | H2: 36-48,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),✅ WON
 2026-12-21,NCAAB,UC Irvine Anteaters @ Hawai'i Rainbow Warriors,72-70,H1: 27-33 | H2: 45-37,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),❌ LOST
-2026-12-21,NCAAB,Carolina University Bruins @ UNC Greensboro Spartans,31-36,H1: 31-36,50.0% / 50.0%,PASS,50.0,UNC Greensboro Spartans ML (-110),PENDING
-2026-12-21,NCAAB,Toccoa Falls Eagles @ Winthrop Eagles,33-44,H1: 33-44,50.0% / 50.0%,PASS,50.0,Winthrop Eagles ML (-110),PENDING
-2026-12-21,NCAAB,LSU New Orleans Privateers @ Incarnate Word Cardinals,35-32,H1: 35-32,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
+2026-12-21,NCAAB,South Carolina Upstate Spartans @ Miami Hurricanes,16-25,H1: 16-25,50.0% / 50.0%,PASS,50.0,Miami Hurricanes ML (-110),PENDING
+2026-12-21,NCAAB,Carolina University Bruins @ UNC Greensboro Spartans,44-59,H1: 31-36 | H2: 13-23,50.0% / 50.0%,PASS,50.0,UNC Greensboro Spartans ML (-110),PENDING
+2026-12-21,NCAAB,Toccoa Falls Eagles @ Winthrop Eagles,48-81,H1: 33-44 | H2: 15-37,50.0% / 50.0%,PASS,50.0,Winthrop Eagles ML (-110),PENDING
+2026-12-21,NCAAB,LSU New Orleans Privateers @ Incarnate Word Cardinals,49-48,H1: 35-32 | H2: 14-16,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
+2026-12-21,NCAAB,William Carey Crusaders @ Troy Trojans,10-23,H1: 10-23,50.0% / 50.0%,PASS,50.0,Troy Trojans ML (-110),PENDING
+2026-12-21,NCAAB,Arlington Baptist Patriots @ UT Arlington Mavericks,7-9,H1: 7-9,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
+2026-12-21,NCAAB,Kentucky Christian Knights @ Morehead State Eagles,14-30,H1: 14-30,50.0% / 50.0%,PASS,50.0,Morehead State Eagles ML (-110),PENDING
 2026-12-21,NCAAB,UMass Boston Beacons @ Massachusetts Minutemen,51-105,H1: 24-51 | H2: 27-54,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),✅ WON
-2026-12-21,NCAAB,South Carolina Upstate Spartans @ Miami Hurricanes,Pre,,50.0% / 50.0%,PASS,50.0,Miami Hurricanes ML (-110),PENDING
-2026-12-21,NCAAB,William Carey Crusaders @ Troy Trojans,Pre,,50.0% / 50.0%,PASS,50.0,Troy Trojans ML (-110),PENDING
-2026-12-21,NCAAB,Arlington Baptist Patriots @ UT Arlington Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
-2026-12-21,NCAAB,Kentucky Christian Knights @ Morehead State Eagles,Pre,,50.0% / 50.0%,PASS,50.0,Morehead State Eagles ML (-110),PENDING
 2026-12-21,NCAAB,North Florida Ospreys @ Texas A&M Aggies,Pre,,50.0% / 50.0%,PASS,50.0,Texas A&M Aggies ML (-110),PENDING
 2026-12-21,NCAAB,Trinity College of Jacksonville Eagles @ Florida International Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Florida International Panthers ML (-110),PENDING
 2026-12-21,NCAAB,App State Mountaineers @ Grambling Tigers,Pre,,50.0% / 50.0%,PASS,50.0,Grambling Tigers ML (-110),PENDING
