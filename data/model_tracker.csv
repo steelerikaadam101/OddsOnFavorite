@@ -465,10 +465,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-21,NCAAB,Nevada Wolf Pack @ Loyola Chicago Ramblers,89-86,H1: 47-32 | H2: 34-49 | H3: 8-5,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),❌ LOST
 2026-12-21,NCAAB,Howard Bison @ UTEP Miners,67-80,H1: 31-32 | H2: 36-48,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),✅ WON
 2026-12-21,NCAAB,UC Irvine Anteaters @ Hawai'i Rainbow Warriors,72-70,H1: 27-33 | H2: 45-37,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),❌ LOST
-2026-12-21,NCAAB,UMass Boston Beacons @ Massachusetts Minutemen,35-79,H1: 24-51 | H2: 11-28,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),PENDING
-2026-12-21,NCAAB,Carolina University Bruins @ UNC Greensboro Spartans,10-10,H1: 10-10,50.0% / 50.0%,PASS,50.0,UNC Greensboro Spartans ML (-110),PENDING
-2026-12-21,NCAAB,Toccoa Falls Eagles @ Winthrop Eagles,0-12,H1: 0-12,50.0% / 50.0%,PASS,50.0,Winthrop Eagles ML (-110),PENDING
-2026-12-21,NCAAB,LSU New Orleans Privateers @ Incarnate Word Cardinals,13-8,H1: 13-8,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
+2026-12-21,NCAAB,Carolina University Bruins @ UNC Greensboro Spartans,31-36,H1: 31-36,50.0% / 50.0%,PASS,50.0,UNC Greensboro Spartans ML (-110),PENDING
+2026-12-21,NCAAB,Toccoa Falls Eagles @ Winthrop Eagles,33-44,H1: 33-44,50.0% / 50.0%,PASS,50.0,Winthrop Eagles ML (-110),PENDING
+2026-12-21,NCAAB,LSU New Orleans Privateers @ Incarnate Word Cardinals,35-32,H1: 35-32,50.0% / 50.0%,PASS,50.0,Incarnate Word Cardinals ML (-110),PENDING
+2026-12-21,NCAAB,UMass Boston Beacons @ Massachusetts Minutemen,51-105,H1: 24-51 | H2: 27-54,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),✅ WON
 2026-12-21,NCAAB,South Carolina Upstate Spartans @ Miami Hurricanes,Pre,,50.0% / 50.0%,PASS,50.0,Miami Hurricanes ML (-110),PENDING
 2026-12-21,NCAAB,William Carey Crusaders @ Troy Trojans,Pre,,50.0% / 50.0%,PASS,50.0,Troy Trojans ML (-110),PENDING
 2026-12-21,NCAAB,Arlington Baptist Patriots @ UT Arlington Mavericks,Pre,,50.0% / 50.0%,PASS,50.0,UT Arlington Mavericks ML (-110),PENDING
