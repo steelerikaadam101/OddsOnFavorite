@@ -465,10 +465,11 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-21,NCAAB,Nevada Wolf Pack @ Loyola Chicago Ramblers,89-86,H1: 47-32 | H2: 34-49 | H3: 8-5,50.0% / 50.0%,PASS,50.0,Loyola Chicago Ramblers ML (-110),❌ LOST
 2026-12-21,NCAAB,Howard Bison @ UTEP Miners,67-80,H1: 31-32 | H2: 36-48,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),✅ WON
 2026-12-21,NCAAB,UC Irvine Anteaters @ Hawai'i Rainbow Warriors,72-70,H1: 27-33 | H2: 45-37,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),❌ LOST
-2026-12-21,NCAAB,Milwaukee Panthers @ Vanderbilt Commodores,17-17,H1: 17-17,50.0% / 50.0%,PASS,50.0,Vanderbilt Commodores ML (-110),PENDING
-2026-12-21,NCAAB,Detroit Mercy Titans @ Michigan Wolverines,42-73,H1: 32-51 | H2: 10-20,50.0% / 50.0%,PASS,50.0,Michigan Wolverines ML (-110),PENDING
-2026-12-21,NCAAB,San Francisco Dons @ Tulsa Golden Hurricane,39-47,H1: 30-27 | H2: 9-20,50.0% / 50.0%,PASS,50.0,Tulsa Golden Hurricane ML (-110),PENDING
-2026-12-21,NCAAB,East West Phantoms @ Western Illinois Leathernecks,16-31,H1: 16-31,50.0% / 50.0%,PASS,50.0,Western Illinois Leathernecks ML (-110),PENDING
+2026-12-21,NCAAB,Milwaukee Panthers @ Vanderbilt Commodores,32-42,H1: 32-42,50.0% / 50.0%,PASS,50.0,Vanderbilt Commodores ML (-110),PENDING
+2026-12-21,NCAAB,Detroit Mercy Titans @ Michigan Wolverines,69-102,H1: 32-51 | H2: 37-51,50.0% / 50.0%,PASS,50.0,Michigan Wolverines ML (-110),PENDING
+2026-12-21,NCAAB,San Francisco Dons @ Tulsa Golden Hurricane,48-77,H1: 30-27 | H2: 18-50,50.0% / 50.0%,PASS,50.0,Tulsa Golden Hurricane ML (-110),PENDING
+2026-12-21,NCAAB,East West Phantoms @ Western Illinois Leathernecks,36-58,H1: 36-58,50.0% / 50.0%,PASS,50.0,Western Illinois Leathernecks ML (-110),PENDING
+2026-12-21,NCAAB,Boise State Broncos @ Santa Clara Broncos,20-20,H1: 20-20,50.0% / 50.0%,PASS,50.0,Santa Clara Broncos ML (-110),PENDING
 2026-12-21,NCAAB,South Carolina Upstate Spartans @ Miami Hurricanes,69-97,H1: 34-54 | H2: 35-43,50.0% / 50.0%,PASS,50.0,Miami Hurricanes ML (-110),✅ WON
 2026-12-21,NCAAB,North Florida Ospreys @ Texas A&M Aggies,73-95,H1: 33-33 | H2: 40-62,50.0% / 50.0%,PASS,50.0,Texas A&M Aggies ML (-110),✅ WON
 2026-12-21,NCAAB,UMass Boston Beacons @ Massachusetts Minutemen,51-105,H1: 24-51 | H2: 27-54,50.0% / 50.0%,PASS,50.0,Massachusetts Minutemen ML (-110),✅ WON
@@ -488,7 +489,6 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-21,NCAAB,UNC Asheville Bulldogs @ UAB Blazers,55-65,H1: 32-37 | H2: 23-28,50.0% / 50.0%,PASS,50.0,UAB Blazers ML (-110),✅ WON
 2026-12-21,NCAAB,Eastern Kentucky Colonels @ Air Force Falcons,95-111,H1: 46-63 | H2: 49-48,50.0% / 50.0%,PASS,50.0,Air Force Falcons ML (-110),✅ WON
 2026-12-21,NCAAB,Ozarks (MO) Bobcats @ Baylor Bears,49-83,H1: 22-43 | H2: 27-40,50.0% / 50.0%,PASS,50.0,Baylor Bears ML (-110),✅ WON
-2026-12-21,NCAAB,Boise State Broncos @ Santa Clara Broncos,Pre,,50.0% / 50.0%,PASS,50.0,Santa Clara Broncos ML (-110),PENDING
 2026-12-21,NCAAB,VMI Keydets @ Virginia Tech Hokies,Pre,,50.0% / 50.0%,PASS,50.0,Virginia Tech Hokies ML (-110),PENDING
 2026-12-21,NCAAB,California Baptist Lancers @ Purdue Boilermakers,Pre,,50.0% / 50.0%,PASS,50.0,Purdue Boilermakers ML (-110),PENDING
 2026-12-21,NCAAB,Northern Arizona Lumberjacks @ Iowa State Cyclones,Pre,,50.0% / 50.0%,PASS,50.0,Iowa State Cyclones ML (-110),PENDING
