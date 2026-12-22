@@ -499,16 +499,13 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-22,NCAAB,Providence (MT) Argonauts @ Montana Grizzlies,52-97,H1: 22-48 | H2: 30-49,50.0% / 50.0%,PASS,50.0,Montana Grizzlies ML (-110),✅ WON
 2026-12-22,NCAAB,Kent State Golden Flashes @ UTEP Miners,65-61,H1: 23-32 | H2: 42-29,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),❌ LOST
 2026-12-22,NCAAB,Virginia Lynchburg Dragons @ East Carolina Pirates,0-0,,50.0% / 50.0%,PASS,50.0,East Carolina Pirates ML (-110),POSTPONED
-2026-12-22,NCAAB,UC Riverside Highlanders @ UCLA Bruins,29-56,H1: 15-37 | H2: 14-19,50.0% / 50.0%,PASS,50.0,UCLA Bruins ML (-110),PENDING
-2026-12-22,NCAAB,Southern Miss Golden Eagles @ Ole Miss Rebels,35-63,H1: 25-45 | H2: 10-18,50.0% / 50.0%,PASS,50.0,Ole Miss Rebels ML (-110),PENDING
-2026-12-22,NCAAB,Maryland Eastern Shore Hawks @ Liberty Flames,33-74,H1: 18-43 | H2: 15-31,50.0% / 50.0%,PASS,50.0,Liberty Flames ML (-110),PENDING
-2026-12-22,NCAAB,North Carolina Central Eagles @ South Carolina Gamecocks,47-81,H1: 25-58 | H2: 22-23,50.0% / 50.0%,PASS,50.0,South Carolina Gamecocks ML (-110),PENDING
-2026-12-22,NCAAB,Cal State Bakersfield Roadrunners @ San Diego Toreros,52-52,H1: 32-42 | H2: 20-10,50.0% / 50.0%,PASS,50.0,San Diego Toreros ML (-110),PENDING
-2026-12-22,NCAAB,Mississippi Valley State Delta Devils @ Ohio State Buckeyes,39-64,H1: 22-38 | H2: 17-26,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),PENDING
-2026-12-22,NCAAB,Stony Brook Seawolves @ Brown Bears,32-43,H1: 11-29 | H2: 21-14,50.0% / 50.0%,PASS,50.0,Brown Bears ML (-110),PENDING
-2026-12-22,NCAAB,Presbyterian Blue Hose @ Wake Forest Demon Deacons,53-57,H1: 40-51 | H2: 13-6,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),PENDING
-2026-12-22,NCAAB,Binghamton Bearcats @ Syracuse Orange,41-62,H1: 23-38 | H2: 18-24,50.0% / 50.0%,PASS,50.0,Syracuse Orange ML (-110),PENDING
-2026-12-22,NCAAB,Portland Pilots @ Long Beach State Beach,12-16,H1: 12-16,50.0% / 50.0%,PASS,50.0,Long Beach State Beach ML (-110),PENDING
+2026-12-22,NCAAB,UC Riverside Highlanders @ UCLA Bruins,50-82,H1: 15-37 | H2: 35-45,50.0% / 50.0%,PASS,50.0,UCLA Bruins ML (-110),✅ WON
+2026-12-22,NCAAB,Southern Miss Golden Eagles @ Ole Miss Rebels,54-85,H1: 25-45 | H2: 29-40,50.0% / 50.0%,PASS,50.0,Ole Miss Rebels ML (-110),PENDING
+2026-12-22,NCAAB,Cal State Bakersfield Roadrunners @ San Diego Toreros,62-71,H1: 32-42 | H2: 30-29,50.0% / 50.0%,PASS,50.0,San Diego Toreros ML (-110),PENDING
+2026-12-22,NCAAB,Stony Brook Seawolves @ Brown Bears,60-60,H1: 11-29 | H2: 49-31,50.0% / 50.0%,PASS,50.0,Brown Bears ML (-110),PENDING
+2026-12-22,NCAAB,Presbyterian Blue Hose @ Wake Forest Demon Deacons,67-82,H1: 40-51 | H2: 27-30,50.0% / 50.0%,PASS,50.0,Wake Forest Demon Deacons ML (-110),PENDING
+2026-12-22,NCAAB,Binghamton Bearcats @ Syracuse Orange,44-92,H1: 23-38 | H2: 21-54,50.0% / 50.0%,PASS,50.0,Syracuse Orange ML (-110),✅ WON
+2026-12-22,NCAAB,Portland Pilots @ Long Beach State Beach,28-21,H1: 28-21,50.0% / 50.0%,PASS,50.0,Long Beach State Beach ML (-110),PENDING
 2026-12-22,NCAAB,Sacred Heart Pioneers @ Kentucky Wildcats,66-91,H1: 42-34 | H2: 24-57,50.0% / 50.0%,PASS,50.0,Kentucky Wildcats ML (-110),✅ WON
 2026-12-22,NCAAB,Saint Mary of the Woods Pomeroys @ Southeast Missouri State Redhawks,65-87,H1: 23-32 | H2: 42-55,50.0% / 50.0%,PASS,50.0,Southeast Missouri State Redhawks ML (-110),✅ WON
 2026-12-22,NCAAB,Western Kentucky Hilltoppers @ Tulane Green Wave,93-88,H1: 46-49 | H2: 47-39,50.0% / 50.0%,PASS,50.0,Tulane Green Wave ML (-110),❌ LOST
@@ -532,13 +529,16 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-22,NCAAB,Jackson State Tigers @ Louisiana Tech Bulldogs,52-65,H1: 19-27 | H2: 33-38,50.0% / 50.0%,PASS,50.0,Louisiana Tech Bulldogs ML (-110),✅ WON
 2026-12-22,NCAAB,Grace (CA) Talons @ Cal State Fullerton Titans,44-108,H1: 16-55 | H2: 28-53,50.0% / 50.0%,PASS,50.0,Cal State Fullerton Titans ML (-110),✅ WON
 2026-12-22,NCAAB,North Dakota Fighting Hawks @ Colorado Buffaloes,58-106,H1: 25-52 | H2: 33-54,50.0% / 50.0%,PASS,50.0,Colorado Buffaloes ML (-110),✅ WON
-2026-12-22,NCAAB,Louisiana Ragin' Cajuns @ LSU Tigers,Pre,,50.0% / 50.0%,PASS,50.0,LSU Tigers ML (-110),PENDING
+2026-12-22,NCAAB,Maryland Eastern Shore Hawks @ Liberty Flames,50-97,H1: 18-43 | H2: 32-54,50.0% / 50.0%,PASS,50.0,Liberty Flames ML (-110),✅ WON
+2026-12-22,NCAAB,North Carolina Central Eagles @ South Carolina Gamecocks,62-98,H1: 25-58 | H2: 37-40,50.0% / 50.0%,PASS,50.0,South Carolina Gamecocks ML (-110),✅ WON
+2026-12-22,NCAAB,Mississippi Valley State Delta Devils @ Ohio State Buckeyes,55-74,H1: 22-38 | H2: 33-36,50.0% / 50.0%,PASS,50.0,Ohio State Buckeyes ML (-110),✅ WON
+2026-12-22,NCAAB,Louisiana Ragin' Cajuns @ LSU Tigers,0-0,H1: 0-0,50.0% / 50.0%,PASS,50.0,LSU Tigers ML (-110),PENDING
 2026-12-22,NCAAB,Oakland Golden Grizzlies @ Michigan State Spartans,Pre,,50.0% / 50.0%,PASS,50.0,Michigan State Spartans ML (-110),PENDING
 2026-12-22,NCAAB,Indiana State Sycamores @ Kansas Jayhawks,Pre,,50.0% / 50.0%,PASS,50.0,Kansas Jayhawks ML (-110),PENDING
 2026-12-22,NCAAB,Norfolk State Spartans @ Drexel Dragons,Pre,,50.0% / 50.0%,PASS,50.0,Drexel Dragons ML (-110),PENDING
 2026-12-22,NCAAB,North Carolina A&T Aggies @ Charlotte 49ers,Pre,,50.0% / 50.0%,PASS,50.0,Charlotte 49ers ML (-110),PENDING
 2026-12-22,NCAAB,Long Island University Sharks @ San Diego State Aztecs,Pre,,50.0% / 50.0%,PASS,50.0,San Diego State Aztecs ML (-110),PENDING
-2026-12-22,NCAAB,Northeastern Huskies @ California Golden Bears,Pre,,50.0% / 50.0%,PASS,50.0,California Golden Bears ML (-110),PENDING
+2026-12-22,NCAAB,Northeastern Huskies @ California Golden Bears,0-0,H1: 0-0,50.0% / 50.0%,PASS,50.0,California Golden Bears ML (-110),PENDING
 2026-12-22,NCAAB,Wyoming Cowboys @ Loyola Marymount Lions,Pre,,50.0% / 50.0%,PASS,50.0,Loyola Marymount Lions ML (-110),PENDING
 2026-12-22,NCAAB,American University Eagles @ Pennsylvania Quakers,Pre,,50.0% / 50.0%,PASS,50.0,Pennsylvania Quakers ML (-110),PENDING
 2026-12-22,NCAAB,Western Carolina Catamounts @ Wofford Terriers,Pre,,50.0% / 50.0%,PASS,50.0,Wofford Terriers ML (-110),PENDING
