@@ -150,7 +150,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-22,NHL,Los Angeles Kings @ Minnesota Wild,Pre,,50.0% / 50.0%,PASS,50.0,Minnesota Wild ML (-110),PENDING
 2026-12-22,NHL,Vegas Golden Knights @ Anaheim Ducks,Pre,,50.0% / 50.0%,PASS,50.0,Anaheim Ducks ML (-110),PENDING
 2026-12-22,NHL,San Jose Sharks @ Seattle Kraken,Pre,,50.0% / 50.0%,PASS,50.0,Seattle Kraken ML (-110),PENDING
-2026-12-22,NCAAF,Delaware Blue Hens @ Miami (OH) RedHawks,Pre,,50.0% / 50.0%,PASS,50.0,Miami (OH) RedHawks ML (-110),PENDING
+2026-12-22,NCAAF,Delaware Blue Hens @ Miami (OH) RedHawks,0-0,Q1: 0-0 | Q2: 0-0,50.0% / 50.0%,PASS,50.0,Miami (OH) RedHawks ML (-110),PENDING
 2026-12-22,NCAAB,Campbell Fighting Camels @ Duke Blue Devils,69-80,H1: 29-42 | H2: 40-38,50.0% / 50.0%,PASS,50.0,Duke Blue Devils ML (-110),✅ WON
 2026-12-22,NCAAB,Delaware State Hornets @ UConn Huskies,54-97,H1: 21-54 | H2: 33-43,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),✅ WON
 2026-12-22,NCAAB,Incarnate Word Cardinals @ Texas Tech Red Raiders,35-79,H1: 21-31 | H2: 14-48,50.0% / 50.0%,PASS,50.0,Texas Tech Red Raiders ML (-110),✅ WON
@@ -499,23 +499,23 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-22,NCAAB,Providence (MT) Argonauts @ Montana Grizzlies,52-97,H1: 22-48 | H2: 30-49,50.0% / 50.0%,PASS,50.0,Montana Grizzlies ML (-110),✅ WON
 2026-12-22,NCAAB,Kent State Golden Flashes @ UTEP Miners,65-61,H1: 23-32 | H2: 42-29,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),❌ LOST
 2026-12-22,NCAAB,Virginia Lynchburg Dragons @ East Carolina Pirates,0-0,,50.0% / 50.0%,PASS,50.0,East Carolina Pirates ML (-110),POSTPONED
-2026-12-22,NCAAB,Sacred Heart Pioneers @ Kentucky Wildcats,17-8,H1: 17-8,50.0% / 50.0%,PASS,50.0,Kentucky Wildcats ML (-110),PENDING
-2026-12-22,NCAAB,Saint Mary of the Woods Pomeroys @ Southeast Missouri State Redhawks,39-53,H1: 23-32 | H2: 16-21,50.0% / 50.0%,PASS,50.0,Southeast Missouri State Redhawks ML (-110),PENDING
-2026-12-22,NCAAB,Western Kentucky Hilltoppers @ Tulane Green Wave,55-58,H1: 46-49 | H2: 9-9,50.0% / 50.0%,PASS,50.0,Tulane Green Wave ML (-110),PENDING
-2026-12-22,NCAAB,Coastal Carolina Chanticleers @ William & Mary Tribe,46-44,H1: 40-33 | H2: 5-11,50.0% / 50.0%,PASS,50.0,William & Mary Tribe ML (-110),PENDING
-2026-12-22,NCAAB,Charleston Southern Buccaneers @ IU Indianapolis Jaguars,48-62,H1: 36-52 | H2: 12-10,50.0% / 50.0%,PASS,50.0,IU Indianapolis Jaguars ML (-110),PENDING
-2026-12-22,NCAAB,Huston Tillotson Rams @ UTSA Roadrunners,21-19,H1: 21-19,50.0% / 50.0%,PASS,50.0,UTSA Roadrunners ML (-110),PENDING
-2026-12-22,NCAAB,Kean Cougars @ Saint Peter's Peacocks,7-12,H1: 7-12,50.0% / 50.0%,PASS,50.0,Saint Peter's Peacocks ML (-110),PENDING
-2026-12-22,NCAAB,Apprentice School Builders @ Old Dominion Monarchs,11-14,H1: 11-14,50.0% / 50.0%,PASS,50.0,Old Dominion Monarchs ML (-110),PENDING
-2026-12-22,NCAAB,Coastal Georgia Mariner @ Georgia State Panthers,6-15,H1: 6-15,50.0% / 50.0%,PASS,50.0,Georgia State Panthers ML (-110),PENDING
-2026-12-22,NCAAB,Fairfield Stags @ New Hampshire Wildcats,16-11,H1: 16-11,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
-2026-12-22,NCAAB,Towson Tigers @ UCF Knights,6-16,H1: 6-16,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),PENDING
-2026-12-22,NCAAB,Alabama A&M Bulldogs @ NC State Wolfpack,9-17,H1: 9-17,50.0% / 50.0%,PASS,50.0,NC State Wolfpack ML (-110),PENDING
-2026-12-22,NCAAB,Southwest Mustangs @ North Texas Mean Green,Pre,,50.0% / 50.0%,PASS,50.0,North Texas Mean Green ML (-110),PENDING
-2026-12-22,NCAAB,UT Martin Skyhawks @ Davidson Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,Davidson Wildcats ML (-110),PENDING
-2026-12-22,NCAAB,Texas Southern Tigers @ Rice Owls,Pre,,50.0% / 50.0%,PASS,50.0,Rice Owls ML (-110),PENDING
-2026-12-22,NCAAB,Colgate Raiders @ Clemson Tigers,Pre,,50.0% / 50.0%,PASS,50.0,Clemson Tigers ML (-110),PENDING
-2026-12-22,NCAAB,Cornerstone CORNERSTNE @ Bowling Green Falcons,Pre,,50.0% / 50.0%,PASS,50.0,Bowling Green Falcons ML (-110),PENDING
+2026-12-22,NCAAB,Sacred Heart Pioneers @ Kentucky Wildcats,43-44,H1: 42-34 | H2: 1-10,50.0% / 50.0%,PASS,50.0,Kentucky Wildcats ML (-110),PENDING
+2026-12-22,NCAAB,Coastal Carolina Chanticleers @ William & Mary Tribe,80-88,H1: 40-33 | H2: 40-55,50.0% / 50.0%,PASS,50.0,William & Mary Tribe ML (-110),✅ WON
+2026-12-22,NCAAB,Huston Tillotson Rams @ UTSA Roadrunners,43-62,H1: 32-44 | H2: 11-18,50.0% / 50.0%,PASS,50.0,UTSA Roadrunners ML (-110),PENDING
+2026-12-22,NCAAB,Kean Cougars @ Saint Peter's Peacocks,32-63,H1: 25-42 | H2: 7-19,50.0% / 50.0%,PASS,50.0,Saint Peter's Peacocks ML (-110),PENDING
+2026-12-22,NCAAB,Apprentice School Builders @ Old Dominion Monarchs,44-56,H1: 26-33 | H2: 18-23,50.0% / 50.0%,PASS,50.0,Old Dominion Monarchs ML (-110),PENDING
+2026-12-22,NCAAB,Coastal Georgia Mariner @ Georgia State Panthers,42-63,H1: 27-39 | H2: 15-24,50.0% / 50.0%,PASS,50.0,Georgia State Panthers ML (-110),PENDING
+2026-12-22,NCAAB,Fairfield Stags @ New Hampshire Wildcats,53-46,H1: 38-32 | H2: 15-14,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
+2026-12-22,NCAAB,Towson Tigers @ UCF Knights,35-50,H1: 26-39 | H2: 9-11,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),PENDING
+2026-12-22,NCAAB,Alabama A&M Bulldogs @ NC State Wolfpack,26-52,H1: 17-37 | H2: 9-15,50.0% / 50.0%,PASS,50.0,NC State Wolfpack ML (-110),PENDING
+2026-12-22,NCAAB,Southwest Mustangs @ North Texas Mean Green,6-19,H1: 6-19,50.0% / 50.0%,PASS,50.0,North Texas Mean Green ML (-110),PENDING
+2026-12-22,NCAAB,UT Martin Skyhawks @ Davidson Wildcats,16-13,H1: 16-13,50.0% / 50.0%,PASS,50.0,Davidson Wildcats ML (-110),PENDING
+2026-12-22,NCAAB,Texas Southern Tigers @ Rice Owls,11-8,H1: 11-8,50.0% / 50.0%,PASS,50.0,Rice Owls ML (-110),PENDING
+2026-12-22,NCAAB,Colgate Raiders @ Clemson Tigers,13-9,H1: 10-9,50.0% / 50.0%,PASS,50.0,Clemson Tigers ML (-110),PENDING
+2026-12-22,NCAAB,Cornerstone CORNERSTNE @ Bowling Green Falcons,14-20,H1: 14-20,50.0% / 50.0%,PASS,50.0,Bowling Green Falcons ML (-110),PENDING
+2026-12-22,NCAAB,Saint Mary of the Woods Pomeroys @ Southeast Missouri State Redhawks,65-87,H1: 23-32 | H2: 42-55,50.0% / 50.0%,PASS,50.0,Southeast Missouri State Redhawks ML (-110),✅ WON
+2026-12-22,NCAAB,Western Kentucky Hilltoppers @ Tulane Green Wave,93-88,H1: 46-49 | H2: 47-39,50.0% / 50.0%,PASS,50.0,Tulane Green Wave ML (-110),❌ LOST
+2026-12-22,NCAAB,Charleston Southern Buccaneers @ IU Indianapolis Jaguars,78-98,H1: 36-52 | H2: 42-46,50.0% / 50.0%,PASS,50.0,IU Indianapolis Jaguars ML (-110),✅ WON
 2026-12-22,NCAAB,East West Phantoms @ Eastern Illinois Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Eastern Illinois Panthers ML (-110),PENDING
 2026-12-22,NCAAB,Northwest University Eagles @ Montana State Bobcats,Pre,,50.0% / 50.0%,PASS,50.0,Montana State Bobcats ML (-110),PENDING
 2026-12-22,NCAAB,Coppin State Eagles @ James Madison Dukes,Pre,,50.0% / 50.0%,PASS,50.0,James Madison Dukes ML (-110),PENDING
