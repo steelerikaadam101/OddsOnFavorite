@@ -499,18 +499,18 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-22,NCAAB,Providence (MT) Argonauts @ Montana Grizzlies,52-97,H1: 22-48 | H2: 30-49,50.0% / 50.0%,PASS,50.0,Montana Grizzlies ML (-110),✅ WON
 2026-12-22,NCAAB,Kent State Golden Flashes @ UTEP Miners,65-61,H1: 23-32 | H2: 42-29,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),❌ LOST
 2026-12-22,NCAAB,Virginia Lynchburg Dragons @ East Carolina Pirates,0-0,,50.0% / 50.0%,PASS,50.0,East Carolina Pirates ML (-110),POSTPONED
-2026-12-22,NCAAB,Saint Mary of the Woods Pomeroys @ Southeast Missouri State Redhawks,19-25,H1: 19-25,50.0% / 50.0%,PASS,50.0,Southeast Missouri State Redhawks ML (-110),PENDING
-2026-12-22,NCAAB,Western Kentucky Hilltoppers @ Tulane Green Wave,28-32,H1: 28-32,50.0% / 50.0%,PASS,50.0,Tulane Green Wave ML (-110),PENDING
-2026-12-22,NCAAB,Coastal Carolina Chanticleers @ William & Mary Tribe,29-27,H1: 29-27,50.0% / 50.0%,PASS,50.0,William & Mary Tribe ML (-110),PENDING
-2026-12-22,NCAAB,Charleston Southern Buccaneers @ IU Indianapolis Jaguars,20-38,H1: 20-38,50.0% / 50.0%,PASS,50.0,IU Indianapolis Jaguars ML (-110),PENDING
-2026-12-22,NCAAB,Sacred Heart Pioneers @ Kentucky Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,Kentucky Wildcats ML (-110),PENDING
-2026-12-22,NCAAB,Huston Tillotson Rams @ UTSA Roadrunners,Pre,,50.0% / 50.0%,PASS,50.0,UTSA Roadrunners ML (-110),PENDING
-2026-12-22,NCAAB,Kean Cougars @ Saint Peter's Peacocks,Pre,,50.0% / 50.0%,PASS,50.0,Saint Peter's Peacocks ML (-110),PENDING
-2026-12-22,NCAAB,Apprentice School Builders @ Old Dominion Monarchs,Pre,,50.0% / 50.0%,PASS,50.0,Old Dominion Monarchs ML (-110),PENDING
-2026-12-22,NCAAB,Coastal Georgia Mariner @ Georgia State Panthers,Pre,,50.0% / 50.0%,PASS,50.0,Georgia State Panthers ML (-110),PENDING
-2026-12-22,NCAAB,Fairfield Stags @ New Hampshire Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
-2026-12-22,NCAAB,Towson Tigers @ UCF Knights,Pre,,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),PENDING
-2026-12-22,NCAAB,Alabama A&M Bulldogs @ NC State Wolfpack,Pre,,50.0% / 50.0%,PASS,50.0,NC State Wolfpack ML (-110),PENDING
+2026-12-22,NCAAB,Sacred Heart Pioneers @ Kentucky Wildcats,17-8,H1: 17-8,50.0% / 50.0%,PASS,50.0,Kentucky Wildcats ML (-110),PENDING
+2026-12-22,NCAAB,Saint Mary of the Woods Pomeroys @ Southeast Missouri State Redhawks,39-53,H1: 23-32 | H2: 16-21,50.0% / 50.0%,PASS,50.0,Southeast Missouri State Redhawks ML (-110),PENDING
+2026-12-22,NCAAB,Western Kentucky Hilltoppers @ Tulane Green Wave,55-58,H1: 46-49 | H2: 9-9,50.0% / 50.0%,PASS,50.0,Tulane Green Wave ML (-110),PENDING
+2026-12-22,NCAAB,Coastal Carolina Chanticleers @ William & Mary Tribe,46-44,H1: 40-33 | H2: 5-11,50.0% / 50.0%,PASS,50.0,William & Mary Tribe ML (-110),PENDING
+2026-12-22,NCAAB,Charleston Southern Buccaneers @ IU Indianapolis Jaguars,48-62,H1: 36-52 | H2: 12-10,50.0% / 50.0%,PASS,50.0,IU Indianapolis Jaguars ML (-110),PENDING
+2026-12-22,NCAAB,Huston Tillotson Rams @ UTSA Roadrunners,21-19,H1: 21-19,50.0% / 50.0%,PASS,50.0,UTSA Roadrunners ML (-110),PENDING
+2026-12-22,NCAAB,Kean Cougars @ Saint Peter's Peacocks,7-12,H1: 7-12,50.0% / 50.0%,PASS,50.0,Saint Peter's Peacocks ML (-110),PENDING
+2026-12-22,NCAAB,Apprentice School Builders @ Old Dominion Monarchs,11-14,H1: 11-14,50.0% / 50.0%,PASS,50.0,Old Dominion Monarchs ML (-110),PENDING
+2026-12-22,NCAAB,Coastal Georgia Mariner @ Georgia State Panthers,6-15,H1: 6-15,50.0% / 50.0%,PASS,50.0,Georgia State Panthers ML (-110),PENDING
+2026-12-22,NCAAB,Fairfield Stags @ New Hampshire Wildcats,16-11,H1: 16-11,50.0% / 50.0%,PASS,50.0,New Hampshire Wildcats ML (-110),PENDING
+2026-12-22,NCAAB,Towson Tigers @ UCF Knights,6-16,H1: 6-16,50.0% / 50.0%,PASS,50.0,UCF Knights ML (-110),PENDING
+2026-12-22,NCAAB,Alabama A&M Bulldogs @ NC State Wolfpack,9-17,H1: 9-17,50.0% / 50.0%,PASS,50.0,NC State Wolfpack ML (-110),PENDING
 2026-12-22,NCAAB,Southwest Mustangs @ North Texas Mean Green,Pre,,50.0% / 50.0%,PASS,50.0,North Texas Mean Green ML (-110),PENDING
 2026-12-22,NCAAB,UT Martin Skyhawks @ Davidson Wildcats,Pre,,50.0% / 50.0%,PASS,50.0,Davidson Wildcats ML (-110),PENDING
 2026-12-22,NCAAB,Texas Southern Tigers @ Rice Owls,Pre,,50.0% / 50.0%,PASS,50.0,Rice Owls ML (-110),PENDING
