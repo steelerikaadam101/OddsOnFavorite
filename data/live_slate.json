@@ -1,32 +1,7 @@
 {
-  "updated_ct": "Dec 23 \u2022 01:20 PM CT",
-  "scanned_ts": 1798053648.6535869,
+  "updated_ct": "Dec 23 \u2022 02:01 PM CT",
+  "scanned_ts": 1798056121.9094996,
   "games": [
-    {
-      "id": "401873124",
-      "league": "NFL",
-      "home": "Los Angeles Chargers",
-      "away": "San Francisco 49ers",
-      "start_ct": "Thu 07:15 PM CT",
-      "open_spread": 11.5,
-      "current_spread": 0.0,
-      "open_total": 49.5,
-      "current_total": 0.0,
-      "ml_home": -110,
-      "ml_away": -110,
-      "no_vig_away": 50.0,
-      "no_vig_home": 50.0,
-      "verdict": "STRONG PLAY",
-      "hit_prob": 66.0,
-      "reason": "Sharp edge detected (Max gap 0%, Spread move -11.5, Total move -49.5).",
-      "state": "post",
-      "clock": "Final",
-      "h_score": "21",
-      "a_score": "31",
-      "h_rec": "2-12",
-      "a_rec": "13-1",
-      "linescore": "Q1: 14-7 | Q2: 7-0 | Q3: 7-0 | Q4: 3-14"
-    },
     {
       "id": "401873125",
       "league": "NFL",
@@ -13445,12 +13420,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "11:54 - 2nd",
-      "h_score": "56",
-      "a_score": "44",
+      "clock": "End of 2nd",
+      "h_score": "71",
+      "a_score": "69",
       "h_rec": "3-9",
       "a_rec": "3-11",
-      "linescore": "H1: 28-40 | H2: 16-16"
+      "linescore": "H1: 28-40 | H2: 41-31"
     },
     {
       "id": "401928827",
@@ -13470,12 +13445,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "9:33 - 1st",
-      "h_score": "15",
-      "a_score": "16",
+      "clock": "Halftime",
+      "h_score": "29",
+      "a_score": "37",
       "h_rec": "3-10",
       "a_rec": "8-3",
-      "linescore": "H1: 16-15"
+      "linescore": "H1: 37-29"
     },
     {
       "id": "401920578",
