@@ -1,4 +1,5 @@
 date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
+2026-12-23,NFL,San Francisco 49ers @ Los Angeles Chargers,31-21,Q1: 14-7 | Q2: 7-0 | Q3: 7-0 | Q4: 3-14,50.0% / 50.0%,PASS,50.0,Los Angeles Chargers ML (-110),❌ LOST
 2026-12-23,NFL,Seattle Seahawks @ Philadelphia Eagles,25-17,Q1: 3-3 | Q2: 3-7 | Q3: 9-7 | Q4: 10-0,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),❌ LOST
 2026-12-23,NFL,Chicago Bears @ Buffalo Bills,28-34,Q1: 14-6 | Q2: 0-3 | Q3: 0-8 | Q4: 14-17,50.0% / 50.0%,PASS,50.0,Buffalo Bills ML (-110),✅ WON
 2026-12-23,NFL,Miami Dolphins @ Green Bay Packers,7-28,Q1: 0-0 | Q2: 7-14 | Q3: 0-0 | Q4: 0-14,50.0% / 50.0%,PASS,50.0,Green Bay Packers ML (-110),✅ WON
@@ -535,10 +536,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-23,NCAAB,Pacific Tigers @ Sacramento State Hornets,83-75,H1: 36-26 | H2: 47-49,50.0% / 50.0%,PASS,50.0,Sacramento State Hornets ML (-110),❌ LOST
 2026-12-23,NCAAB,UC Davis Aggies @ Seattle U Redhawks,71-85,H1: 42-37 | H2: 29-48,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),✅ WON
 2026-12-23,NCAAB,Alabama State Hornets @ Hawai'i Rainbow Warriors,67-79,H1: 28-39 | H2: 39-40,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),✅ WON
+2026-12-23,NCAAB,Georgetown Hoyas @ UConn Huskies,16-35,H1: 16-35,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),PENDING
+2026-12-23,NCAAB,Ohio Bobcats @ Robert Morris Colonials,80-62,H1: 37-29 | H2: 43-33,50.0% / 50.0%,PASS,50.0,Robert Morris Colonials ML (-110),PENDING
+2026-12-23,NCAAB,New Mexico Lobos @ Boise State Broncos,16-8,H1: 16-8,50.0% / 50.0%,PASS,50.0,Boise State Broncos ML (-110),PENDING
 2026-12-23,NCAAB,NJIT Highlanders @ Wagner Seahawks,69-71,H1: 28-40 | H2: 41-31,50.0% / 50.0%,PASS,50.0,Wagner Seahawks ML (-110),✅ WON
-2026-12-23,NCAAB,Ohio Bobcats @ Robert Morris Colonials,37-29,H1: 37-29,50.0% / 50.0%,PASS,50.0,Robert Morris Colonials ML (-110),PENDING
-2026-12-23,NCAAB,Georgetown Hoyas @ UConn Huskies,Pre,,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),PENDING
-2026-12-23,NCAAB,New Mexico Lobos @ Boise State Broncos,Pre,,50.0% / 50.0%,PASS,50.0,Boise State Broncos ML (-110),PENDING
 2026-12-23,NCAAB,Marquette Golden Eagles @ Butler Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Butler Bulldogs ML (-110),PENDING
 2026-12-23,NCAAB,Santa Clara Broncos @ Oregon State Beavers,Pre,,50.0% / 50.0%,PASS,50.0,Oregon State Beavers ML (-110),PENDING
 2026-12-23,NCAAB,WVU Tech Golden Bears @ Marshall Thundering Herd,Pre,,50.0% / 50.0%,PASS,50.0,Marshall Thundering Herd ML (-110),PENDING
