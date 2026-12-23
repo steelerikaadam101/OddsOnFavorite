@@ -449,7 +449,6 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-23,NCAAB,Providence (MT) Argonauts @ Montana Grizzlies,52-97,H1: 22-48 | H2: 30-49,50.0% / 50.0%,PASS,50.0,Montana Grizzlies ML (-110),✅ WON
 2026-12-23,NCAAB,Kent State Golden Flashes @ UTEP Miners,65-61,H1: 23-32 | H2: 42-29,50.0% / 50.0%,PASS,50.0,UTEP Miners ML (-110),❌ LOST
 2026-12-23,NCAAB,Virginia Lynchburg Dragons @ East Carolina Pirates,0-0,,50.0% / 50.0%,PASS,50.0,East Carolina Pirates ML (-110),POSTPONED
-2026-12-23,NCAAB,Alabama State Hornets @ Hawai'i Rainbow Warriors,28-39,H1: 28-39,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),PENDING
 2026-12-23,NCAAB,Louisiana Ragin' Cajuns @ LSU Tigers,66-83,H1: 38-38 | H2: 28-45,50.0% / 50.0%,PASS,50.0,LSU Tigers ML (-110),✅ WON
 2026-12-23,NCAAB,Oakland Golden Grizzlies @ Michigan State Spartans,57-100,H1: 23-51 | H2: 34-49,50.0% / 50.0%,PASS,50.0,Michigan State Spartans ML (-110),✅ WON
 2026-12-23,NCAAB,UC Riverside Highlanders @ UCLA Bruins,50-82,H1: 15-37 | H2: 35-45,50.0% / 50.0%,PASS,50.0,UCLA Bruins ML (-110),✅ WON
@@ -536,6 +535,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-23,NCAAB,Cal Poly Mustangs @ UNLV Rebels,89-92,H1: 47-41 | H2: 42-51,50.0% / 50.0%,PASS,50.0,UNLV Rebels ML (-110),✅ WON
 2026-12-23,NCAAB,Pacific Tigers @ Sacramento State Hornets,83-75,H1: 36-26 | H2: 47-49,50.0% / 50.0%,PASS,50.0,Sacramento State Hornets ML (-110),❌ LOST
 2026-12-23,NCAAB,UC Davis Aggies @ Seattle U Redhawks,71-85,H1: 42-37 | H2: 29-48,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),✅ WON
+2026-12-23,NCAAB,Alabama State Hornets @ Hawai'i Rainbow Warriors,67-79,H1: 28-39 | H2: 39-40,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),✅ WON
 2026-12-23,NCAAB,NJIT Highlanders @ Wagner Seahawks,Pre,,50.0% / 50.0%,PASS,50.0,Wagner Seahawks ML (-110),PENDING
 2026-12-23,NCAAB,Ohio Bobcats @ Robert Morris Colonials,Pre,,50.0% / 50.0%,PASS,50.0,Robert Morris Colonials ML (-110),PENDING
 2026-12-23,NCAAB,Georgetown Hoyas @ UConn Huskies,Pre,,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),PENDING
