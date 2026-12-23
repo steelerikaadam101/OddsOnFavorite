@@ -536,8 +536,8 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-23,NCAAB,Pacific Tigers @ Sacramento State Hornets,83-75,H1: 36-26 | H2: 47-49,50.0% / 50.0%,PASS,50.0,Sacramento State Hornets ML (-110),❌ LOST
 2026-12-23,NCAAB,UC Davis Aggies @ Seattle U Redhawks,71-85,H1: 42-37 | H2: 29-48,50.0% / 50.0%,PASS,50.0,Seattle U Redhawks ML (-110),✅ WON
 2026-12-23,NCAAB,Alabama State Hornets @ Hawai'i Rainbow Warriors,67-79,H1: 28-39 | H2: 39-40,50.0% / 50.0%,PASS,50.0,Hawai'i Rainbow Warriors ML (-110),✅ WON
-2026-12-23,NCAAB,Georgetown Hoyas @ UConn Huskies,29-52,H1: 20-41 | H2: 9-11,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),PENDING
-2026-12-23,NCAAB,New Mexico Lobos @ Boise State Broncos,33-23,H1: 33-23,50.0% / 50.0%,PASS,50.0,Boise State Broncos ML (-110),PENDING
+2026-12-23,NCAAB,Georgetown Hoyas @ UConn Huskies,55-72,H1: 20-41 | H2: 35-31,50.0% / 50.0%,PASS,50.0,UConn Huskies ML (-110),PENDING
+2026-12-23,NCAAB,New Mexico Lobos @ Boise State Broncos,44-41,H1: 33-23 | H2: 9-18,50.0% / 50.0%,PASS,50.0,Boise State Broncos ML (-110),PENDING
 2026-12-23,NCAAB,NJIT Highlanders @ Wagner Seahawks,69-71,H1: 28-40 | H2: 41-31,50.0% / 50.0%,PASS,50.0,Wagner Seahawks ML (-110),✅ WON
 2026-12-23,NCAAB,Ohio Bobcats @ Robert Morris Colonials,92-74,H1: 37-29 | H2: 55-45,50.0% / 50.0%,PASS,50.0,Robert Morris Colonials ML (-110),❌ LOST
 2026-12-23,NCAAB,Marquette Golden Eagles @ Butler Bulldogs,Pre,,50.0% / 50.0%,PASS,50.0,Butler Bulldogs ML (-110),PENDING
