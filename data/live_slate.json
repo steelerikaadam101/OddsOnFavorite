@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 23 \u2022 09:14 PM CT",
-  "scanned_ts": 1798082060.305614,
+  "updated_ct": "Dec 23 \u2022 09:58 PM CT",
+  "scanned_ts": 1798084725.815835,
   "games": [
     {
       "id": "401873124",
@@ -1944,13 +1944,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "5.1 - OT",
-      "h_score": "106",
-      "a_score": "102",
-      "h_rec": "21-8",
-      "a_rec": "17-12",
-      "linescore": "Q1: 31-29 | Q2: 20-11 | Q3: 15-28 | Q4: 24-22 | OT1: 12-16"
+      "state": "post",
+      "clock": "Final/OT",
+      "h_score": "107",
+      "a_score": "104",
+      "h_rec": "22-8",
+      "a_rec": "17-13",
+      "linescore": "Q1: 31-29 | Q2: 20-11 | Q3: 15-28 | Q4: 24-22 | OT1: 14-17"
     },
     {
       "id": "401910176",
@@ -2044,13 +2044,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "7:46 - 4th",
-      "h_score": "123",
-      "a_score": "87",
-      "h_rec": "20-11",
-      "a_rec": "12-17",
-      "linescore": "Q1: 28-41 | Q2: 24-34 | Q3: 24-33 | Q4: 11-15"
+      "state": "post",
+      "clock": "Final",
+      "h_score": "141",
+      "a_score": "104",
+      "h_rec": "21-11",
+      "a_rec": "12-18",
+      "linescore": "Q1: 28-41 | Q2: 24-34 | Q3: 24-33 | Q4: 28-33"
     },
     {
       "id": "401910181",
@@ -2069,13 +2069,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "3:56 - 4th",
-      "h_score": "87",
-      "a_score": "100",
-      "h_rec": "5-26",
-      "a_rec": "20-10",
-      "linescore": "Q1: 28-31 | Q2: 23-16 | Q3: 35-24 | Q4: 14-16"
+      "state": "post",
+      "clock": "Final",
+      "h_score": "96",
+      "a_score": "104",
+      "h_rec": "5-27",
+      "a_rec": "21-10",
+      "linescore": "Q1: 28-31 | Q2: 23-16 | Q3: 35-24 | Q4: 18-25"
     },
     {
       "id": "401910182",
@@ -2094,13 +2094,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "4:42 - 4th",
-      "h_score": "88",
-      "a_score": "96",
-      "h_rec": "8-23",
-      "a_rec": "15-14",
-      "linescore": "Q1: 30-28 | Q2: 30-25 | Q3: 23-27 | Q4: 13-8"
+      "state": "post",
+      "clock": "Final",
+      "h_score": "98",
+      "a_score": "108",
+      "h_rec": "8-24",
+      "a_rec": "16-14",
+      "linescore": "Q1: 30-28 | Q2: 30-25 | Q3: 23-27 | Q4: 25-18"
     },
     {
       "id": "401910183",
@@ -2120,12 +2120,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "Halftime",
-      "h_score": "49",
-      "a_score": "52",
+      "clock": "12:00 - 4th",
+      "h_score": "67",
+      "a_score": "90",
       "h_rec": "15-14",
       "a_rec": "12-17",
-      "linescore": "Q1: 20-35 | Q2: 32-14"
+      "linescore": "Q1: 20-35 | Q2: 32-14 | Q3: 38-18 | Q4: 0-0"
     },
     {
       "id": "401910184",
@@ -2145,12 +2145,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "10:41 - 1st",
-      "h_score": "5",
-      "a_score": "2",
+      "clock": "4:59 - 2nd",
+      "h_score": "48",
+      "a_score": "56",
       "h_rec": "23-6",
       "a_rec": "15-12",
-      "linescore": "Q1: 2-5"
+      "linescore": "Q1: 41-37 | Q2: 12-11"
     },
     {
       "id": "401910185",
@@ -2170,12 +2170,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "9:50 - 1st",
-      "h_score": "2",
-      "a_score": "8",
+      "clock": "7:20 - 2nd",
+      "h_score": "35",
+      "a_score": "37",
       "h_rec": "4-24",
       "a_rec": "17-11",
-      "linescore": "Q1: 8-2"
+      "linescore": "Q1: 31-21 | Q2: 6-14"
     },
     {
       "id": "401910186",
@@ -2184,23 +2184,23 @@
       "away": "Golden State Warriors",
       "start_ct": "Wed 09:30 PM CT",
       "open_spread": 0.0,
-      "current_spread": 6.5,
+      "current_spread": 0.0,
       "open_total": 0.0,
-      "current_total": 229.5,
+      "current_total": 0.0,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
       "no_vig_home": 50.0,
-      "verdict": "STRONG PLAY",
-      "hit_prob": 66.0,
-      "reason": "Sharp edge detected (Max gap 0%, Spread move +6.5, Total move +229.5).",
-      "state": "pre",
-      "clock": "12/23 - 10:30 PM EST",
-      "h_score": "0",
-      "a_score": "0",
+      "verdict": "PASS",
+      "hit_prob": 50.0,
+      "reason": "Standard market line; logged to full-slate tracker.",
+      "state": "in",
+      "clock": "2:49 - 1st",
+      "h_score": "23",
+      "a_score": "18",
       "h_rec": "5-23",
       "a_rec": "15-14",
-      "linescore": ""
+      "linescore": "Q1: 18-23"
     },
     {
       "id": "401909097",
@@ -2248,7 +2248,7 @@
       "clock": "12/25 - 2:30 PM EST",
       "h_score": "0",
       "a_score": "0",
-      "h_rec": "21-8",
+      "h_rec": "22-8",
       "a_rec": "20-10",
       "linescore": ""
     },
@@ -2298,8 +2298,8 @@
       "clock": "12/25 - 8:00 PM EST",
       "h_score": "0",
       "a_score": "0",
-      "h_rec": "20-10",
-      "a_rec": "15-14",
+      "h_rec": "21-10",
+      "a_rec": "16-14",
       "linescore": ""
     },
     {
@@ -13444,38 +13444,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "2:16 - 2nd",
-      "h_score": "61",
-      "a_score": "71",
-      "h_rec": "12-1",
-      "a_rec": "11-2",
-      "linescore": "H1: 47-32 | H2: 24-29"
-    },
-    {
-      "id": "401921738",
-      "league": "NCAAB",
-      "home": "Arizona State Sun Devils",
-      "away": "Idaho Vandals",
-      "start_ct": "Wed 07:00 PM CT",
-      "open_spread": 0.0,
-      "current_spread": 0.0,
-      "open_total": 0.0,
-      "current_total": 0.0,
-      "ml_home": -110,
-      "ml_away": -110,
-      "no_vig_away": 50.0,
-      "no_vig_home": 50.0,
-      "verdict": "PASS",
-      "hit_prob": 50.0,
-      "reason": "Standard market line; logged to full-slate tracker.",
       "state": "post",
       "clock": "Final",
-      "h_score": "72",
-      "a_score": "60",
-      "h_rec": "10-3",
-      "a_rec": "6-8",
-      "linescore": "H1: 28-26 | H2: 32-46"
+      "h_score": "68",
+      "a_score": "75",
+      "h_rec": "12-2",
+      "a_rec": "12-2",
+      "linescore": "H1: 47-32 | H2: 28-36"
     },
     {
       "id": "401920578",
@@ -13676,6 +13651,31 @@
       "h_rec": "7-7",
       "a_rec": "6-9",
       "linescore": "H1: 28-35 | H2: 26-36"
+    },
+    {
+      "id": "401921738",
+      "league": "NCAAB",
+      "home": "Arizona State Sun Devils",
+      "away": "Idaho Vandals",
+      "start_ct": "Wed 07:00 PM CT",
+      "open_spread": 0.0,
+      "current_spread": 0.0,
+      "open_total": 0.0,
+      "current_total": 0.0,
+      "ml_home": -110,
+      "ml_away": -110,
+      "no_vig_away": 50.0,
+      "no_vig_home": 50.0,
+      "verdict": "PASS",
+      "hit_prob": 50.0,
+      "reason": "Standard market line; logged to full-slate tracker.",
+      "state": "post",
+      "clock": "Final",
+      "h_score": "72",
+      "a_score": "60",
+      "h_rec": "10-3",
+      "a_rec": "6-8",
+      "linescore": "H1: 28-26 | H2: 32-46"
     }
   ]
 }
