@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 24 \u2022 08:18 AM CT",
-  "scanned_ts": 1798121911.22785,
+  "updated_ct": "Dec 24 \u2022 09:12 AM CT",
+  "scanned_ts": 1798125134.1951227,
   "games": [
     {
       "id": "401873124",
@@ -409,7 +409,7 @@
       "away": "Houston Texans",
       "start_ct": "Thu 07:15 PM CT",
       "open_spread": 7.0,
-      "current_spread": 7.0,
+      "current_spread": 6.5,
       "open_total": 36.5,
       "current_total": 35.5,
       "ml_home": -110,
@@ -486,7 +486,7 @@
       "open_spread": -3.5,
       "current_spread": -3.5,
       "open_total": 40.5,
-      "current_total": 40.5,
+      "current_total": 39.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
