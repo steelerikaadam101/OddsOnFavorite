@@ -83,10 +83,10 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-23,NBA,Toronto Raptors @ Memphis Grizzlies,104-141,Q1: 28-41 | Q2: 24-34 | Q3: 24-33 | Q4: 28-33,50.0% / 50.0%,PASS,50.0,Memphis Grizzlies ML (-110),✅ WON
 2026-12-23,NBA,Minnesota Timberwolves @ Milwaukee Bucks,104-96,Q1: 28-31 | Q2: 23-16 | Q3: 35-24 | Q4: 18-25,50.0% / 50.0%,PASS,50.0,Milwaukee Bucks ML (-110),❌ LOST
 2026-12-23,NBA,Oklahoma City Thunder @ New Orleans Pelicans,108-98,Q1: 30-28 | Q2: 30-25 | Q3: 23-27 | Q4: 25-18,50.0% / 50.0%,PASS,50.0,New Orleans Pelicans ML (-110),❌ LOST
-2026-12-23,NBA,Indiana Pacers @ Phoenix Suns,90-67,Q1: 20-35 | Q2: 32-14 | Q3: 38-18 | Q4: 0-0,50.0% / 50.0%,PASS,50.0,Phoenix Suns ML (-110),PENDING
-2026-12-23,NBA,Denver Nuggets @ Los Angeles Lakers,56-48,Q1: 41-37 | Q2: 12-11,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),PENDING
-2026-12-23,NBA,Dallas Mavericks @ Sacramento Kings,38-35,Q1: 31-21 | Q2: 6-14,50.0% / 50.0%,PASS,50.0,Sacramento Kings ML (-110),PENDING
-2026-12-23,NBA,Golden State Warriors @ LA Clippers,18-23,Q1: 18-23,50.0% / 50.0%,PASS,50.0,LA Clippers ML (-110),PENDING
+2026-12-23,NBA,Indiana Pacers @ Phoenix Suns,111-82,Q1: 20-35 | Q2: 32-14 | Q3: 38-18 | Q4: 21-15,50.0% / 50.0%,PASS,50.0,Phoenix Suns ML (-110),❌ LOST
+2026-12-23,NBA,Denver Nuggets @ Los Angeles Lakers,88-70,Q1: 41-37 | Q2: 30-21 | Q3: 17-12,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),PENDING
+2026-12-23,NBA,Dallas Mavericks @ Sacramento Kings,68-69,Q1: 31-21 | Q2: 31-38 | Q3: 6-10,50.0% / 50.0%,PASS,50.0,Sacramento Kings ML (-110),PENDING
+2026-12-23,NBA,Golden State Warriors @ LA Clippers,46-58,Q1: 22-30 | Q2: 24-28,50.0% / 50.0%,PASS,50.0,LA Clippers ML (-110),PENDING
 2026-12-23,NBA,San Antonio Spurs @ New York Knicks,Pre,,50.0% / 50.0%,PASS,50.0,New York Knicks ML (-110),PENDING
 2026-12-23,NBA,Miami Heat @ Boston Celtics,Pre,,50.0% / 50.0%,PASS,50.0,Boston Celtics ML (-110),PENDING
 2026-12-23,NBA,Philadelphia 76ers @ Los Angeles Lakers,Pre,,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),PENDING

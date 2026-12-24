@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 23 \u2022 09:58 PM CT",
-  "scanned_ts": 1798084725.815835,
+  "updated_ct": "Dec 23 \u2022 10:43 PM CT",
+  "scanned_ts": 1798087428.3087463,
   "games": [
     {
       "id": "401873124",
@@ -2119,13 +2119,13 @@
       "verdict": "PASS",
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
-      "state": "in",
-      "clock": "12:00 - 4th",
-      "h_score": "67",
-      "a_score": "90",
-      "h_rec": "15-14",
-      "a_rec": "12-17",
-      "linescore": "Q1: 20-35 | Q2: 32-14 | Q3: 38-18 | Q4: 0-0"
+      "state": "post",
+      "clock": "Final",
+      "h_score": "82",
+      "a_score": "111",
+      "h_rec": "15-15",
+      "a_rec": "13-17",
+      "linescore": "Q1: 20-35 | Q2: 32-14 | Q3: 38-18 | Q4: 21-15"
     },
     {
       "id": "401910184",
@@ -2145,12 +2145,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "4:59 - 2nd",
-      "h_score": "48",
-      "a_score": "56",
+      "clock": "6:01 - 3rd",
+      "h_score": "70",
+      "a_score": "88",
       "h_rec": "23-6",
       "a_rec": "15-12",
-      "linescore": "Q1: 41-37 | Q2: 12-11"
+      "linescore": "Q1: 41-37 | Q2: 30-21 | Q3: 17-12"
     },
     {
       "id": "401910185",
@@ -2170,12 +2170,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "7:20 - 2nd",
-      "h_score": "35",
-      "a_score": "37",
+      "clock": "7:27 - 3rd",
+      "h_score": "69",
+      "a_score": "68",
       "h_rec": "4-24",
       "a_rec": "17-11",
-      "linescore": "Q1: 31-21 | Q2: 6-14"
+      "linescore": "Q1: 31-21 | Q2: 31-38 | Q3: 6-10"
     },
     {
       "id": "401910186",
@@ -2195,12 +2195,12 @@
       "hit_prob": 50.0,
       "reason": "Standard market line; logged to full-slate tracker.",
       "state": "in",
-      "clock": "2:49 - 1st",
-      "h_score": "23",
-      "a_score": "18",
+      "clock": "Halftime",
+      "h_score": "58",
+      "a_score": "46",
       "h_rec": "5-23",
       "a_rec": "15-14",
-      "linescore": "Q1: 18-23"
+      "linescore": "Q1: 22-30 | Q2: 24-28"
     },
     {
       "id": "401909097",
@@ -2236,7 +2236,7 @@
       "open_spread": -6.5,
       "current_spread": -6.5,
       "open_total": 226.5,
-      "current_total": 226.5,
+      "current_total": 227.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
@@ -2284,16 +2284,16 @@
       "away": "Oklahoma City Thunder",
       "start_ct": "Fri 07:00 PM CT",
       "open_spread": -3.5,
-      "current_spread": -3.5,
+      "current_spread": -4.5,
       "open_total": 226.5,
       "current_total": 226.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
       "no_vig_home": 50.0,
-      "verdict": "PASS",
-      "hit_prob": 50.0,
-      "reason": "Standard market line; logged to full-slate tracker.",
+      "verdict": "LEAN",
+      "hit_prob": 58.0,
+      "reason": "Moderate sharp lean (Max gap 0%, Fair prob 50.0%).",
       "state": "pre",
       "clock": "12/25 - 8:00 PM EST",
       "h_score": "0",
