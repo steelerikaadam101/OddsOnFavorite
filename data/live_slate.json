@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 24 \u2022 04:18 PM CT",
-  "scanned_ts": 1798150740.1853104,
+  "updated_ct": "Dec 24 \u2022 05:02 PM CT",
+  "scanned_ts": 1798153348.7875645,
   "games": [
     {
       "id": "401873124",
@@ -436,7 +436,7 @@
       "open_spread": -3.5,
       "current_spread": -3.0,
       "open_total": 47.5,
-      "current_total": 47.5,
+      "current_total": 48.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
@@ -3811,7 +3811,7 @@
       "open_spread": 4.5,
       "current_spread": 5.5,
       "open_total": 51.5,
-      "current_total": 51.5,
+      "current_total": 50.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
