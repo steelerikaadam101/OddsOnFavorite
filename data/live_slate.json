@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 24 \u2022 12:00 PM CT",
-  "scanned_ts": 1798135237.0745304,
+  "updated_ct": "Dec 24 \u2022 12:52 PM CT",
+  "scanned_ts": 1798138362.6240733,
   "games": [
     {
       "id": "401873124",
@@ -1986,7 +1986,7 @@
       "open_spread": -6.5,
       "current_spread": -6.5,
       "open_total": 226.5,
-      "current_total": 227.5,
+      "current_total": 226.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
