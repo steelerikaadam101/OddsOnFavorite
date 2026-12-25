@@ -20,17 +20,7 @@ from team_mapper import make_event_id
 ODDS_API_BASE = "https://the-odds-api.com"
 
 # Active months per sport (1=Jan .. 12=Dec) to automatically skip off-season sports
-ACTIVE_SPORT_MONTHS: Dict[str, List[int]] = {
-    "NFL":,
-    "CFB":,
-    "NBA":,
-    "CBB":,
-    "NHL":,
-    "MLB":,
-    "MMA":,
-    "TENNIS":,
-    "GOLF":,
-}
+SPORT_ACTIVE_MONTHS = {"NFL": set([1,2,8,9,10,11,12]), "CFB": set([1,8,9,10,11,12]), "NBA": set([1,2,3,4,5,6,10,11,12]), "CBB": set([1,2,3,4,11,12]), "NHL": set([1,2,3,4,5,6,10,11,12]), "MLB": set([3,4,5,6,7,8,9,10]), "MMA": set(range(1,13)), "TENNIS": set(range(1,13)), "GOLF": set(range(1,13))}
 
 ODDS_API_SPORT_KEYS: Dict[str, str] = {
     "NFL": "americanfootball_nfl",
@@ -124,16 +114,16 @@ def _build_test_mode_slate(game_date: str) -> List[Dict[str, Any]]:
     ]
 
 # Ensure active season months are populated cleanly
-ACTIVE_SPORT_MONTHS.update({
-    "NFL":,
-    "CFB":,
-    "NBA":,
-    "CBB":,
-    "NHL":,
-    "MLB":,
-    "MMA":,
-    "TENNIS":,
-    "GOLF":,
+SPORT_ACTIVE_MONTHS.update({
+    "NFL": {1, 2, 9, 10, 11, 12},
+    "CFB": {1, 8, 9, 10, 11, 12},
+    "NBA": {1, 2, 3, 4, 5, 6, 10, 11, 12},
+    "CBB": {1, 2, 3, 4, 11, 12},
+    "NHL": {1, 2, 3, 4, 5, 6, 10, 11, 12},
+    "MLB": {3, 4, 5, 6, 7, 8, 9, 10, 11},
+    "MMA": set(range(1, 13)),
+    "TENNIS": set(range(1, 12)),
+    "GOLF": set(range(1, 12)),
 })
 
 def fetch_open_meteo_weather(lat: float, lon: float) -> Dict[str, Any]:
