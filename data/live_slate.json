@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 25 \u2022 01:41 AM CT",
-  "scanned_ts": 1798184487.580218,
+  "updated_ct": "Dec 25 \u2022 02:30 AM CT",
+  "scanned_ts": 1798187457.7758749,
   "games": [
     {
       "id": "401873125",
@@ -409,7 +409,7 @@
       "away": "Green Bay Packers",
       "start_ct": "Fri 12:00 PM CT",
       "open_spread": -3.5,
-      "current_spread": -3.0,
+      "current_spread": -3.5,
       "open_total": 47.5,
       "current_total": 47.5,
       "ml_home": -110,
