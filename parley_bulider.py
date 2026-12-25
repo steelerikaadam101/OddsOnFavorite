@@ -10,10 +10,11 @@ from base_sport import (
 )
 from database import get_connection
 
+
 def build_parlay_combinations(
     candidates: List[Dict[str, Any]],
     tab_category: str = "GAME_LINES",
-    leg_counts: List[int] =,
+    leg_counts: Optional[List[int]] = None,
     top_n: int = 25,
     max_per_event_usage: int = 4,
     same_game_corr_penalty: float = 0.035,
@@ -26,6 +27,9 @@ def build_parlay_combinations(
     """
     if not candidates:
         return []
+
+    if leg_counts is None:
+        leg_counts = [2, 3]
 
     # Sort pool by Confidence Score descending and cap candidate pool for fast combinations
     sorted_pool = sorted(
@@ -103,6 +107,7 @@ def build_parlay_combinations(
 
     return final_list
 
+
 def recalculate_parlay_settlement(
     legs: List[Dict[str, Any]],
     units: float = 1.0,
@@ -138,6 +143,7 @@ def recalculate_parlay_settlement(
         "recalculated_odds": decimal_to_american(active_dec),
     }
 
+
 def save_generated_parlays(
     game_date: str,
     parlays: List[Dict[str, Any]],
@@ -172,6 +178,7 @@ def save_generated_parlays(
             saved += 1
         conn.commit()
     return saved
+
 
 if __name__ == "__main__":
     sample_candidates = [
