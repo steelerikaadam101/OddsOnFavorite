@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 25 \u2022 07:33 AM CT",
-  "scanned_ts": 1798205613.7039306,
+  "updated_ct": "Dec 25 \u2022 08:25 AM CT",
+  "scanned_ts": 1798208755.081527,
   "games": [
     {
       "id": "401873125",
@@ -2159,7 +2159,7 @@
       "away": "Oklahoma City Thunder",
       "start_ct": "Fri 07:00 PM CT",
       "open_spread": -3.5,
-      "current_spread": -5.5,
+      "current_spread": -4.5,
       "open_total": 226.5,
       "current_total": 223.5,
       "ml_home": -110,
@@ -2168,7 +2168,7 @@
       "no_vig_home": 50.0,
       "verdict": "STRONG PLAY",
       "hit_prob": 66.0,
-      "reason": "Sharp edge detected (Max gap 0%, Spread move -2.0, Total move -3.0).",
+      "reason": "Sharp edge detected (Max gap 0%, Spread move -1.0, Total move -3.0).",
       "state": "pre",
       "clock": "12/25 - 8:00 PM EST",
       "h_score": "0",
