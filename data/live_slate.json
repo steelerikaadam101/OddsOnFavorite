@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 24 \u2022 08:54 PM CT",
-  "scanned_ts": 1798167292.7847285,
+  "updated_ct": "Dec 24 \u2022 09:36 PM CT",
+  "scanned_ts": 1798169815.5338993,
   "games": [
     {
       "id": "401873124",
@@ -420,12 +420,12 @@
       "hit_prob": 66.0,
       "reason": "Sharp edge detected (Max gap 0%, Spread move -7.0, Total move -36.5).",
       "state": "in",
-      "clock": "14:19 - 3rd",
-      "h_score": "7",
+      "clock": "13:40 - 4th",
+      "h_score": "10",
       "a_score": "10",
       "h_rec": "4-10",
       "a_rec": "5-9",
-      "linescore": "Q1: 7-0 | Q2: 3-7 | Q3: 0-0"
+      "linescore": "Q1: 7-0 | Q2: 3-7 | Q3: 0-3 | Q4: 0-0"
     },
     {
       "id": "401873141",
@@ -436,7 +436,7 @@
       "open_spread": -3.5,
       "current_spread": -3.0,
       "open_total": 47.5,
-      "current_total": 48.5,
+      "current_total": 47.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
