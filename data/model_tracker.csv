@@ -82,7 +82,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-25,NBA,Denver Nuggets @ Los Angeles Lakers,132-110,Q1: 41-37 | Q2: 30-21 | Q3: 36-24 | Q4: 25-28,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),❌ LOST
 2026-12-25,NBA,Dallas Mavericks @ Sacramento Kings,117-111,Q1: 31-21 | Q2: 31-38 | Q3: 28-30 | Q4: 27-22,50.0% / 50.0%,PASS,50.0,Sacramento Kings ML (-110),❌ LOST
 2026-12-25,NBA,Golden State Warriors @ LA Clippers,109-114,Q1: 22-30 | Q2: 24-28 | Q3: 26-31 | Q4: 37-25,50.0% / 50.0%,PASS,50.0,LA Clippers ML (-110),✅ WON
-2026-12-25,NBA,San Antonio Spurs @ New York Knicks,Pre,,50.0% / 50.0%,PASS,50.0,New York Knicks ML (-110),PENDING
+2026-12-25,NBA,San Antonio Spurs @ New York Knicks,21-18,Q1: 21-18 | Q2: 0-0,50.0% / 50.0%,PASS,50.0,New York Knicks ML (-110),PENDING
 2026-12-25,NBA,Miami Heat @ Boston Celtics,Pre,,50.0% / 50.0%,PASS,50.0,Boston Celtics ML (-110),PENDING
 2026-12-25,NBA,Philadelphia 76ers @ Los Angeles Lakers,Pre,,50.0% / 50.0%,PASS,50.0,Los Angeles Lakers ML (-110),PENDING
 2026-12-25,NBA,Oklahoma City Thunder @ Minnesota Timberwolves,Pre,,50.0% / 50.0%,PASS,50.0,Minnesota Timberwolves ML (-110),PENDING
