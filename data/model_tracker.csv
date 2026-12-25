@@ -15,7 +15,7 @@ date,league,matchup,score,line_score,no_vig_prob,verdict,hit_prob,pick,result
 2026-12-24,NFL,Dallas Cowboys @ Los Angeles Rams,23-30,Q1: 0-0 | Q2: 13-7 | Q3: 0-16 | Q4: 10-7,50.0% / 50.0%,PASS,50.0,Los Angeles Rams ML (-110),✅ WON
 2026-12-24,NFL,Detroit Lions @ Minnesota Vikings,27-24,Q1: 3-7 | Q2: 7-3 | Q3: 7-7 | Q4: 10-7,50.0% / 50.0%,PASS,50.0,Minnesota Vikings ML (-110),❌ LOST
 2026-12-24,NFL,New England Patriots @ Kansas City Chiefs,23-20,Q1: 7-7 | Q2: 6-7 | Q3: 0-6 | Q4: 10-0,50.0% / 50.0%,PASS,50.0,Kansas City Chiefs ML (-110),❌ LOST
-2026-12-24,NFL,Houston Texans @ Philadelphia Eagles,10-10,Q1: 7-0 | Q2: 3-7 | Q3: 0-3 | Q4: 0-0,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),PENDING
+2026-12-24,NFL,Houston Texans @ Philadelphia Eagles,17-13,Q1: 7-0 | Q2: 3-7 | Q3: 0-3 | Q4: 7-3,50.0% / 50.0%,PASS,50.0,Philadelphia Eagles ML (-110),❌ LOST
 2026-12-24,NFL,Green Bay Packers @ Chicago Bears,Pre,,50.0% / 50.0%,PASS,50.0,Chicago Bears ML (-110),PENDING
 2026-12-24,NFL,Buffalo Bills @ Denver Broncos,Pre,,50.0% / 50.0%,PASS,50.0,Denver Broncos ML (-110),PENDING
 2026-12-24,NFL,Los Angeles Rams @ Seattle Seahawks,Pre,,50.0% / 50.0%,PASS,50.0,Seattle Seahawks ML (-110),PENDING

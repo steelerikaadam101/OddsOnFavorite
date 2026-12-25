@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 24 \u2022 09:36 PM CT",
-  "scanned_ts": 1798169815.5338993,
+  "updated_ct": "Dec 24 \u2022 10:33 PM CT",
+  "scanned_ts": 1798173196.3502617,
   "games": [
     {
       "id": "401873124",
@@ -419,13 +419,13 @@
       "verdict": "STRONG PLAY",
       "hit_prob": 66.0,
       "reason": "Sharp edge detected (Max gap 0%, Spread move -7.0, Total move -36.5).",
-      "state": "in",
-      "clock": "13:40 - 4th",
-      "h_score": "10",
-      "a_score": "10",
-      "h_rec": "4-10",
-      "a_rec": "5-9",
-      "linescore": "Q1: 7-0 | Q2: 3-7 | Q3: 0-3 | Q4: 0-0"
+      "state": "post",
+      "clock": "Final",
+      "h_score": "13",
+      "a_score": "17",
+      "h_rec": "4-11",
+      "a_rec": "6-9",
+      "linescore": "Q1: 7-0 | Q2: 3-7 | Q3: 0-3 | Q4: 7-3"
     },
     {
       "id": "401873141",
