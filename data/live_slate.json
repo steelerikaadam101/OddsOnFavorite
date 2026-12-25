@@ -1,6 +1,6 @@
 {
-  "updated_ct": "Dec 25 \u2022 12:30 AM CT",
-  "scanned_ts": 1798180232.1352434,
+  "updated_ct": "Dec 25 \u2022 01:41 AM CT",
+  "scanned_ts": 1798184487.580218,
   "games": [
     {
       "id": "401873125",
@@ -2086,14 +2086,14 @@
       "open_spread": 3.5,
       "current_spread": 5.5,
       "open_total": 214.5,
-      "current_total": 212.5,
+      "current_total": 213.5,
       "ml_home": -110,
       "ml_away": -110,
       "no_vig_away": 50.0,
       "no_vig_home": 50.0,
       "verdict": "STRONG PLAY",
       "hit_prob": 66.0,
-      "reason": "Sharp edge detected (Max gap 0%, Spread move +2.0, Total move -2.0).",
+      "reason": "Sharp edge detected (Max gap 0%, Spread move +2.0, Total move -1.0).",
       "state": "pre",
       "clock": "12/25 - 12:00 PM EST",
       "h_score": "0",
