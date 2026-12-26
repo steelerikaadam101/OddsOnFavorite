@@ -2,7 +2,7 @@ import json,os,sqlite3
 from datetime import datetime
 import pandas as pd,streamlit as st
 from database import TEST_MODE,get_connection,init_db
-from splits_parser import parse_draftkings_bulk,save_parsed_splits
+from splits_parser import parse_draftkings_bulk,parse_cleatz_bulk,save_parsed_splits
 from parlay_builder import build_parlay_combinations,save_generated_parlays
 from scanner import run_wave_scan
 from boxscore_sync import run_overnight_sync_and_backup
@@ -57,9 +57,15 @@ with t[1]:
    st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b></div>",unsafe_allow_html=True)
 if st.session_state.is_admin:
  with t[2]:
-  raw=st.text_area("Paste DraftKings / Circa splits",height=180)
+  c_src,c_sp=st.columns(2)
+  src=c_src.radio("Source",["DraftKings","Cleatz"],horizontal=True)
+  sp_list=["NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"]
+  sp=c_sp.selectbox("Splits Sport",sp_list,index=sp_list.index(selected_sport) if selected_sport in sp_list else 0)
+  raw=st.text_area(f"Paste {src} splits text",height=180)
   if st.button("Parse & Save") and raw.strip():
-   res=save_parsed_splits(parse_draftkings_bulk(raw)); st.success(f"Saved: {res}"); st.rerun()
+   fn=parse_draftkings_bulk if src=="DraftKings" else parse_cleatz_bulk
+   parsed=fn(raw,sp,selected_date)
+   res=save_parsed_splits(parsed); st.success(f"Parsed {len(parsed)} games -> Saved: {res}")
  with t[3]:
   b1,b2,b3,b4=st.columns(4)
   if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
