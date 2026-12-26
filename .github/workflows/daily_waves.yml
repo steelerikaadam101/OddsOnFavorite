@@ -1,0 +1,27 @@
+name: Daily OddsOnFavorite Waves
+on:
+  schedule:
+    - cron: "30 9 * * *"
+    - cron: "30 14 * * *"
+    - cron: "30 19 * * *"
+    - cron: "15 23 * * *"
+  workflow_dispatch:
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run Scheduled Wave
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TEST_MODE: ${{ secrets.TEST_MODE || 'true' }}
+        run: |
+          HR=$(date -u +%H)
+          if [ "$HR" = "09" ]; then python -c "from boxscore_sync import run_overnight_sync_and_backup; print(run_overnight_sync_and_backup())";
+          elif [ "$HR" = "14" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('MORNING'))";
+          elif [ "$HR" = "19" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('AFTERNOON'))";
+          else python -c "from scanner import run_wave_scan; print(run_wave_scan('PREGAME'))"; fi
