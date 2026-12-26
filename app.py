@@ -24,6 +24,13 @@ with st.sidebar:
  selected_sport=st.selectbox("Sport",["ALL","NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"])
  min_ev=st.slider("Min EV %",-5.0,20.0,0.0,0.5)
  min_conf=st.slider("Min Conf",0,100,0,5)
+def _fmt_pick(r):
+ s=str(r.get('top_side') or 'PASS')
+ ln=r.get('top_line')
+ ltxt=f" {ln:g}" if pd.notna(ln) else ""
+ if s.upper()=="HOME": return f"{r['home_team']}{ltxt}"
+ if s.upper()=="AWAY": return f"{r['away_team']}{ltxt}"
+ return f"{s}{ltxt}"
 conn=get_connection()
 if TEST_MODE and pd.read_sql_query("SELECT 1 FROM games WHERE game_date='2026-12-25'",conn).empty:
  run_wave_scan("MORNING",game_date="2026-12-25")
@@ -43,15 +50,22 @@ c1.metric("Slate Games",len(df))
 c2.metric("Actionable Edges",len(filt[filt["ev_pct"]>0]) if not filt.empty else 0)
 c3.metric("Top EV %",f"{filt['ev_pct'].max():.2f}%" if not filt.empty else "0.00%")
 c4.metric("Total Kelly",f"{filt[filt['ev_pct']>0]['kelly_units'].sum():.2f}u" if not filt.empty else "0.00u")
-tabs=["📊 Top Edges & Slate","🎯 Correlation Parlays"]+(["📋 Splits Parser","🛠️ Admin & Diagnostics"] if st.session_state.is_admin else [])
+tabs=["📊 Top Edges & Slate","🔥 Player Props","🎯 Correlation Parlays"]+(["📋 Splits Parser","🛠️ Admin & Diagnostics"] if st.session_state.is_admin else [])
 t=st.tabs(tabs)
 with t[0]:
  if filt.empty: st.warning("No games match filters.")
  else:
   for _,r in filt.iterrows():
    drv=json.loads(r.get("drivers_json") or "[]") if isinstance(r.get("drivers_json"),str) else []
-   st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{r.get('top_side') or 'PASS'} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
+   st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
 with t[1]:
+ pq="SELECT * FROM player_props WHERE game_date=?"+(" AND sport=?" if selected_sport!="ALL" else "")
+ pdf=pd.read_sql_query(pq,conn,params=par)
+ if pdf.empty: st.info("No player props on this slate yet.")
+ else:
+  for _,pr in pdf.sort_values("ev_pct",ascending=False).iterrows():
+   st.markdown(f"<div class='metric-card'><b>[{pr.get('sport','')}] {pr.get('player_name','Player')}</b> — {pr.get('prop_type','')} {pr.get('side','')} {pr.get('line','')} ({int(pr.get('odds',-110)):+d}) | EV: <b style='color:#FF5500'>{float(pr.get('ev_pct',0)):+.2f}%</b> | Kelly: <b>{float(pr.get('kelly_units',0)):.2f}u</b></div>",unsafe_allow_html=True)
+with t[2]:
  cands=[{"event_id":r["event_id"],"sport":r["sport"],"matchup":f"{r['away_team']} @ {r['home_team']}","market":r.get("top_market") or "ML","side":r.get("top_side") or r["home_team"],"line":r.get("top_line"),"odds":int(r["top_odds"]) if pd.notna(r.get("top_odds")) else -110,"true_prob":float(r["true_prob"]),"ev_pct":float(r["ev_pct"]),"confidence_score":float(r["confidence_score"])} for _,r in filt[filt["ev_pct"]>0].iterrows()] if not filt.empty else []
  legs=st.multiselect("Leg Counts",[2,3,4],default=[2,3])
  if len(cands)>=2 and legs:
@@ -68,7 +82,7 @@ if st.session_state.is_admin:
    fn=parse_draftkings_bulk if src=="DraftKings" else parse_cleatz_bulk
    parsed=fn(raw,sp,selected_date)
    res=save_parsed_splits(parsed); st.success(f"Parsed {len(parsed)} games -> Saved: {res}")
- with t[3]:
+ with t[4]:
   b1,b2,b3,b4=st.columns(4)
   if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
   if b2.button("AFTERNOON"): st.json(run_wave_scan("AFTERNOON",game_date=selected_date))

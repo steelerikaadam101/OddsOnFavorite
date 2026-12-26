@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-TEST_MODE = True
+import os
+TEST_MODE = os.getenv("TEST_MODE", "true").strip().lower() not in ("0", "false", "no")
 DB_FILENAME = "sports_app_test.db" if TEST_MODE else "sports_app.db"
 BACKUP_DIR = Path("backups")
 BACKUP_RETENTION_DAYS = 14
