@@ -1,0 +1,72 @@
+import json,os,sqlite3
+from datetime import datetime
+import pandas as pd,streamlit as st
+from database import TEST_MODE,get_connection,init_db
+from splits_parser import parse_draftkings_bulk,save_parsed_splits
+from parlay_builder import build_parlay_combinations,save_generated_parlays
+from scanner import run_wave_scan
+from boxscore_sync import run_overnight_sync_and_backup
+from diagnostics import run_sport_diagnostics,approve_diagnostic_proposal
+st.set_page_config(page_title="OddsOnFavorite",page_icon="🔥",layout="wide")
+init_db()
+st.markdown("<style>.stApp{background:#0D1117;color:#F0F6FC}h1,h2,h3{color:#FF5500!important}.metric-card{background:#161B22;border:1px solid #30363D;border-left:4px solid #FF5500;border-radius:8px;padding:14px;margin-bottom:10px}.edge-badge{background:rgba(255,85,0,.18);color:#FF7B33;border:1px solid #FF5500;padding:2px 8px;border-radius:12px;font-size:.8rem;font-weight:700}.stButton>button{background:#FF5500;color:#FFF;border:none;font-weight:700}</style>",unsafe_allow_html=True)
+PIN=os.getenv("ADMIN_PIN","2468")
+st.session_state.setdefault("is_admin",False)
+with st.sidebar:
+ st.markdown("## 🔥 OddsOnFavorite")
+ if not st.session_state.is_admin:
+  st.info("👀 Read-Only Mode")
+  p=st.text_input("Admin PIN",type="password")
+  if st.button("Unlock") and p==PIN: st.session_state.is_admin=True; st.rerun()
+ else:
+  st.success("🔓 Admin Active")
+  if st.button("Lock"): st.session_state.is_admin=False; st.rerun()
+ selected_sport=st.selectbox("Sport",["ALL","NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"])
+ min_ev=st.slider("Min EV %",-5.0,20.0,0.0,0.5)
+ min_conf=st.slider("Min Conf",0,100,0,5)
+conn=get_connection()
+dates_df=pd.read_sql_query("SELECT DISTINCT game_date FROM games ORDER BY game_date DESC",conn)
+avail=dates_df["game_date"].tolist() if not dates_df.empty else [datetime.utcnow().strftime("%Y-%m-%d")]
+selected_date=st.sidebar.selectbox("Slate Date",avail)
+q="SELECT * FROM games WHERE game_date=?"
+par=[selected_date]
+if selected_sport!="ALL": q+=" AND sport=?"; par.append(selected_sport)
+df=pd.read_sql_query(q,conn,params=par)
+st.title("🔥 OddsOnFavorite — 9-Sport Sharp Analytics")
+for c in ["ev_pct","confidence_score","kelly_units","true_prob"]:
+ if not df.empty: df[c]=pd.to_numeric(df[c],errors="coerce").fillna(0.0)
+filt=df[(df["ev_pct"]>=min_ev)&(df["confidence_score"]>=min_conf)].sort_values(["ev_pct","confidence_score"],ascending=False) if not df.empty else pd.DataFrame()
+c1,c2,c3,c4=st.columns(4)
+c1.metric("Slate Games",len(df))
+c2.metric("Actionable Edges",len(filt[filt["ev_pct"]>0]) if not filt.empty else 0)
+c3.metric("Top EV %",f"{filt['ev_pct'].max():.2f}%" if not filt.empty else "0.00%")
+c4.metric("Total Kelly",f"{filt[filt['ev_pct']>0]['kelly_units'].sum():.2f}u" if not filt.empty else "0.00u")
+tabs=["📊 Top Edges & Slate","🎯 Correlation Parlays"]+(["📋 Splits Parser","🛠️ Admin & Diagnostics"] if st.session_state.is_admin else [])
+t=st.tabs(tabs)
+with t[0]:
+ if filt.empty: st.warning("No games match filters.")
+ else:
+  for _,r in filt.iterrows():
+   drv=json.loads(r.get("drivers_json") or "[]") if isinstance(r.get("drivers_json"),str) else []
+   st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{r.get('top_side') or 'PASS'} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
+with t[1]:
+ cands=[{"event_id":r["event_id"],"sport":r["sport"],"matchup":f"{r['away_team']} @ {r['home_team']}","market":r.get("top_market") or "ML","side":r.get("top_side") or r["home_team"],"line":r.get("top_line"),"odds":int(r["top_odds"]) if pd.notna(r.get("top_odds")) else -110,"true_prob":float(r["true_prob"]),"ev_pct":float(r["ev_pct"]),"confidence_score":float(r["confidence_score"])} for _,r in filt[filt["ev_pct"]>0].iterrows()] if not filt.empty else []
+ legs=st.multiselect("Leg Counts",[2,3,4],default=[2,3])
+ if len(cands)>=2 and legs:
+  for i,p in enumerate(build_parlay_combinations(cands,leg_counts=legs,top_n=10),1):
+   st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b></div>",unsafe_allow_html=True)
+if st.session_state.is_admin:
+ with t[2]:
+  raw=st.text_area("Paste DraftKings / Circa splits",height=180)
+  if st.button("Parse & Save") and raw.strip():
+   res=save_parsed_splits(parse_draftkings_bulk(raw)); st.success(f"Saved: {res}"); st.rerun()
+ with t[3]:
+  b1,b2,b3,b4=st.columns(4)
+  if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
+  if b2.button("AFTERNOON"): st.json(run_wave_scan("AFTERNOON",game_date=selected_date))
+  if b3.button("PREGAME"): st.json(run_wave_scan("PREGAME",game_date=selected_date))
+  if b4.button("Boxscore Sync"): st.json(run_overnight_sync_and_backup())
+  ds=st.selectbox("Diag Scope",["ALL","NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"])
+  if st.button("Run Diagnostics"): st.json(run_sport_diagnostics(sport=ds,force=True))
+  ddf=pd.read_sql_query("SELECT * FROM diagnostics_log ORDER BY diag_id DESC LIMIT 10",conn)
+  if not ddf.empty: st.dataframe(ddf,use_container_width=True)
