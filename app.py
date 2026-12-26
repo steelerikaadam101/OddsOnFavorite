@@ -25,6 +25,9 @@ with st.sidebar:
  min_ev=st.slider("Min EV %",-5.0,20.0,0.0,0.5)
  min_conf=st.slider("Min Conf",0,100,0,5)
 conn=get_connection()
+if TEST_MODE:
+ conn.execute("INSERT OR IGNORE INTO games(event_id,sport,game_date,away_team,home_team,spread_home,total_line,ml_home,ml_away,top_side,top_line,top_odds,true_prob,ev_pct,kelly_units,confidence_score,drivers_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",("NFL::2026-12-25::1::Los Angeles Rams@Seattle Seahawks","NFL","2026-12-25","Los Angeles Rams","Seattle Seahawks",-12.0,38.5,-550,410,"Seattle Seahawks",-12.0,-110,0.585,11.68,2.15,84,'["Sharp handle divergence (+12%)","Seahawks top-5 defensive EPA/play"]'))
+ conn.commit()
 dates_df=pd.read_sql_query("SELECT DISTINCT game_date FROM games ORDER BY game_date DESC",conn)
 avail=dates_df["game_date"].tolist() if not dates_df.empty else [datetime.utcnow().strftime("%Y-%m-%d")]
 selected_date=st.sidebar.selectbox("Slate Date",avail)
@@ -54,7 +57,7 @@ with t[1]:
  legs=st.multiselect("Leg Counts",[2,3,4],default=[2,3])
  if len(cands)>=2 and legs:
   for i,p in enumerate(build_parlay_combinations(cands,leg_counts=legs,top_n=10),1):
-   st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b></div>",unsafe_allow_html=True)
+   st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('side')} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
 if st.session_state.is_admin:
  with t[2]:
   c_src,c_sp=st.columns(2)
@@ -76,3 +79,9 @@ if st.session_state.is_admin:
   if st.button("Run Diagnostics"): st.json(run_sport_diagnostics(sport=ds,force=True))
   ddf=pd.read_sql_query("SELECT * FROM diagnostics_log ORDER BY diag_id DESC LIMIT 10",conn)
   if not ddf.empty: st.dataframe(ddf,use_container_width=True)
+  if not ddf.empty:
+   for _,dr in ddf[ddf["approval_status"]=="PENDING"].iterrows():
+    did=int(dr["diag_id"])
+    ca,cb=st.columns(2)
+    if ca.button(f"Approve #{did}",key=f"a{did}"): st.json(approve_diagnostic_proposal(did,True)); st.rerun()
+    if cb.button(f"Reject #{did}",key=f"r{did}"): st.json(approve_diagnostic_proposal(did,False)); st.rerun()
