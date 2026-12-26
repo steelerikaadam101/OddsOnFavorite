@@ -25,9 +25,8 @@ with st.sidebar:
  min_ev=st.slider("Min EV %",-5.0,20.0,0.0,0.5)
  min_conf=st.slider("Min Conf",0,100,0,5)
 conn=get_connection()
-if TEST_MODE:
- conn.execute("INSERT OR IGNORE INTO games(event_id,sport,game_date,away_team,home_team,spread_home,total_line,ml_home,ml_away,top_side,top_line,top_odds,true_prob,ev_pct,kelly_units,confidence_score,drivers_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",("NFL::2026-12-25::1::Los Angeles Rams@Seattle Seahawks","NFL","2026-12-25","Los Angeles Rams","Seattle Seahawks",-12.0,38.5,-550,410,"Seattle Seahawks",-12.0,-110,0.585,11.68,2.15,84,'["Sharp handle divergence (+12%)","Seahawks top-5 defensive EPA/play"]'))
- conn.commit()
+if TEST_MODE and pd.read_sql_query("SELECT 1 FROM games WHERE game_date='2026-12-25'",conn).empty:
+ run_wave_scan("MORNING",game_date="2026-12-25")
 dates_df=pd.read_sql_query("SELECT DISTINCT game_date FROM games ORDER BY game_date DESC",conn)
 avail=dates_df["game_date"].tolist() if not dates_df.empty else [datetime.utcnow().strftime("%Y-%m-%d")]
 selected_date=st.sidebar.selectbox("Slate Date",avail)
