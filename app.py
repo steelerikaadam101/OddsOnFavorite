@@ -60,7 +60,10 @@ with t[0]:
    st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
 with t[1]:
  pq="SELECT * FROM player_props WHERE game_date=?"+(" AND sport=?" if selected_sport!="ALL" else "")
- pdf=pd.read_sql_query(pq,conn,params=par)
+ try:
+  pdf=pd.read_sql_query(pq,conn,params=par)
+ except Exception:
+  pdf=pd.DataFrame()
  if pdf.empty: st.info("No player props on this slate yet.")
  else:
   for _,pr in pdf.sort_values("ev_pct",ascending=False).iterrows():
