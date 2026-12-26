@@ -75,7 +75,7 @@ with t[2]:
   for i,p in enumerate(build_parlay_combinations(cands,leg_counts=legs,top_n=10),1):
    st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('side')} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
 if st.session_state.is_admin:
- with t[2]:
+ with t[3]:
   c_src,c_sp=st.columns(2)
   src=c_src.radio("Source",["DraftKings","Cleatz"],horizontal=True)
   sp_list=["NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"]
