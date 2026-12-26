@@ -111,7 +111,7 @@ def parse_draftkings_bulk(raw_text: str, sport: str, game_date: str) -> List[Dic
     if current:
         parsed_games.append(current)
 
-    return parsed_games
+    return parsed_games or _vparse(raw_text,sport,game_date,"DraftKings")
 
 def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[str, Any]]:
     """
@@ -209,7 +209,7 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
     if current:
         parsed_games.append(current)
 
-    return parsed_games
+    return parsed_games or _vparse(raw_text,sport,game_date,"Cleatz")
 
 def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict[str, int]:
     """
@@ -300,3 +300,23 @@ if __name__ == "__main__":
     """
     print("DK Parsed:", parse_draftkings_bulk(sample_dk, "NBA", "2026-12-25"))
     print("Cleatz Parsed:", parse_cleatz_bulk(sample_cl, "NBA", "2026-12-25"))
+
+def _vparse(raw,sp,dt,src):
+ ls=[x.strip() for x in raw.splitlines() if x.strip()]
+ pfx="dk" if src=="DraftKings" else "cl"
+ ent=[];i=0
+ while i<len(ls):
+  if not re.match(r"^[+-]?\d+(\.\d+)?%?$",ls[i]):
+   ps=[];j=i+1
+   while j<len(ls) and len(ps)<2:
+    m=re.match(r"^(\d{1,3}(?:\.\d+)?)%$",ls[j])
+    if m: ps.append(float(m.group(1)))
+    elif not re.match(r"^[+-]?\d+(\.\d+)?$",ls[j]): break
+    j+=1
+   if len(ps)==2: ent.append((ls[i],ps[0],ps[1]));i=j;continue
+  i+=1
+ tms=[e for e in ent if not e[0].lower().startswith(("over","under"))]
+ if len(tms)<2: return []
+ a=normalize_team_name(tms[0][0],sp) if "normalize_team_name" in globals() else tms[0][0]
+ h=normalize_team_name(tms[1][0],sp) if "normalize_team_name" in globals() else tms[1][0]
+ return [{"event_id":f"{sp}::{dt}::1::{a}@{h}","sport":sp,"game_date":dt,"source":src,"away_team":a,"home_team":h,f"{pfx}_spread_away_money":tms[0][1],f"{pfx}_spread_away_tickets":tms[0][2],f"{pfx}_spread_home_money":tms[1][1],f"{pfx}_spread_home_tickets":tms[1][2]}]
