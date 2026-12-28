@@ -81,7 +81,7 @@ with t[0]:
                st.caption("No multi-wave line snapshots recorded yet.")
        st.markdown("**🎯 Sharp Money Gap Splits (DraftKings & Cleatz)**")
        try:
-           gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds,result,net_units,graded FROM gap_performance WHERE event_id=? ORDER BY ABS(gap_pct) DESC",conn,params=(eid,))
+           gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],odds AS Odds,result,net_units,graded FROM gap_performance WHERE event_id=? ORDER BY ABS(gap_pct) DESC",conn,params=(eid,))
            if not gap_df.empty:
                gap_df["Status"]=gap_df.apply(lambda x: f"{x['result']} ({x['net_units']:+.2f}u)" if x["graded"]==1 else "Pending",axis=1)
                st.dataframe(gap_df.drop(columns=["result","net_units","graded"]),use_container_width=True,hide_index=True)
@@ -192,7 +192,7 @@ if st.session_state.is_admin:
      except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
      st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
      try:
-         all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
+         all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],odds AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
          if not all_gaps.empty:
              st.dataframe(all_gaps,use_container_width=True,hide_index=True)
          else:
