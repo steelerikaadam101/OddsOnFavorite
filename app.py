@@ -100,7 +100,7 @@ with t[0]:
        st.markdown("**🏟️ Team Profiles & L3 / L5 / L10 Form**")
        try:
            tdf=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=? AND team_name IN (?,?)",conn,params=(sp,aw,hm))
-           g_hist=pd.read_sql_query("SELECT home_team,away_team,home_score,away_score,pregame_spread_home,pregame_total FROM games WHERE sport=? AND status='final' AND (home_team IN (?,?) OR away_team IN (?,?)) ORDER BY commence_time DESC LIMIT 30",conn,params=(sp,aw,hm,aw,hm))
+           g_hist=pd.read_sql_query("SELECT home_team,away_team,home_score,away_score,pregame_spread_home,pregame_total FROM games WHERE sport=? AND status='final' AND (home_team IN (?,?) OR away_team IN (?,?)) ORDER BY game_date DESC LIMIT 30",conn,params=(sp,aw,hm,aw,hm))
            l_rows=[]
            for tm in [aw,hm]:
                t_g=g_hist[(g_hist["home_team"]==tm)|(g_hist["away_team"]==tm)] if not g_hist.empty else pd.DataFrame()
