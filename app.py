@@ -79,6 +79,15 @@ with t[0]:
                st.dataframe(pd.DataFrame(waves),use_container_width=True,hide_index=True)
            else:
                st.caption("No multi-wave line snapshots recorded yet.")
+       st.markdown("**🎯 Sharp Money Gap Splits (DraftKings & Cleatz)**")
+       try:
+           gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds,result,net_units,graded FROM gap_performance WHERE event_id=? ORDER BY ABS(gap_pct) DESC",conn,params=(eid,))
+           if not gap_df.empty:
+               gap_df["Status"]=gap_df.apply(lambda x: f"{x['result']} ({x['net_units']:+.2f}u)" if x["graded"]==1 else "Pending",axis=1)
+               st.dataframe(gap_df.drop(columns=["result","net_units","graded"]),use_container_width=True,hide_index=True)
+           else:
+               st.caption("No DraftKings or Cleatz gap splits parsed for this game yet (paste splits in Splits Parser tab).")
+       except Exception as ex: st.caption(f"Gap splits unavailable: {ex}")
        st.markdown("**⏱️ All Quarters & Periods Breakdown (1Q–4Q / 1H–2H / P1–P3)**")
        try:
            import re as _re
