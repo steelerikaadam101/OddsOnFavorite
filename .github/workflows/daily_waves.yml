@@ -1,3 +1,5 @@
+permissions:
+  contents: write
 name: Daily OddsOnFavorite Waves
 on:
   schedule:
@@ -25,3 +27,9 @@ jobs:
           elif [ "$HR" = "14" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('MORNING'))";
           elif [ "$HR" = "19" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('AFTERNOON'))";
           else python -c "from scanner import run_wave_scan; print(run_wave_scan('PREGAME'))"; fi
+      - name: Save Season Database
+        run: |
+          git config user.name "OddsOnFavorite Bot"
+          git config user.email "bot@oddsonfavorite.app"
+          git add -f sports_app.db sports_app_test.db backups/ 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Auto-sync season stats database" && git pull --rebase && git push)
