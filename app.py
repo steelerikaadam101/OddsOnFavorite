@@ -154,31 +154,32 @@ with t[2]:
  if len(cands)>=2 and legs:
   for i,p in enumerate(build_parlay_combinations(cands,leg_counts=legs,top_n=10),1):
    st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('side')} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
-if st.session_state.is_admin:
+if len(t) > 3:
  with t[3]:
-     sp_sport=st.selectbox("Splits Sport",["NBA","NFL","CFB","CBB","NHL","MLB"],key="sp_sport")
-     sc1,sc2=st.columns(2)
-     with sc1:
-         dk_txt=st.text_area("Paste DraftKings splits text",height=220,key="dk_box")
-     with sc2:
-         cl_txt=st.text_area("Paste Cleatz splits text",height=220,key="cl_box")
-     if st.button("Parse & Save Splits",type="primary",key="btn_save_splits"):
-         tot_p=0; tot_s=0
-         if dk_txt.strip():
-             p1=parse_draftkings_bulk(dk_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
-             r1=save_parsed_splits(p1); tot_p+=len(p1); tot_s+=r1.get("saved",0) if isinstance(r1,dict) else 0
-         if cl_txt.strip():
-             p2=parse_cleatz_bulk(cl_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
-             r2=save_parsed_splits(p2); tot_p+=len(p2); tot_s+=r2.get("saved",0) if isinstance(r2,dict) else 0
-         st.success(f"Parsed {tot_p} games -> Saved: {tot_s} (DraftKings + Cleatz)")
-     st.markdown("**🏆 DraftKings vs. Cleatz Leaderboard (Spread • Total • Moneyline)**")
-     try:
-         h2h=pd.read_sql_query("SELECT source AS Source,market AS Market,COUNT(*) AS Graded,SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) AS Wins,SUM(CASE WHEN result='LOSS' THEN 1 ELSE 0 END) AS Losses,ROUND(100.0*SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END)/MAX(1,COUNT(*)),1) AS [Win %],ROUND(SUM(COALESCE(net_units,0)),2) AS [Net Units],ROUND(AVG(ABS(gap_pct)),1) AS [Avg Gap %] FROM gap_performance WHERE graded=1 GROUP BY source,market ORDER BY market, [Net Units] DESC",conn)
-         if not h2h.empty:
-             st.dataframe(h2h.style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
-         else:
-             st.caption("No graded DraftKings vs. Cleatz plays yet — overnight Boxscore Sync will populate Win %, Net Units, and Spread/Total/ML comparison automatically.")
-     except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
+     if st.session_state.is_admin:
+         sp_sport=st.selectbox("Splits Sport",["NBA","NFL","CFB","CBB","NHL","MLB"],key="sp_sport")
+         sc1,sc2=st.columns(2)
+         with sc1:
+             dk_txt=st.text_area("Paste DraftKings splits text",height=220,key="dk_box")
+         with sc2:
+             cl_txt=st.text_area("Paste Cleatz splits text",height=220,key="cl_box")
+         if st.button("Parse & Save Splits",type="primary",key="btn_save_splits"):
+             tot_p=0; tot_s=0
+             if dk_txt.strip():
+                 p1=parse_draftkings_bulk(dk_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
+                 r1=save_parsed_splits(p1); tot_p+=len(p1); tot_s+=r1.get("saved",0) if isinstance(r1,dict) else 0
+             if cl_txt.strip():
+                 p2=parse_cleatz_bulk(cl_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
+                 r2=save_parsed_splits(p2); tot_p+=len(p2); tot_s+=r2.get("saved",0) if isinstance(r2,dict) else 0
+             st.success(f"Parsed {tot_p} games -> Saved: {tot_s} (DraftKings + Cleatz)")
+         st.markdown("**🏆 DraftKings vs. Cleatz Leaderboard (Spread • Total • Moneyline)**")
+         try:
+             h2h=pd.read_sql_query("SELECT source AS Source,market AS Market,COUNT(*) AS Graded,SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) AS Wins,SUM(CASE WHEN result='LOSS' THEN 1 ELSE 0 END) AS Losses,ROUND(100.0*SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END)/MAX(1,COUNT(*)),1) AS [Win %],ROUND(SUM(COALESCE(net_units,0)),2) AS [Net Units],ROUND(AVG(ABS(gap_pct)),1) AS [Avg Gap %] FROM gap_performance WHERE graded=1 GROUP BY source,market ORDER BY market, [Net Units] DESC",conn)
+             if not h2h.empty:
+                 st.dataframe(h2h.style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
+             else:
+                 st.caption("No graded DraftKings vs. Cleatz plays yet — overnight Boxscore Sync will populate Win %, Net Units, and Spread/Total/ML comparison automatically.")
+         except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
      st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
      try:
          all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
@@ -187,19 +188,20 @@ if st.session_state.is_admin:
          else:
              st.caption("No gap splits saved yet — paste DraftKings on the left and Cleatz on the right, then click Parse & Save Splits.")
      except Exception as ex: st.caption(f"Gap table error: {ex}")
- with t[4]:
-  b1,b2,b3,b4=st.columns(4)
-  if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
-  if b2.button("AFTERNOON"): st.json(run_wave_scan("AFTERNOON",game_date=selected_date))
-  if b3.button("PREGAME"): st.json(run_wave_scan("PREGAME",game_date=selected_date))
-  if b4.button("Boxscore Sync"): st.json(run_overnight_sync_and_backup())
-  ds=st.selectbox("Diag Scope",["ALL","NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"])
-  if st.button("Run Diagnostics"): st.json(run_sport_diagnostics(sport=ds,force=True))
-  ddf=pd.read_sql_query("SELECT * FROM diagnostics_log ORDER BY diag_id DESC LIMIT 10",conn)
-  if not ddf.empty: st.dataframe(ddf,use_container_width=True)
-  if not ddf.empty:
-   for _,dr in ddf[ddf["approval_status"]=="PENDING"].iterrows():
-    did=int(dr["diag_id"])
-    ca,cb=st.columns(2)
-    if ca.button(f"Approve #{did}",key=f"a{did}"): st.json(approve_diagnostic_proposal(did,True)); st.rerun()
-    if cb.button(f"Reject #{did}",key=f"r{did}"): st.json(approve_diagnostic_proposal(did,False)); st.rerun()
+ if st.session_state.is_admin and len(t) > 4:
+     with t[4]:
+      b1,b2,b3,b4=st.columns(4)
+      if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
+      if b2.button("AFTERNOON"): st.json(run_wave_scan("AFTERNOON",game_date=selected_date))
+      if b3.button("PREGAME"): st.json(run_wave_scan("PREGAME",game_date=selected_date))
+      if b4.button("Boxscore Sync"): st.json(run_overnight_sync_and_backup())
+      ds=st.selectbox("Diag Scope",["ALL","NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"])
+      if st.button("Run Diagnostics"): st.json(run_sport_diagnostics(sport=ds,force=True))
+      ddf=pd.read_sql_query("SELECT * FROM diagnostics_log ORDER BY diag_id DESC LIMIT 10",conn)
+      if not ddf.empty: st.dataframe(ddf,use_container_width=True)
+      if not ddf.empty:
+       for _,dr in ddf[ddf["approval_status"]=="PENDING"].iterrows():
+        did=int(dr["diag_id"])
+        ca,cb=st.columns(2)
+        if ca.button(f"Approve #{did}",key=f"a{did}"): st.json(approve_diagnostic_proposal(did,True)); st.rerun()
+        if cb.button(f"Reject #{did}",key=f"r{did}"): st.json(approve_diagnostic_proposal(did,False)); st.rerun()
