@@ -166,6 +166,14 @@ if st.session_state.is_admin:
              p2=parse_cleatz_bulk(cl_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
              r2=save_parsed_splits(p2); tot_p+=len(p2); tot_s+=r2.get("saved",0) if isinstance(r2,dict) else 0
          st.success(f"Parsed {tot_p} games -> Saved: {tot_s} (DraftKings + Cleatz)")
+     st.markdown("**🏆 DraftKings vs. Cleatz Leaderboard (Spread • Total • Moneyline)**")
+     try:
+         h2h=pd.read_sql_query("SELECT source AS Source,market AS Market,COUNT(*) AS Graded,SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) AS Wins,SUM(CASE WHEN result='LOSS' THEN 1 ELSE 0 END) AS Losses,ROUND(100.0*SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END)/MAX(1,COUNT(*)),1) AS [Win %],ROUND(SUM(COALESCE(net_units,0)),2) AS [Net Units],ROUND(AVG(ABS(gap_pct)),1) AS [Avg Gap %] FROM gap_performance WHERE graded=1 GROUP BY source,market ORDER BY market, [Net Units] DESC",conn)
+         if not h2h.empty:
+             st.dataframe(h2h,use_container_width=True,hide_index=True)
+         else:
+             st.caption("No graded DraftKings vs. Cleatz plays yet — overnight Boxscore Sync will populate Win %, Net Units, and Spread/Total/ML comparison automatically.")
+     except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
      st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
      try:
          all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
