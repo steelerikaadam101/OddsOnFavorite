@@ -160,10 +160,10 @@ if st.session_state.is_admin:
      if st.button("Parse & Save Splits",type="primary",key="btn_save_splits"):
          tot_p=0; tot_s=0
          if dk_txt.strip():
-             p1=parse_draftkings_bulk(dk_txt,sp_sport,str(slate_date))
+             p1=parse_draftkings_bulk(dk_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
              r1=save_parsed_splits(p1); tot_p+=len(p1); tot_s+=r1.get("saved",0) if isinstance(r1,dict) else 0
          if cl_txt.strip():
-             p2=parse_cleatz_bulk(cl_txt,sp_sport,str(slate_date))
+             p2=parse_cleatz_bulk(cl_txt,sp_sport,datetime.now().strftime("%Y-%m-%d"))
              r2=save_parsed_splits(p2); tot_p+=len(p2); tot_s+=r2.get("saved",0) if isinstance(r2,dict) else 0
          st.success(f"Parsed {tot_p} games -> Saved: {tot_s} (DraftKings + Cleatz)")
      st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
