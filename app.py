@@ -52,6 +52,11 @@ c3.metric("Top EV %",f"{filt['ev_pct'].max():.2f}%" if not filt.empty else "0.00
 c4.metric("Total Kelly",f"{filt[filt['ev_pct']>0]['kelly_units'].sum():.2f}u" if not filt.empty else "0.00u")
 tabs=["📊 Top Edges & Slate","🔥 Player Props","🎯 Correlation Parlays"]+(["📋 Splits Parser","🛠️ Admin & Diagnostics"] if st.session_state.is_admin else [])
 t=st.tabs(tabs)
+def _src_style(v):
+    s_up=str(v).upper()
+    if "CLEATZ" in s_up: return "background-color: rgba(30, 144, 255, 0.22); color: #38BDF8; font-weight: bold;"
+    if "DRAFTKINGS" in s_up: return "background-color: rgba(255, 85, 0, 0.22); color: #FF6B1A; font-weight: bold;"
+    return ""
 with t[0]:
  if filt.empty: st.warning("No games match filters.")
  else:
@@ -84,7 +89,7 @@ with t[0]:
            gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds,result,net_units,graded FROM gap_performance WHERE event_id=? ORDER BY ABS(gap_pct) DESC",conn,params=(eid,))
            if not gap_df.empty:
                gap_df["Status"]=gap_df.apply(lambda x: f"{x['result']} ({x['net_units']:+.2f}u)" if x["graded"]==1 else "Pending",axis=1)
-               st.dataframe(gap_df.drop(columns=["result","net_units","graded"]),use_container_width=True,hide_index=True)
+               st.dataframe(gap_df.drop(columns=["result","net_units","graded"]).style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
            else:
                st.caption("No DraftKings or Cleatz gap splits parsed for this game yet (paste splits in Splits Parser tab).")
        except Exception as ex: st.caption(f"Gap splits unavailable: {ex}")
@@ -170,7 +175,7 @@ if st.session_state.is_admin:
      try:
          h2h=pd.read_sql_query("SELECT source AS Source,market AS Market,COUNT(*) AS Graded,SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END) AS Wins,SUM(CASE WHEN result='LOSS' THEN 1 ELSE 0 END) AS Losses,ROUND(100.0*SUM(CASE WHEN result='WIN' THEN 1 ELSE 0 END)/MAX(1,COUNT(*)),1) AS [Win %],ROUND(SUM(COALESCE(net_units,0)),2) AS [Net Units],ROUND(AVG(ABS(gap_pct)),1) AS [Avg Gap %] FROM gap_performance WHERE graded=1 GROUP BY source,market ORDER BY market, [Net Units] DESC",conn)
          if not h2h.empty:
-             st.dataframe(h2h,use_container_width=True,hide_index=True)
+             st.dataframe(h2h.style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
          else:
              st.caption("No graded DraftKings vs. Cleatz plays yet — overnight Boxscore Sync will populate Win %, Net Units, and Spread/Total/ML comparison automatically.")
      except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
@@ -178,7 +183,7 @@ if st.session_state.is_admin:
      try:
          all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
          if not all_gaps.empty:
-             st.dataframe(all_gaps,use_container_width=True,hide_index=True)
+             st.dataframe(all_gaps.style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
          else:
              st.caption("No gap splits saved yet — paste DraftKings on the left and Cleatz on the right, then click Parse & Save Splits.")
      except Exception as ex: st.caption(f"Gap table error: {ex}")
