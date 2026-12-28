@@ -227,7 +227,7 @@ def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict
             if row and (dict(row).get("status") or "").upper() in ("LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"):
                 skipped_live += 1
                 continue
-            if (dict(row).get("status") or "").upper() in {"LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"}:
+            if row and (dict(row).get("status") or "").upper() in {"LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"}:
                 skipped_live += 1
                 continue
 
