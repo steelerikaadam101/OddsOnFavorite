@@ -100,10 +100,19 @@ with t[0]:
        st.markdown("**🏟️ Team Profiles & L3 / L5 / L10 Form**")
        try:
            tdf=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=? AND team_name IN (?,?)",conn,params=(sp,aw,hm))
-           if not tdf.empty:
-               st.dataframe(tdf,use_container_width=True,hide_index=True)
-           else:
-               st.caption("No team profile or L3/L5/L10 rolling stats synced yet.")
+           g_hist=pd.read_sql_query("SELECT home_team,away_team,home_score,away_score,pregame_spread_home,pregame_total FROM games WHERE sport=? AND status='final' AND (home_team IN (?,?) OR away_team IN (?,?)) ORDER BY commence_time DESC LIMIT 30",conn,params=(sp,aw,hm,aw,hm))
+           l_rows=[]
+           for tm in [aw,hm]:
+               t_g=g_hist[(g_hist["home_team"]==tm)|(g_hist["away_team"]==tm)] if not g_hist.empty else pd.DataFrame()
+               def _win_sum(sub):
+                   if sub.empty: return "Pending (Sync)"
+                   w=sum(1 for _,x in sub.iterrows() if (x["home_team"]==tm and x["home_score"]>x["away_score"]) or (x["away_team"]==tm and x["away_score"]>x["home_score"]))
+                   pts=sum((x["home_score"] if x["home_team"]==tm else x["away_score"]) for _,x in sub.iterrows())/len(sub)
+                   return f"{w}-{len(sub)-w} ({pts:.1f} ppg)"
+               tp_row=tdf[tdf["team_name"]==tm].iloc[0] if (not tdf.empty and not tdf[tdf["team_name"]==tm].empty) else None
+               rs=json.loads(tp_row["rolling_stats_json"]) if (tp_row is not None and tp_row.get("rolling_stats_json")) else {}
+               l_rows.append({"Team":tm,"Record":tp_row["overall_record"] if tp_row is not None else "-","ATS":tp_row["ats_record"] if tp_row is not None else "-","O/U":tp_row["ou_record"] if tp_row is not None else "-","L3 Form":rs.get("L3",_win_sum(t_g.head(3))),"L5 Form":rs.get("L5",_win_sum(t_g.head(5))),"L10 Form":rs.get("L10",_win_sum(t_g.head(10)))})
+           st.dataframe(pd.DataFrame(l_rows),use_container_width=True,hide_index=True)
        except Exception as ex: st.caption(f"Team profiles unavailable: {ex}")
        st.markdown("**🔥 Game Player Props & Recent Logs**")
        try:
