@@ -89,7 +89,7 @@ with t[0]:
        except Exception as ex: st.caption(f"Team profiles unavailable: {ex}")
        st.markdown("**🔥 Game Player Props & Recent Logs**")
        try:
-           gprops=pd.read_sql_query("SELECT player_name,team_name,prop_type,line,recommended_side,proj_stat,ev_pct,kelly_units,confidence_score,period_avgs_json FROM player_profiles WHERE event_id=? ORDER BY ev_pct DESC",conn,params=(eid,))
+           gprops=pd.read_sql_query("SELECT player_name,team_name,market,pregame_line,recommended_side,proj_stat,ev_pct,kelly_units,confidence_score,period_avgs_json FROM player_profiles WHERE event_id=? ORDER BY ev_pct DESC",conn,params=(eid,))
            if not gprops.empty:
                st.dataframe(gprops,use_container_width=True,hide_index=True)
            else:
