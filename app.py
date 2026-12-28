@@ -151,23 +151,29 @@ with t[2]:
    st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('side')} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
 if st.session_state.is_admin:
  with t[3]:
-  c_src,c_sp=st.columns(2)
-  src=c_src.radio("Source",["DraftKings","Cleatz"],horizontal=True)
-  sp_list=["NFL","CFB","NBA","CBB","NHL","MLB","MMA","TENNIS","GOLF"]
-  sp=c_sp.selectbox("Splits Sport",sp_list,index=sp_list.index(selected_sport) if selected_sport in sp_list else 0)
-  raw=st.text_area(f"Paste {src} splits text",height=180)
-  if st.button("Parse & Save") and raw.strip():
-   fn=parse_draftkings_bulk if src=="DraftKings" else parse_cleatz_bulk
-   parsed=fn(raw,sp,selected_date)
-   res=save_parsed_splits(parsed); st.success(f"Parsed {len(parsed)} games -> Saved: {res}")
-   st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
-   try:
-       all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,source AS Source,market AS Market,side AS Side,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds FROM gap_performance ORDER BY id DESC LIMIT 50",conn)
-       if not all_gaps.empty:
-           st.dataframe(all_gaps,use_container_width=True,hide_index=True)
-       else:
-           st.caption("No gap splits saved yet — paste DraftKings or Cleatz splits above and click Parse & Save.")
-   except Exception as ex: st.caption(f"Gap table error: {ex}")
+     sp_sport=st.selectbox("Splits Sport",["NBA","NFL","CFB","CBB","NHL","MLB"],key="sp_sport")
+     sc1,sc2=st.columns(2)
+     with sc1:
+         dk_txt=st.text_area("Paste DraftKings splits text",height=220,key="dk_box")
+     with sc2:
+         cl_txt=st.text_area("Paste Cleatz splits text",height=220,key="cl_box")
+     if st.button("Parse & Save Splits",type="primary",key="btn_save_splits"):
+         tot_p=0; tot_s=0
+         if dk_txt.strip():
+             p1=parse_draftkings_bulk(dk_txt,sp_sport,str(slate_date))
+             r1=save_parsed_splits(p1); tot_p+=len(p1); tot_s+=r1.get("saved",0) if isinstance(r1,dict) else 0
+         if cl_txt.strip():
+             p2=parse_cleatz_bulk(cl_txt,sp_sport,str(slate_date))
+             r2=save_parsed_splits(p2); tot_p+=len(p2); tot_s+=r2.get("saved",0) if isinstance(r2,dict) else 0
+         st.success(f"Parsed {tot_p} games -> Saved: {tot_s} (DraftKings + Cleatz)")
+     st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
+     try:
+         all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,ticket_pct AS [Ticket %],money_pct AS [Money %],gap_pct AS [Gap %],odds AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
+         if not all_gaps.empty:
+             st.dataframe(all_gaps,use_container_width=True,hide_index=True)
+         else:
+             st.caption("No gap splits saved yet — paste DraftKings on the left and Cleatz on the right, then click Parse & Save Splits.")
+     except Exception as ex: st.caption(f"Gap table error: {ex}")
  with t[4]:
   b1,b2,b3,b4=st.columns(4)
   if b1.button("MORNING"): st.json(run_wave_scan("MORNING",game_date=selected_date))
