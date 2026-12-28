@@ -64,22 +64,36 @@ with t[0]:
        with c1:
            st.markdown("**📊 All Model Drivers & Context**")
            for d_item in drv: st.write(f"• {d_item}")
-           for lbl,col in [("Pricing","full_pricing_json"),("Weather","weather_json"),("Starters","starter_info_json"),("Period Splits","period_splits_json")]:
+           for lbl,col in [("Weather","weather_json"),("Starters","starter_info_json"),("Period Splits","period_splits_json")]:
                val=r.get(col)
                if val and str(val) not in ("","{}","[]","None"): st.caption(f"{lbl}: {val}")
+           if r.get("full_pricing_json"):
+               try:
+                   pr=json.loads(r["full_pricing_json"]) if isinstance(r["full_pricing_json"],str) else r["full_pricing_json"]
+                   if pr: st.markdown("**💰 All Markets Pricing**"); st.dataframe(pd.DataFrame(pr)[["label","odds","true_prob_pct","ev_pct","kelly_units","confidence_score"]],use_container_width=True,hide_index=True)
+               except Exception: pass
        with c2:
            st.markdown("**📈 Wave Line Movement & Sharp Splits**")
            waves=[{"Wave":w.upper(),"Home Sprd":r.get(f"{w}_spread_home"),"Total":r.get(f"{w}_total"),"ML H/A":f"{r.get(f'{w}_ml_home')}/{r.get(f'{w}_ml_away')}","Sharp ML H/A":f"{r.get(f'{w}_sharp_ml_home')}/{r.get(f'{w}_sharp_ml_away')}","Hold %":r.get(f"{w}_hold_pct")} for w in ["morning","afternoon","pregame"] if any(pd.notna(r.get(f"{w}_{k}")) for k in ["spread_home","total","ml_home","sharp_ml_home","hold_pct"])]
-           st.dataframe(pd.DataFrame(waves),use_container_width=True,hide_index=True) if waves else st.caption("No multi-wave line snapshots recorded yet.")
+           if waves:
+               st.dataframe(pd.DataFrame(waves),use_container_width=True,hide_index=True)
+           else:
+               st.caption("No multi-wave line snapshots recorded yet.")
        st.markdown("**🏟️ Team Profiles & L3 / L5 / L10 Form**")
        try:
            tdf=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=? AND team_name IN (?,?)",conn,params=(sp,aw,hm))
-           st.dataframe(tdf,use_container_width=True,hide_index=True) if not tdf.empty else st.caption("No team profile or L3/L5/L10 rolling stats synced yet.")
+           if not tdf.empty:
+               st.dataframe(tdf,use_container_width=True,hide_index=True)
+           else:
+               st.caption("No team profile or L3/L5/L10 rolling stats synced yet.")
        except Exception as ex: st.caption(f"Team profiles unavailable: {ex}")
        st.markdown("**🔥 Game Player Props & Recent Logs**")
        try:
            gprops=pd.read_sql_query("SELECT player_name,team_name,prop_type,line,recommended_side,proj_stat,ev_pct,kelly_units,confidence_score,period_avgs_json FROM player_profiles WHERE event_id=? ORDER BY ev_pct DESC",conn,params=(eid,))
-           st.dataframe(gprops,use_container_width=True,hide_index=True) if not gprops.empty else st.caption("No player props scanned for this game yet.")
+           if not gprops.empty:
+               st.dataframe(gprops,use_container_width=True,hide_index=True)
+           else:
+               st.caption("No player props scanned for this game yet.")
            glogs=pd.read_sql_query("SELECT game_date,player_name,team_name,minutes_or_toip,stats_json FROM player_game_logs WHERE sport=? AND team_name IN (?,?) ORDER BY game_date DESC LIMIT 15",conn,params=(sp,aw,hm))
            if not glogs.empty: st.caption("Recent Player Game Logs (L3/L5/L10 Boxscores):"); st.dataframe(glogs,use_container_width=True,hide_index=True)
        except Exception as ex: st.caption(f"Props/logs unavailable: {ex}")
