@@ -224,10 +224,10 @@ def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict
         for item in parsed_games:
             eid = item["event_id"]
             row = conn.execute("SELECT status, pregame_spread_home_odds, pregame_spread_away_odds, pregame_over_odds, pregame_under_odds, pregame_ml_home, pregame_ml_away FROM games WHERE event_id = ?;", (eid,)).fetchone()
-            if row and (row[0] or "").upper() in ("LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"):
+            if row and (dict(row).get("status") or "").upper() in ("LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"):
                 skipped_live += 1
                 continue
-            if (row[0] or "").upper() in {"LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"}:
+            if (dict(row).get("status") or "").upper() in {"LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"}:
                 skipped_live += 1
                 continue
 
