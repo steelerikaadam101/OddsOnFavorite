@@ -224,7 +224,8 @@ def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict
         for item in parsed_games:
             eid = item["event_id"]
             row = conn.execute("SELECT status, pregame_spread_home_odds, pregame_spread_away_odds, pregame_over_odds, pregame_under_odds, pregame_ml_home, pregame_ml_away FROM games WHERE event_id = ?;", (eid,)).fetchone()
-            if not row:
+            if row and (row["status"] or "").upper() in ("LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"):
+                skipped_live += 1
                 continue
             if (row["status"] or "").upper() in {"LIVE", "IN_PROGRESS", "FINAL", "COMPLETED"}:
                 skipped_live += 1
@@ -251,12 +252,12 @@ def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict
 
             # Log 100% of positive/zero/negative gaps into gap_performance for Stage 2 learning
             gap_pairs = [
-                ("SPREAD", "AWAY", item.get(f"{prefix}_spread_away_tickets"), item.get(f"{prefix}_spread_away_money"), row["pregame_spread_away_odds"]),
-                ("SPREAD", "HOME", item.get(f"{prefix}_spread_home_tickets"), item.get(f"{prefix}_spread_home_money"), row["pregame_spread_home_odds"]),
-                ("TOTAL",  "OVER", item.get(f"{prefix}_total_over_tickets"),  item.get(f"{prefix}_total_over_money"),  row["pregame_over_odds"]),
-                ("TOTAL",  "UNDER",item.get(f"{prefix}_total_under_tickets"), item.get(f"{prefix}_total_under_money"), row["pregame_under_odds"]),
-                ("ML",     "AWAY", item.get(f"{prefix}_ml_away_tickets"),     item.get(f"{prefix}_ml_away_money"),     row["pregame_ml_away"]),
-                ("ML",     "HOME", item.get(f"{prefix}_ml_home_tickets"),     item.get(f"{prefix}_ml_home_money"),     row["pregame_ml_home"]),
+                ("SPREAD", "AWAY", item.get(f"{prefix}_spread_away_tickets"), item.get(f"{prefix}_spread_away_money"), (row["pregame_spread_away_odds"] if row else None)),
+                ("SPREAD", "HOME", item.get(f"{prefix}_spread_home_tickets"), item.get(f"{prefix}_spread_home_money"), (row["pregame_spread_home_odds"] if row else None)),
+                ("TOTAL",  "OVER", item.get(f"{prefix}_total_over_tickets"),  item.get(f"{prefix}_total_over_money"),  (row["pregame_over_odds"] if row else None)),
+                ("TOTAL",  "UNDER",item.get(f"{prefix}_total_under_tickets"), item.get(f"{prefix}_total_under_money"), (row["pregame_under_odds"] if row else None)),
+                ("ML",     "AWAY", item.get(f"{prefix}_ml_away_tickets"),     item.get(f"{prefix}_ml_away_money"),     (row["pregame_ml_away"] if row else None)),
+                ("ML",     "HOME", item.get(f"{prefix}_ml_home_tickets"),     item.get(f"{prefix}_ml_home_money"),     (row["pregame_ml_home"] if row else None)),
             ]
             for mkt, side, tix, mon, odds in gap_pairs:
                 if tix is not None and mon is not None:
