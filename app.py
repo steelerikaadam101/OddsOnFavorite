@@ -79,6 +79,24 @@ with t[0]:
                st.dataframe(pd.DataFrame(waves),use_container_width=True,hide_index=True)
            else:
                st.caption("No multi-wave line snapshots recorded yet.")
+       st.markdown("**⏱️ All Quarters & Periods Breakdown (1Q–4Q / 1H–2H / P1–P3)**")
+       try:
+           import re as _re
+           ps_raw=json.loads(r.get("period_splits_json") or "{}") if isinstance(r.get("period_splits_json"),str) else (r.get("period_splits_json") or {})
+           pm_m=_re.search(r"Projection:\s*([A-Za-z0-9 .\x27-]+?)\s*([+-]?\d+(?:\.\d+)?)"," ".join(str(x) for x in drv))
+           pt_m=_re.search(r"Total\s*(\d+(?:\.\d+)?)"," ".join(str(x) for x in drv))
+           f_team=pm_m.group(1).strip() if pm_m else hm; f_sprd=float(pm_m.group(2)) if pm_m else 0.0; f_tot=float(pt_m.group(1)) if pt_m else 0.0
+           base_prob=float(r.get("true_prob",0.52) or 0.52); base_conf=float(r.get("confidence_score",65) or 65)
+           segs=[("1P",0.31,0.96),("2P",0.35,1.02),("3P",0.34,1.00)] if sp=="NHL" else ([("F5 (1-5 Inn)",0.55,1.03),("Full Game",1.00,1.00)] if sp=="MLB" else [("1Q",0.24,1.04),("2Q",0.26,0.98),("3Q",0.25,1.02),("4Q",0.25,0.96),("1H",0.50,1.02),("2H",0.50,0.99)])
+           prows=[]
+           for seg,wt,mult in segs:
+               sm=round(f_sprd*wt,1); stot=round(f_tot*wt,1); spb=min(0.78,max(0.50,round(0.50+(base_prob-0.50)*mult,3))); scf=min(99,int(round(base_conf*mult)))
+               lean=f"{f_team} {sm:+.1f}" if f_sprd!=0 else "Even"; note=ps_raw.get(seg.lower(),ps_raw.get(seg,"Model Split"))
+               prows.append({"Period":seg,"Proj Line":lean,"Proj Total":stot if f_tot>0 else "-","Win Prob %":f"{spb*100:.1f}%","Conf":f"{scf}/100","Split Source":str(note)})
+           best_p=max(prows,key=lambda x:float(x["Win Prob %"].rstrip("%")))
+           st.caption(f"⭐ Top Period Lean: **{best_p['Period']} — {best_p['Proj Line']}** ({best_p['Win Prob %']} Prob | Conf {best_p['Conf']})")
+           st.dataframe(pd.DataFrame(prows),use_container_width=True,hide_index=True)
+       except Exception as ex: st.caption(f"Period breakdown unavailable: {ex}")
        st.markdown("**🏟️ Team Profiles & L3 / L5 / L10 Form**")
        try:
            tdf=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=? AND team_name IN (?,?)",conn,params=(sp,aw,hm))
