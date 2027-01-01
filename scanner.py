@@ -145,7 +145,7 @@ def fetch_open_meteo_weather(lat: float, lon: float) -> Dict[str, Any]:
     return {"temp_f": 68.0, "wind_mph": 5.0}
 
 
-def _parse_odds_api_markets(ev):
+def _parse_odds_api_markets(item):
     h_team = item.get("home_team", "")
     a_team = item.get("away_team", "")
     sprd_h, sprd_h_odds, sprd_a_odds = [], [], []
