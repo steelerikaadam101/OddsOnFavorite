@@ -1,13 +1,27 @@
-permissions:
-  contents: write
 name: Daily OddsOnFavorite Waves
+
 on:
   schedule:
-    - cron: "30 9 * * *"
-    - cron: "30 14 * * *"
-    - cron: "30 19 * * *"
-    - cron: "15 23 * * *"
+    - cron: '30 9 * * *'   # 3:30 AM CST - Boxscore Sync & Grading
+    - cron: '0 14 * * *'   # 8:00 AM CST - MORNING Wave
+    - cron: '0 20 * * *'   # 2:00 PM CST - AFTERNOON Wave
+    - cron: '30 23 * * *'  # 5:30 PM CST - PREGAME Wave
   workflow_dispatch:
+    inputs:
+      wave:
+        description: 'Wave to execute'
+        required: true
+        default: 'MORNING'
+        type: choice
+        options:
+          - MORNING
+          - AFTERNOON
+          - PREGAME
+          - BOXSCORE_SYNC
+
+permissions:
+  contents: write
+
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
@@ -15,21 +29,31 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
       - run: pip install -r requirements.txt
       - name: Run Scheduled Wave
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          TEST_MODE: ${{ secrets.TEST_MODE || 'true' }}
+          TEST_MODE: "False"
         run: |
-          HR=$(date -u +%H)
-          if [ "$HR" = "09" ]; then python -c "from boxscore_sync import run_overnight_sync_and_backup; print(run_overnight_sync_and_backup())";
-          elif [ "$HR" = "14" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('MORNING'))";
-          elif [ "$HR" = "19" ]; then python -c "from scanner import run_wave_scan; print(run_wave_scan('AFTERNOON'))";
-          else python -c "from scanner import run_wave_scan; print(run_wave_scan('PREGAME'))"; fi
+          WAVE="${{ github.event.inputs.wave }}"
+          if [ -z "$WAVE" ]; then
+            HR=$(date -u +%H)
+            if [ "$HR" = "09" ]; then WAVE="BOXSCORE_SYNC"
+            elif [ "$HR" = "14" ]; then WAVE="MORNING"
+            elif [ "$HR" = "20" ]; then WAVE="AFTERNOON"
+            else WAVE="PREGAME"; fi
+          fi
+          echo "Executing wave: $WAVE"
+          if [ "$WAVE" = "BOXSCORE_SYNC" ]; then
+            python -c "import boxscore_sync; print(boxscore_sync.sync_and_grade())"
+          else
+            python -c "import scanner; print(scanner.run_wave_scan('$WAVE'))"
+          fi
       - name: Save Season Database
         run: |
-          git config user.name "OddsOnFavorite Bot"
-          git config user.email "bot@oddsonfavorite.app"
-          git add -f sports_app.db sports_app_test.db backups/ 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "Auto-sync season stats database" && git pull --rebase && git push)
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add sports_app.db
+          git diff --staged --quiet || git commit -m "Update sports_app.db wave [skip ci]"
+          git push
