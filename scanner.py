@@ -187,7 +187,7 @@ def run_wave_scan(
                 url = f"{ODDS_API_BASE}/v4/sports/{sport_key}/odds"
                 params = {
                     "apiKey": api_key,
-                    "regions": "us,eu",
+                    "regions": "us"
                     "markets": "h2h,spreads,totals",
                     "oddsFormat": "american",
                 }
