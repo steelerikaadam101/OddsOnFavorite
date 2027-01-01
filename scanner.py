@@ -1,7 +1,7 @@
 import json
 import os
 import streamlit as st
-os.environ.update({k: str(st.secrets[k]) for k in ("ODDS_API_KEY", "TEST_MODE") if k in st.secrets})
+if os.path.exists(".streamlit/secrets.toml") or os.path.exists(os.path.expanduser("~/.streamlit/secrets.toml")): os.environ.update({k: str(st.secrets[k]) for k in ("ODDS_API_KEY", "TEST_MODE") if k in st.secrets})
 
 from datetime import datetime
 from typing import Any, Dict, List, Optional
