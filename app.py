@@ -153,7 +153,7 @@ with t[2]:
  legs=st.multiselect("Leg Counts",[2,3,4],default=[2,3])
  if len(cands)>=2 and legs:
   for i,p in enumerate(build_parlay_combinations(cands,leg_counts=legs,top_n=10),1):
-   st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('side')} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
+   st.markdown(f"<div class='metric-card'><b>#{i} ({len(p.get('legs',[]))}-Leg)</b> — Odds: <b>{int(p.get('parlay_odds',0)):+d}</b> | EV: <b style='color:#FF5500'>{p.get('ev_pct',0):+.2f}%</b> | Kelly: <b>{p.get('kelly_units',0):.2f}u</b><br><small>{" + ".join([f"[{l.get('sport')}] {l.get('matchup', '')} — {l.get('side', '')} {l.get('line', '') or ''} ({int(l.get('odds',-110)):+d})" for l in p.get('legs',[])])}</small></div>",unsafe_allow_html=True)
 if len(t) > 3:
  with t[3]:
      if st.session_state.is_admin:
