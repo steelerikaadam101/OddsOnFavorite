@@ -115,32 +115,57 @@ def parse_draftkings_bulk(raw_text: str, sport: str, game_date: str) -> List[Dic
 
 def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[str, Any]]:
     """
-    Parses copy-paste from Cleatz Public Betting page:
-    Header: 'Away Team at Home Team'
-    Market Order: SPREAD -> TOTAL -> MONEYLINE
-    Columns: SELECTION | HANDLE % | BETS % | GAP (+4, -4, +7, 0, etc.)
+    Parses copy-paste from Cleatz Public Betting pages:
+      1) Single-tab full-page or single-card copy ("BYU vs Georgia", 2 pcts: Bets % then Handle %)
+      2) Multi-section copy ("Away at Home", SPREAD / TOTAL / MONEYLINE headers, 4 pcts)
+    Always maps Handle % -> *_money and Bets % -> *_tickets.
     """
     sport_up = sport.strip().upper()
     lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
     parsed_games: List[Dict[str, Any]] = []
     current: Optional[Dict[str, Any]] = None
     section: Optional[str] = None
+    page_market: Optional[str] = None
     row_buffer: List[str] = []
+
+    def _infer_market_from_card(buf: List[str], combined_low: str) -> Optional[str]:
+        if re.search(r"\b(over|under)\s+\d", combined_low):
+            return "TOTAL"
+        if page_market in ("SPREAD", "TOTAL", "MONEYLINE"):
+            return page_market
+        first_line = buf[0] if buf else ""
+        if re.search(r"[+-]\d+(?:\.5)?\b", first_line):
+            return "SPREAD"
+        return "MONEYLINE"
 
     def _flush_cleatz_section():
         nonlocal row_buffer
-        if not current or not section or not row_buffer:
+        if not current or not row_buffer:
             row_buffer = []
             return
 
-        combined = "\n".join(row_buffer)
+        # Filter out sharp-money badge lines so "(SPREAD)"/"(TOTAL)" badges don't pollute parsing
+        clean_buf = [
+            b for b in row_buffer
+            if not b.upper().startswith("SHARP MONEY")
+            and "TO WIN" not in b.upper()
+            and "PARTNER LINKS" not in b.upper()
+        ]
+        if not clean_buf:
+            row_buffer = []
+            return
+
+        combined = "\n".join(clean_buf)
         pcts = _extract_pcts(combined)
-        # Expecting 4 percentages per market: [row1_handle, row1_bets, row2_handle, row2_bets]
-        if len(pcts) >= 4:
+        mkt = section or _infer_market_from_card(clean_buf, combined.lower())
+
+        # Case A: 4 percentages (both sides shown: row1_handle, row1_bets, row2_handle, row2_bets)
+        if len(pcts) >= 4 and mkt in ("SPREAD", "TOTAL", "MONEYLINE"):
             r1_handle, r1_bets, r2_handle, r2_bets = pcts[0], pcts[1], pcts[2], pcts[3]
-            if section == "SPREAD":
-                row1_text = row_buffer[0]
-                team_part = re.sub(r"[+-]\d+(?:\.\d+)?.*$", "", row1_text).strip()
+            row_text = clean_buf[0]
+            if mkt == "SPREAD":
+                team_part = re.sub(r"[+-]?\d+(?:\.\d+)?%", "", row_text).strip()
+                team_part = re.sub(r"[+-]\d+(?:\.5)?$", "", team_part).strip()
                 is_r1_home = normalize_entity(sport_up, team_part) == current["home_team"]
                 if is_r1_home:
                     current["cl_spread_home_money"], current["cl_spread_home_tickets"] = r1_handle, r1_bets
@@ -148,8 +173,7 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
                 else:
                     current["cl_spread_away_money"], current["cl_spread_away_tickets"] = r1_handle, r1_bets
                     current["cl_spread_home_money"], current["cl_spread_home_tickets"] = r2_handle, r2_bets
-
-            elif section == "TOTAL":
+            elif mkt == "TOTAL":
                 is_r1_over = "over" in combined.lower().split("%")[0]
                 if is_r1_over:
                     current["cl_total_over_money"], current["cl_total_over_tickets"] = r1_handle, r1_bets
@@ -157,10 +181,9 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
                 else:
                     current["cl_total_under_money"], current["cl_total_under_tickets"] = r1_handle, r1_bets
                     current["cl_total_over_money"], current["cl_total_over_tickets"] = r2_handle, r2_bets
-
-            elif section == "MONEYLINE":
-                row1_text = row_buffer[0]
-                is_r1_home = normalize_entity(sport_up, row1_text.split("%")[0]) == current["home_team"]
+            elif mkt == "MONEYLINE":
+                team_part = re.sub(r"[+-]?\d+(?:\.\d+)?%", "", row_text).strip()
+                is_r1_home = normalize_entity(sport_up, team_part) == current["home_team"]
                 if is_r1_home:
                     current["cl_ml_home_money"], current["cl_ml_home_tickets"] = r1_handle, r1_bets
                     current["cl_ml_away_money"], current["cl_ml_away_tickets"] = r2_handle, r2_bets
@@ -168,15 +191,64 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
                     current["cl_ml_away_money"], current["cl_ml_away_tickets"] = r1_handle, r1_bets
                     current["cl_ml_home_money"], current["cl_ml_home_tickets"] = r2_handle, r2_bets
 
+        # Case B: 2 percentages (Cleatz single-side card: Bets X% first, Handle Y% second)
+        elif len(pcts) >= 2 and mkt in ("SPREAD", "TOTAL", "MONEYLINE"):
+            low = combined.lower()
+            if "handle" in low and "bets" in low and low.index("handle") < low.index("bets"):
+                s1_handle, s1_bets = pcts[0], pcts[1]
+            else:
+                s1_bets, s1_handle = pcts[0], pcts[1]
+            s2_bets = round(100.0 - s1_bets, 1)
+            s2_handle = round(100.0 - s1_handle, 1)
+
+            row_text = clean_buf[0]
+            if mkt == "SPREAD":
+                team_part = re.sub(r"[+-]\d+(?:\.5)?\b", "", row_text).strip()
+                is_s1_home = normalize_entity(sport_up, team_part) == current["home_team"]
+                if is_s1_home:
+                    current["cl_spread_home_money"], current["cl_spread_home_tickets"] = s1_handle, s1_bets
+                    current["cl_spread_away_money"], current["cl_spread_away_tickets"] = s2_handle, s2_bets
+                else:
+                    current["cl_spread_away_money"], current["cl_spread_away_tickets"] = s1_handle, s1_bets
+                    current["cl_spread_home_money"], current["cl_spread_home_tickets"] = s2_handle, s2_bets
+            elif mkt == "TOTAL":
+                is_s1_over = "over" in row_text.lower()
+                if is_s1_over:
+                    current["cl_total_over_money"], current["cl_total_over_tickets"] = s1_handle, s1_bets
+                    current["cl_total_under_money"], current["cl_total_under_tickets"] = s2_handle, s2_bets
+                else:
+                    current["cl_total_under_money"], current["cl_total_under_tickets"] = s1_handle, s1_bets
+                    current["cl_total_over_money"], current["cl_total_over_tickets"] = s2_handle, s2_bets
+            elif mkt == "MONEYLINE":
+                is_s1_home = normalize_entity(sport_up, row_text) == current["home_team"]
+                if is_s1_home:
+                    current["cl_ml_home_money"], current["cl_ml_home_tickets"] = s1_handle, s1_bets
+                    current["cl_ml_away_money"], current["cl_ml_away_tickets"] = s2_handle, s2_bets
+                else:
+                    current["cl_ml_away_money"], current["cl_ml_away_tickets"] = s1_handle, s1_bets
+                    current["cl_ml_home_money"], current["cl_ml_home_tickets"] = s2_handle, s2_bets
+
         row_buffer = []
 
     for ln in lines:
-        # Detect matchup header: "San Antonio Spurs at New York Knicks"
-        if re.search(r"\s+at\s+", ln, flags=re.IGNORECASE) and "updated" not in ln.lower():
-            # Strip trailing date info if pasted on same line (e.g., "Fri, Dec 25...")
-            clean_header = re.split(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),", ln, maxsplit=1)[0].strip()
-            parts = re.split(r"\s+at\s+", clean_header, maxsplit=1, flags=re.IGNORECASE)
-            if len(parts) == 2:
+        up_clean = ln.replace("|", "").strip().upper()
+
+        # Detect Cleatz top tab bar if copied via Ctrl+A (e.g., "Spread Total Moneyline" or standalone tab)
+        if up_clean in ("SPREAD TOTAL MONEYLINE", "SPREAD TOTAL ML"):
+            continue
+        if up_clean in ("SPREAD", "TOTAL", "MONEYLINE"):
+            if current and row_buffer:
+                _flush_cleatz_section()
+                section = up_clean
+            else:
+                page_market = up_clean
+            continue
+
+        # Detect matchup header: "BYU vs Georgia" or "San Antonio Spurs at New York Knicks"
+        if re.search(r"\s+(?:vs\.?|at|@)\s+", ln, flags=re.IGNORECASE) and "updated" not in ln.lower() and "price per" not in ln.lower():
+            clean_header = re.split(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b|\d{1,2}:\d{2}\s*(?:AM|PM)", ln, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+            parts = re.split(r"\s+(?:vs\.?|at|@)\s+", clean_header, maxsplit=1, flags=re.IGNORECASE)
+            if len(parts) == 2 and len(parts[0]) <= 40 and len(parts[1]) <= 40:
                 _flush_cleatz_section()
                 if current:
                     parsed_games.append(current)
@@ -186,30 +258,24 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
                     "event_id": make_event_id(sport_up, game_date, away_clean, home_clean),
                     "sport": sport_up,
                     "game_date": game_date,
-                    "source": "Cleatz",
+                    "source": "cleatz",
                     "away_team": away_clean,
                     "home_team": home_clean,
                 }
                 section = None
                 continue
 
-        up = ln.replace("|", "").strip().upper()
-        if up in {"SPREAD", "TOTAL", "MONEYLINE"}:
-            _flush_cleatz_section()
-            section = up
+        if any(skip in up_clean for skip in ["HANDLE", "BETS", "GAP", "REVENUE", "MARKET MOVEMENT", "FADE PUBLIC", "PRICE PER"]):
             continue
 
-        if any(skip in up for skip in ["HANDLE", "BETS", "GAP", "REVENUE", "MARKET MOVEMENT", "FADE PUBLIC", "PRICE PER"]):
-            continue
-
-        if current and section:
+        if current:
             row_buffer.append(ln)
 
     _flush_cleatz_section()
     if current:
         parsed_games.append(current)
 
-    return parsed_games or _vparse(raw_text,sport,game_date,"Cleatz")
+    return parsed_games or _vparse(raw_text, sport, game_date, "Cleatz")
 
 def save_parsed_splits(parsed_games: List[Dict[str, Any]], db_path=None) -> Dict[str, int]:
     """
