@@ -20,7 +20,7 @@ from sports.nhl import evaluate_nhl_matchup, evaluate_nhl_player_prop
 from sports.tennis import evaluate_tennis_matchup
 from team_mapper import make_event_id
 
-ODDS_API_BASE = "https://the-odds-api.com"
+ODDS_API_BASE = "https://api.the-odds-api.com"
 
 # Active months per sport (1=Jan .. 12=Dec) to automatically skip off-season sports
 SPORT_ACTIVE_MONTHS = {"NFL": set([1,2,8,9,10,11,12]), "CFB": set([1,8,9,10,11,12]), "NBA": set([1,2,3,4,5,6,10,11,12]), "CBB": set([1,2,3,4,11,12]), "NHL": set([1,2,3,4,5,6,10,11,12]), "MLB": set([3,4,5,6,7,8,9,10]), "MMA": set(range(1,13)), "TENNIS": set(range(1,13)), "GOLF": set(range(1,13))}
