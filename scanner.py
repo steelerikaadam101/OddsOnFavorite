@@ -48,7 +48,7 @@ SPORT_EVALUATORS = {
 
 def is_sport_in_season(sport: str, ref_date: Optional[datetime] = None) -> bool:
     dt = ref_date or datetime.utcnow()
-    months = ACTIVE_SPORT_MONTHS.get(sport.strip().upper(), [])
+    months = SPORT_ACTIVE_MONTHS.get(sport.strip().upper(), [])
     return dt.month in months
 
 def check_credit_circuit_breaker(remaining_credits: Optional[int], wave: str) -> Dict[str, Any]:
