@@ -181,6 +181,10 @@ if len(t) > 3:
                  st.caption("No graded DraftKings vs. Cleatz plays yet — overnight Boxscore Sync will populate Win %, Net Units, and Spread/Total/ML comparison automatically.")
          except Exception as ex: st.caption(f"Leaderboard unavailable: {ex}")
      st.markdown("**🎯 Saved Sharp Money Gap Splits (DraftKings & Cleatz)**")
+     if st.button("Clear All Splits", key="clear_all_splits_btn"):
+         conn.execute("DELETE FROM gap_performance")
+         conn.commit()
+         st.rerun()
      try:
          all_gaps=pd.read_sql_query("SELECT game_date AS Date,event_id AS Matchup,market AS Market,side AS Side,source AS Source,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds FROM gap_performance ORDER BY game_date DESC,event_id,market,side,source LIMIT 60",conn)
          if not all_gaps.empty:
