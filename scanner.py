@@ -98,7 +98,17 @@ def _build_test_mode_slate(game_date: str) -> List[Dict[str, Any]]:
         },
         {
             "sport": "NBA", "game_date": game_date, "away_team": "Celtics", "home_team": "Bucks",
-            "is_outdoor": 0, "weather": {},
+            "is_outdoor": 0,
+                "is_neutral": int(__import__("venues").resolve_venue_and_neutral(
+                    sport,
+                    ev.get("home_team", "Home"),
+                    ev.get("away_team", "Away"),
+                    (
+                        __import__("datetime").datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
+                        .astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
+                        if ev.get("commence_time") else ""
+                    ),
+                )[1]), "weather": {},
             "morning": {"spread_home": 2.5, "spread_home_odds": -110, "spread_away_odds": -110, "total": 227.0, "over_odds": -110, "under_odds": -110, "ml_home": 118, "ml_away": -138, "sharp_ml_home": 114, "sharp_ml_away": -130},
             "afternoon": {"spread_home": 2.0, "spread_home_odds": -110, "spread_away_odds": -110, "total": 228.0, "over_odds": -110, "under_odds": -110, "ml_home": 110, "ml_away": -130, "sharp_ml_home": 108, "sharp_ml_away": -122},
             "pregame": {"spread_home": 1.5, "spread_home_odds": -110, "spread_away_odds": -110, "total": 228.5, "over_odds": -110, "under_odds": -110, "ml_home": 105, "ml_away": -125, "sharp_ml_home": 102, "sharp_ml_away": -116},
@@ -253,7 +263,11 @@ def run_wave_scan(
                     for ev in resp.json():
                         raw_events.append({
                             "sport": sport,
-                            "game_date": (ev.get("commence_time") or "")[:10],
+                            "game_date": (
+                    __import__("datetime").datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
+                    .astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
+                    if ev.get("commence_time") else ""
+                ),
                             "away_team": ev.get("away_team", "Away"),
                             "home_team": ev.get("home_team", "Home"),
                             "is_outdoor": 0,

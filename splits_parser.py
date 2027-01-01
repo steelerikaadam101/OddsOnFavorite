@@ -265,7 +265,7 @@ def parse_cleatz_bulk(raw_text: str, sport: str, game_date: str) -> List[Dict[st
                 section = None
                 continue
 
-        if any(skip in up_clean for skip in ["HANDLE", "BETS", "GAP", "REVENUE", "MARKET MOVEMENT", "FADE PUBLIC", "PRICE PER"]):
+        if any(skip in up_clean for skip in ["GAP", "REVENUE", "MARKET MOVEMENT", "FADE PUBLIC", "PRICE PER"]):
             continue
 
         if current:

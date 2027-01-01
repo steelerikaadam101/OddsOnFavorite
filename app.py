@@ -63,7 +63,9 @@ with t[0]:
   for _,r in filt.iterrows():
    drv=json.loads(r.get("drivers_json") or "[]") if isinstance(r.get("drivers_json"),str) else []
    st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
-   with st.expander(f"🔍 Matchup Hub: {r['away_team']} @ {r['home_team']} (Drivers, Splits, Props & L3/L5/L10 Form)"):
+   _v_label, _v_neut = __import__("venues").resolve_venue_and_neutral(r.get("sport",""), r.get("home_team",""), r.get("away_team",""), r.get("game_date",""))
+   with st.expander(f"🔍 Matchup Hub: {r['away_team']} @ {r['home_team']} — 📍 {_v_label}"):
+       st.caption(f"🏟️ **Venue:** {_v_label} | {'⚖️ Neutral Site (0.0 HFA)' if _v_neut else '🏠 Home Field Active'}")
        eid,sp,aw,hm=r.get("event_id",""),r.get("sport",""),r.get("away_team",""),r.get("home_team","")
        c1,c2=st.columns(2)
        with c1:
@@ -86,7 +88,9 @@ with t[0]:
                st.caption("No multi-wave line snapshots recorded yet.")
        st.markdown("**🎯 Sharp Money Gap Splits (DraftKings & Cleatz)**")
        try:
-           gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds,result,net_units,graded FROM gap_performance WHERE event_id=? ORDER BY ABS(gap_pct) DESC",conn,params=(eid,))
+           _norm_eid = make_event_id(sp, r.get("game_date",""), aw, hm)
+           _pair_pat = f"%::{normalize_entity(sp, aw)}@{normalize_entity(sp, hm)}"
+           gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds,result,net_units,graded FROM gap_performance WHERE event_id IN (?, ?) OR (sport=? AND event_id LIKE ?) ORDER BY ABS(gap_pct) DESC",conn,params=(eid, _norm_eid, sp, _pair_pat))
            if not gap_df.empty:
                gap_df["Status"]=gap_df.apply(lambda x: f"{x['result']} ({x['net_units']:+.2f}u)" if x["graded"]==1 else "Pending",axis=1)
                st.dataframe(gap_df.drop(columns=["result","net_units","graded"]).style.map(_src_style,subset=["Source"]),use_container_width=True,hide_index=True)
