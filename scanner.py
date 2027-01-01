@@ -144,6 +144,60 @@ def fetch_open_meteo_weather(lat: float, lon: float) -> Dict[str, Any]:
         pass
     return {"temp_f": 68.0, "wind_mph": 5.0}
 
+
+def _parse_odds_api_markets(item):
+    h_team = item.get("home_team", "")
+    a_team = item.get("away_team", "")
+    sprd_h, sprd_h_odds, sprd_a_odds = [], [], []
+    tot_pts, over_odds, under_odds = [], [], []
+    ml_h, ml_a, sharp_h, sharp_a = [], [], [], []
+    for bm in item.get("bookmakers", []) or []:
+        bkey = (bm.get("key") or "").lower()
+        is_sharp = bkey in ("pinnacle", "lowvig", "betonlineag", "bovada")
+        for m in bm.get("markets", []) or []:
+            mkey = m.get("key")
+            outs = m.get("outcomes", []) or []
+            if mkey == "spreads":
+                for o in outs:
+                    if o.get("name") == h_team and o.get("point") is not None:
+                        sprd_h.append(float(o["point"]))
+                        if o.get("price") is not None:
+                            sprd_h_odds.append(int(o["price"]))
+                    elif o.get("name") == a_team and o.get("price") is not None:
+                        sprd_a_odds.append(int(o["price"]))
+            elif mkey == "totals":
+                for o in outs:
+                    if o.get("name") == "Over":
+                        if o.get("point") is not None:
+                            tot_pts.append(float(o["point"]))
+                        if o.get("price") is not None:
+                            over_odds.append(int(o["price"]))
+                    elif o.get("name") == "Under" and o.get("price") is not None:
+                        under_odds.append(int(o["price"]))
+            elif mkey == "h2h":
+                for o in outs:
+                    if o.get("name") == h_team and o.get("price") is not None:
+                        ml_h.append(int(o["price"]))
+                        if is_sharp:
+                            sharp_h.append(int(o["price"]))
+                    elif o.get("name") == a_team and o.get("price") is not None:
+                        ml_a.append(int(o["price"]))
+                        if is_sharp:
+                            sharp_a.append(int(o["price"]))
+    med = lambda arr: sorted(arr)[len(arr)//2] if arr else None
+    out = {}
+    if sprd_h: out["spread_home"] = med(sprd_h)
+    if sprd_h_odds: out["spread_home_odds"] = med(sprd_h_odds)
+    if sprd_a_odds: out["spread_away_odds"] = med(sprd_a_odds)
+    if tot_pts: out["total"] = med(tot_pts)
+    if over_odds: out["over_odds"] = med(over_odds)
+    if under_odds: out["under_odds"] = med(under_odds)
+    if ml_h: out["ml_home"] = med(ml_h)
+    if ml_a: out["ml_away"] = med(ml_a)
+    if sharp_h: out["sharp_ml_home"] = med(sharp_h)
+    if sharp_a: out["sharp_ml_away"] = med(sharp_a)
+    return out
+
 def run_wave_scan(
     wave: str = "PREGAME",
     game_date: Optional[str] = None,
@@ -204,7 +258,7 @@ def run_wave_scan(
                             "home_team": ev.get("home_team", "Home"),
                             "is_outdoor": 0,
                             "weather": {},
-                            wave_up.lower(): {},
+                            wave_up.lower(): _parse_odds_api_markets(item),
                             "home_stats": {},
                             "away_stats": {},
                         })
