@@ -253,12 +253,12 @@ def run_wave_scan(
                     for ev in resp.json():
                         raw_events.append({
                             "sport": sport,
-                            "game_date": (ev.get("commence_time") or target_date)[:10],
+                            "game_date": (ev.get("commence_time") or "")[:10],
                             "away_team": ev.get("away_team", "Away"),
                             "home_team": ev.get("home_team", "Home"),
                             "is_outdoor": 0,
                             "weather": {},
-                            wave_up.lower(): _parse_odds_api_markets(item),
+                            wave_up.lower(): _parse_odds_api_markets(ev),
                             "home_stats": {},
                             "away_stats": {},
                         })
