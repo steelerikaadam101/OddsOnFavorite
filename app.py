@@ -42,7 +42,7 @@ q="SELECT * FROM games WHERE game_date=?"
 par=[selected_date]
 if selected_sport!="ALL": q+=" AND sport=?"; par.append(selected_sport)
 df=pd.read_sql_query(q,conn,params=par)
-if not df.empty and "commence_time" in df.columns:
+if not df.empty and "start_time_utc" in df.columns:
     _now_utc = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
     def _is_upcoming(ct_val):
         if not ct_val:
@@ -51,7 +51,7 @@ if not df.empty and "commence_time" in df.columns:
             return __import__("datetime").datetime.fromisoformat(str(ct_val).replace("Z", "+00:00")) > _now_utc
         except Exception:
             return True
-    df = df[df["commence_time"].apply(_is_upcoming)].reset_index(drop=True)
+    df = df[df["start_time_utc"].apply(_is_upcoming)].reset_index(drop=True)
 def _fmt_cst(ct_val):
     if not ct_val:
         return "TBD"
@@ -60,8 +60,8 @@ def _fmt_cst(ct_val):
         return dt_cst.strftime("%I:%M %p CST").lstrip("0")
     except Exception:
         return "TBD"
-if not df.empty and "commence_time" in df.columns:
-    df["tip_cst"] = df["commence_time"].apply(_fmt_cst)
+if not df.empty and "start_time_utc" in df.columns:
+    df["tip_cst"] = df["start_time_utc"].apply(_fmt_cst)
 elif not df.empty:
     df["tip_cst"] = "TBD"
 st.title("🔥 OddsOnFavorite — 9-Sport Sharp Analytics")
@@ -85,7 +85,7 @@ with t[0]:
  else:
   for _,r in filt.iterrows():
    drv=json.loads(r.get("drivers_json") or "[]") if isinstance(r.get("drivers_json"),str) else []
-   st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
+   st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> <span style='color:#93c5fd;'>• {r.get('tip_cst', 'TBD')}</span> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
    _v_label, _v_neut = __import__("venues").resolve_venue_and_neutral(r.get("sport",""), r.get("home_team",""), r.get("away_team",""), r.get("game_date",""))
    with st.expander(f"🔍 Matchup Hub: {r['away_team']} @ {r['home_team']} ({r.get('tip_cst', 'TBD')}) — 📍 {_v_label}"):
        st.caption(f"🏟️ **Venue:** {_v_label} | {'⚖️ Neutral Site (0.0 HFA)' if _v_neut else '🏠 Home Field Active'}")

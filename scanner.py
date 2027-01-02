@@ -233,7 +233,7 @@ def scan_pregame_player_props(conn, api_key: str, remaining_credits):
     now_iso = now_utc.isoformat()
 
     rows = conn.execute(
-        "SELECT event_id, sport, game_date, home_team, away_team, commence_time FROM games WHERE sport IN ('NFL','CFB','NBA','CBB','NHL','MLB')"
+        "SELECT event_id, sport, game_date, home_team, away_team, start_time_utc AS commence_time FROM games WHERE sport IN ('NFL','CFB','NBA','CBB','NHL','MLB')"
     ).fetchall()
 
     by_sport = {}
