@@ -52,6 +52,18 @@ if not df.empty and "commence_time" in df.columns:
         except Exception:
             return True
     df = df[df["commence_time"].apply(_is_upcoming)].reset_index(drop=True)
+def _fmt_cst(ct_val):
+    if not ct_val:
+        return "TBD"
+    try:
+        dt_cst = __import__("datetime").datetime.fromisoformat(str(ct_val).replace("Z", "+00:00")).astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago"))
+        return dt_cst.strftime("%I:%M %p CST").lstrip("0")
+    except Exception:
+        return "TBD"
+if not df.empty and "commence_time" in df.columns:
+    df["tip_cst"] = df["commence_time"].apply(_fmt_cst)
+elif not df.empty:
+    df["tip_cst"] = "TBD"
 st.title("🔥 OddsOnFavorite — 9-Sport Sharp Analytics")
 for c in ["ev_pct","confidence_score","kelly_units","true_prob"]:
  if not df.empty: df[c]=pd.to_numeric(df[c],errors="coerce").fillna(0.0)
@@ -75,7 +87,7 @@ with t[0]:
    drv=json.loads(r.get("drivers_json") or "[]") if isinstance(r.get("drivers_json"),str) else []
    st.markdown(f"<div class='metric-card'><b>[{r['sport']}] {r['away_team']} @ {r['home_team']}</b> — EV: <b style='color:#FF5500'>{r['ev_pct']:+.2f}%</b> | Kelly: <b>{r['kelly_units']:.2f}u</b><br>Pick: <b>{_fmt_pick(r)} ({int(r['top_odds']) if pd.notna(r.get('top_odds')) else 0:+d})</b> • Prob: <b>{r.get('true_prob',0)*100:.1f}%</b> • Conf: <b>{r['confidence_score']:.0f}/100</b><br><small>Drivers: {' • '.join(str(x) for x in drv[:4])}</small></div>",unsafe_allow_html=True)
    _v_label, _v_neut = __import__("venues").resolve_venue_and_neutral(r.get("sport",""), r.get("home_team",""), r.get("away_team",""), r.get("game_date",""))
-   with st.expander(f"🔍 Matchup Hub: {r['away_team']} @ {r['home_team']} — 📍 {_v_label}"):
+   with st.expander(f"🔍 Matchup Hub: {r['away_team']} @ {r['home_team']} ({r.get('tip_cst', 'TBD')}) — 📍 {_v_label}"):
        st.caption(f"🏟️ **Venue:** {_v_label} | {'⚖️ Neutral Site (0.0 HFA)' if _v_neut else '🏠 Home Field Active'}")
        eid,sp,aw,hm=r.get("event_id",""),r.get("sport",""),r.get("away_team",""),r.get("home_team","")
        c1,c2=st.columns(2)
