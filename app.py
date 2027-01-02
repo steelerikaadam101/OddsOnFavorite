@@ -89,7 +89,7 @@ with t[0]:
                st.caption("No multi-wave line snapshots recorded yet.")
        st.markdown("**🎯 Sharp Money Gap Splits (DraftKings & Cleatz)**")
        try:
-           _norm_eid = make_event_id(sp, r.get("game_date",""), aw, hm)
+           _norm_eid = __import__("team_mapper").make_event_id(sp, r.get("game_date",""), aw, hm)
            _pair_pat = f"%::{normalize_entity(sp, aw)}@{normalize_entity(sp, hm)}"
            gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds,result,net_units,graded FROM gap_performance WHERE event_id IN (?, ?) OR (UPPER(sport)=UPPER(?) AND LOWER(event_id) LIKE LOWER(?)) ORDER BY ABS(gap_pct) DESC",conn,params=(eid, _norm_eid, sp, _pair_pat))
            if not gap_df.empty:
