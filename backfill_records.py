@@ -110,12 +110,12 @@ def run_backfill():
                 """
                 INSERT OR REPLACE INTO team_profiles (
                     team_id, sport, team_name, conference, overall_record, ats_record,
-                    ou_record, home_record, away_record, conf_record, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ou_record, home_record, road_record, away_record, conf_record, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     tid, sport, tname, e["conference"], e["overall"], ats_rec,
-                    ou_rec, e["home"], e["away"], e["conf"], now_iso
+                    ou_rec, e["home"], e["away"], e["away"], e["conf"], now_iso
                 ),
             )
             sport_count += 1
