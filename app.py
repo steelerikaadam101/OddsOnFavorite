@@ -141,19 +141,19 @@ with t[0]:
        st.markdown("**🏟️ Team Profiles & L3 / L5 / L10 Form**")
        try:
            tdf_all=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=?",conn,params=(sp,))
-        def _tkey(s):
-            import unicodedata
-            s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
-            for a, b in [(" st ", " state "), (" st.", " state"), ("se ", "southeast "), ("sw ", "southwest "), ("nw ", "northwest "), ("ne ", "northeast "), ("csu ", "cal state "), ("cal baptist", "california baptist")]:
-                s = s.replace(a, b)
-            return normalize_entity(sp, s)
-        _wanted = {_tkey(aw): aw, _tkey(hm): hm}
-        if not tdf_all.empty:
-            tdf_all["_k"] = tdf_all["team_name"].apply(_tkey)
-            tdf = tdf_all[tdf_all["_k"].isin(_wanted.keys())].copy()
-            tdf["team_name"] = tdf["_k"].map(_wanted)
-        else:
-            tdf = tdf_all
+           def _tkey(s):
+             import unicodedata
+             s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
+             for a, b in [(" st ", " state "), (" st.", " state"), ("se ", "southeast "), ("sw ", "southwest "), ("nw ", "northwest "), ("ne ", "northeast "), ("csu ", "cal state "), ("cal baptist", "california baptist")]:
+               s = s.replace(a, b)
+             return normalize_entity(sp, s)
+           _wanted = {_tkey(aw): aw, _tkey(hm): hm}
+           if not tdf_all.empty:
+             tdf_all["_k"] = tdf_all["team_name"].apply(_tkey)
+             tdf = tdf_all[tdf_all["_k"].isin(_wanted.keys())].copy()
+             tdf["team_name"] = tdf["_k"].map(_wanted)
+           else:
+             tdf = tdf_all
            g_hist=pd.read_sql_query("SELECT home_team,away_team,home_score,away_score,pregame_spread_home,pregame_total FROM games WHERE sport=? AND status='final' AND (home_team IN (?,?) OR away_team IN (?,?)) ORDER BY game_date DESC LIMIT 30",conn,params=(sp,aw,hm,aw,hm))
            l_rows=[]
            for tm in [aw,hm]:
