@@ -14,7 +14,7 @@ from base_sport import (
 DEFAULT_NFL_WEIGHTS: Dict[str, float] = {
     "epa_net_weight": 14.5,
     "fpi_efficiency_weight": 0.45,
-    "home_field_pts": 1.85,
+    "home_field_pts": 1.8,
     "redzone_td_weight": 4.0,
     "third_down_weight": 3.5,
     "turnover_diff_weight": 1.15,
@@ -67,7 +67,7 @@ def evaluate_nfl_matchup(
     proj_margin_home = round(
         ((h_epa - a_epa) * w["epa_net_weight"])
         + ((h_fpi - a_fpi) * w["fpi_efficiency_weight"])
-        + w["home_field_pts"]
+        + (0.0 if bool(game.get("is_neutral_site", False)) else w["home_field_pts"])
         + rz_edge
         + third_edge
         + to_edge

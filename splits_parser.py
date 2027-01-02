@@ -387,3 +387,75 @@ def _vparse(raw,sp,dt,src):
  a=normalize_team_name(tms[0][0],sp) if "normalize_team_name" in globals() else tms[0][0]
  h=normalize_team_name(tms[1][0],sp) if "normalize_team_name" in globals() else tms[1][0]
  return [{"event_id":f"{sp}::{dt}::1::{a}@{h}","sport":sp,"game_date":dt,"source":src,"away_team":a,"home_team":h,f"{pfx}_spread_away_money":tms[0][1],f"{pfx}_spread_away_tickets":tms[0][2],f"{pfx}_spread_home_money":tms[1][1],f"{pfx}_spread_home_tickets":tms[1][2]}]
+
+
+def sync_splits_to_github_backup() -> bool:
+    import os, json, base64, urllib.request
+    token = ""
+    try:
+        if os.path.exists(".streamlit/secrets.toml") or os.path.exists(os.path.expanduser("~/.streamlit/secrets.toml")):
+            import streamlit as st
+            token = st.secrets.get("GITHUB_TOKEN", "")
+    except Exception:
+        pass
+    if not token:
+        token = os.environ.get("GITHUB_TOKEN", "")
+    if not token:
+        return False
+
+    conn = get_connection()
+    rows = [dict(r) for r in conn.execute("SELECT * FROM gap_performance").fetchall()]
+    conn.close()
+    content_b64 = base64.b64encode(json.dumps(rows, indent=2, default=str).encode("utf-8")).decode("utf-8")
+
+    api_url = "https://" + "https://github.com"
+    headers = {
+        "Authorization": f"token {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "OddsOnFavorite-App",
+    }
+    sha = None
+    try:
+        req = urllib.request.Request(api_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            sha = json.loads(resp.read().decode("utf-8")).get("sha")
+    except Exception:
+        pass
+
+    payload = {"message": "Auto-backup gap_performance splits [skip ci]", "content": content_b64}
+    if sha:
+        payload["sha"] = sha
+    put_req = urllib.request.Request(api_url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="PUT")
+    try:
+        with urllib.request.urlopen(put_req, timeout=15):
+            return True
+    except Exception:
+        return False
+
+
+def restore_splits_from_github_backup() -> int:
+    import os, json
+    if not os.path.exists("splits_backup.json"):
+        return 0
+    try:
+        with open("splits_backup.json", "r") as f:
+            rows = json.load(f)
+    except Exception:
+        return 0
+    if not rows:
+        return 0
+    conn = get_connection()
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(gap_performance)").fetchall()]
+    restored = 0
+    for row in rows:
+        valid = {k: v for k, v in row.items() if k in cols}
+        if not valid:
+            continue
+        keys = ", ".join(valid.keys())
+        qs = ", ".join(["?"] * len(valid))
+        conn.execute(f"INSERT OR REPLACE INTO gap_performance ({keys}) VALUES ({qs})", list(valid.values()))
+        restored += 1
+    conn.commit()
+    conn.close()
+    print(f"✅ Restored {restored} split rows from splits_backup.json")
+    return restored

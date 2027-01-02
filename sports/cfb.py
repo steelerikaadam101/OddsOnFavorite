@@ -14,7 +14,7 @@ from base_sport import (
 DEFAULT_CFB_WEIGHTS: Dict[str, float] = {
     "sp_plus_weight": 0.65,
     "epa_net_weight": 15.0,
-    "home_field_pts": 2.65,
+    "home_field_pts": 2.6,
     "redzone_td_weight": 4.2,
     "third_down_weight": 3.5,
     "turnover_diff_weight": 1.25,

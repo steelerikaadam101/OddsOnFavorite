@@ -99,7 +99,7 @@ def _build_test_mode_slate(game_date: str) -> List[Dict[str, Any]]:
         {
             "sport": "NBA", "game_date": game_date, "away_team": "Celtics", "home_team": "Bucks",
             "is_outdoor": 0,
-                "is_neutral": int(__import__("venues").resolve_venue_and_neutral(
+                "is_neutral_site": int(__import__("venues").resolve_venue_and_neutral(
                     sport,
                     ev.get("home_team", "Home"),
                     ev.get("away_team", "Away"),
@@ -335,6 +335,9 @@ def run_wave_scan(
 
             row = dict(conn.execute("SELECT * FROM games WHERE event_id = ?;", (eid,)).fetchone())
             row["weather"] = json.loads(row.get("weather_json") or "{}")
+            row["is_neutral_site"] = int(__import__("venues").resolve_venue_and_neutral(
+                sport, row.get("home_team", ""), row.get("away_team", ""), row.get("game_date", "")
+            )[1])
 
             evaluator = SPORT_EVALUATORS.get(sport)
             if evaluator:

@@ -17,7 +17,7 @@ DEFAULT_CBB_WEIGHTS: Dict[str, float] = {
     "tov_pct_weight": 30.0,
     "orb_pct_weight": 20.0,
     "ft_rate_weight": 10.0,
-    "home_court_pts": 3.25,
+    "home_court_pts": 2.75,
     "travel_tz_penalty_per_hr": 0.40,
 }
 

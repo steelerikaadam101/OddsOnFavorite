@@ -45,6 +45,7 @@ jobs:
             else WAVE="PREGAME"; fi
           fi
           echo "Executing wave: $WAVE"
+          python -c "import splits_parser; splits_parser.restore_splits_from_github_backup()"
           if [ "$WAVE" = "BOXSCORE_SYNC" ]; then
             python -c "import boxscore_sync; print(boxscore_sync.sync_and_grade())"
           else

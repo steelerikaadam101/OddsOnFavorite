@@ -36,7 +36,8 @@ if TEST_MODE and pd.read_sql_query("SELECT 1 FROM games WHERE game_date='2026-12
  run_wave_scan("MORNING",game_date="2026-12-25")
 dates_df=pd.read_sql_query("SELECT DISTINCT game_date FROM games ORDER BY game_date DESC",conn)
 avail=dates_df["game_date"].tolist() if not dates_df.empty else [datetime.utcnow().strftime("%Y-%m-%d")]
-selected_date=st.sidebar.selectbox("Slate Date",avail)
+_today_cst = __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
+selected_date=st.sidebar.selectbox("Slate Date",avail,index=avail.index(_today_cst) if _today_cst in avail else 0)
 q="SELECT * FROM games WHERE game_date=?"
 par=[selected_date]
 if selected_sport!="ALL": q+=" AND sport=?"; par.append(selected_sport)

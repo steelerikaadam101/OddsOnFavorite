@@ -16,7 +16,7 @@ DEFAULT_NBA_WEIGHTS: Dict[str, float] = {
     "efg_pct_weight": 38.0,
     "tov_pct_weight": 32.0,
     "orb_pct_weight": 18.0,
-    "home_court_pts": 2.25,
+    "home_court_pts": 2.2,
     "b2b_penalty_pts": 1.65,
     "road_trip_penalty_per_game": 0.25,
     "travel_tz_penalty_per_hr": 0.35,
@@ -86,7 +86,7 @@ def evaluate_nba_matchup(
 
     raw_margin = ((h_net - a_net) * w["net_rating_weight"] * pace_factor) + efg_edge + tov_edge + orb_edge
     proj_margin_home = round(
-        raw_margin + w["home_court_pts"] + home_b2b + away_b2b + road_trip_adj + travel_adj + bias_adj,
+        raw_margin + (0.0 if bool(game.get("is_neutral_site", False)) else w["home_court_pts"]) + home_b2b + away_b2b + road_trip_adj + travel_adj + bias_adj,
         2,
     )
 
