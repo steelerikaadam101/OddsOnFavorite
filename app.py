@@ -100,7 +100,16 @@ with t[0]:
            if r.get("full_pricing_json"):
                try:
                    pr=json.loads(r["full_pricing_json"]) if isinstance(r["full_pricing_json"],str) else r["full_pricing_json"]
-                   if pr: st.markdown("**💰 All Markets Pricing**"); st.dataframe(pd.DataFrame(pr)[["label","odds","true_prob_pct","ev_pct","kelly_units","confidence_score"]],use_container_width=True,hide_index=True)
+                   if pr:
+                     _ml_h = r.get("pregame_ml_home") or r.get("afternoon_ml_home") or r.get("morning_ml_home")
+                     _ml_a = r.get("pregame_ml_away") or r.get("afternoon_ml_away") or r.get("morning_ml_away")
+                     for _row in pr:
+                       _lbl = str(_row.get("label", ""))
+                       if ("ML" in _lbl or str(_row.get("market", "")).lower() in ("h2h", "ml")) and _row.get("odds") == -110:
+                         _real_ml = _ml_h if (hm and hm in _lbl) else (_ml_a if (aw and aw in _lbl) else None)
+                         if _real_ml is not None:
+                           _row["odds"] = int(_real_ml)
+                     st.markdown("**All Markets Pricing**"); st.dataframe(pd.DataFrame(pr)[["label","odds","true_prob_pct","ev_pct","kelly_units","confidence_score"]],use_container_width=True,hide_index=True)
                except Exception: pass
        with c2:
            st.markdown("**📈 Wave Line Movement & Sharp Splits**")
