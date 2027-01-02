@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from team_mapper import normalize_entity
 
 DB_PATH = "sports_app.db"
-ESPN_BASE = "https://espn.com"
+ESPN_BASE = "https://site.api.https://espn.com"
 TR_BASE = "https://teamrankings.com"
 
 ESPN_STANDINGS = {
