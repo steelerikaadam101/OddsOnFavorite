@@ -437,6 +437,13 @@ def run_wave_scan(
 
     with get_connection(db_path) as conn:
         for ev in raw_events:
+            _ct_raw = ev.get("commence_time") or ""
+            if _ct_raw:
+                try:
+                    if __import__("datetime").datetime.fromisoformat(_ct_raw.replace("Z", "+00:00")) <= __import__("datetime").datetime.now(__import__("datetime").timezone.utc):
+                        continue
+                except Exception:
+                    pass
             sport = ev["sport"].upper()
             eid = make_event_id(sport, ev["game_date"], ev["away_team"], ev["home_team"])
             wave_data = ev.get(prefix, {})

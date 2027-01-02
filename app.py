@@ -42,6 +42,16 @@ q="SELECT * FROM games WHERE game_date=?"
 par=[selected_date]
 if selected_sport!="ALL": q+=" AND sport=?"; par.append(selected_sport)
 df=pd.read_sql_query(q,conn,params=par)
+if not df.empty and "commence_time" in df.columns:
+    _now_utc = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+    def _is_upcoming(ct_val):
+        if not ct_val:
+            return True
+        try:
+            return __import__("datetime").datetime.fromisoformat(str(ct_val).replace("Z", "+00:00")) > _now_utc
+        except Exception:
+            return True
+    df = df[df["commence_time"].apply(_is_upcoming)].reset_index(drop=True)
 st.title("🔥 OddsOnFavorite — 9-Sport Sharp Analytics")
 for c in ["ev_pct","confidence_score","kelly_units","true_prob"]:
  if not df.empty: df[c]=pd.to_numeric(df[c],errors="coerce").fillna(0.0)
