@@ -397,7 +397,10 @@ def run_wave_scan(
                 ))
                 processed_events += 1
 
-        # Apply Daily Slate Exposure Cap across concurrent plays
+        if wave_up == "PREGAME" and not TEST_MODE:
+        remaining_credits = scan_pregame_player_props(conn, api_key, remaining_credits)
+
+    # Apply Daily Slate Exposure Cap across concurrent plays
         capped = apply_daily_slate_exposure_cap(slate_top_plays, max_daily_units=max_daily_units)
         for play in capped:
             conn.execute("UPDATE games SET kelly_units = ? WHERE event_id = ?;", (play["kelly_units"], play["event_id"]))
@@ -411,6 +414,163 @@ def run_wave_scan(
         "events_processed": processed_events,
         "remaining_credits": remaining_credits,
     }
+
+
+PROP_MARKETS_BY_SPORT = {
+    "NFL": ["player_pass_yds", "player_rush_yds", "player_reception_yds", "player_anytime_td"],
+    "CFB": ["player_pass_yds", "player_rush_yds", "player_reception_yds", "player_anytime_td"],
+    "NBA": ["player_points", "player_rebounds", "player_assists", "player_threes"],
+    "CBB": ["player_points", "player_rebounds", "player_assists", "player_threes"],
+    "NHL": ["player_points", "player_goals", "player_shots_on_goal", "player_total_saves"],
+    "MLB": ["batter_hits", "batter_total_bases", "batter_home_runs", "pitcher_strikeouts"],
+}
+
+def _american_to_implied(odds: int) -> float:
+    if odds < 0:
+        return abs(odds) / (abs(odds) + 100.0)
+    return 100.0 / (odds + 100.0)
+
+def scan_pregame_player_props(conn, api_key: str, remaining_credits):
+    import json, urllib.request, urllib.parse
+    from datetime import datetime, timezone, timedelta
+
+    conn.execute("CREATE VIEW IF NOT EXISTS player_props AS SELECT * FROM player_profiles")
+    now_utc = datetime.now(timezone.utc)
+    cutoff_utc = now_utc + timedelta(hours=8)
+    now_iso = now_utc.isoformat()
+
+    rows = conn.execute(
+        "SELECT event_id, sport, game_date, home_team, away_team, commence_time FROM games WHERE sport IN ('NFL','CFB','NBA','CBB','NHL','MLB')"
+    ).fetchall()
+
+    by_sport = {}
+    for r in rows:
+        r = dict(r)
+        ct_str = r.get("commence_time") or ""
+        if not ct_str:
+            continue
+        try:
+            ct = datetime.fromisoformat(ct_str.replace("Z", "+00:00"))
+        except Exception:
+            continue
+        if now_utc < ct <= cutoff_utc:
+            by_sport.setdefault(r["sport"], []).append(r)
+
+    props_saved = 0
+    for sp, ev_list in by_sport.items():
+        markets = PROP_MARKETS_BY_SPORT.get(sp, [])
+        if not markets:
+            continue
+        sport_key = SPORT_KEYS.get(sp)
+        if not sport_key:
+            continue
+        # Cap CBB to 8 games per day so huge CBB slates stay credit-efficient
+        if sp == "CBB":
+            ev_list = ev_list[:8]
+
+        mkt_param = ",".join(markets)
+        for g in ev_list:
+            eid = g["event_id"]
+            # Extract raw Odds API event id if prefixed, else query sport events
+            raw_id = eid.split("::")[-1] if "::" in eid else eid
+            url = (
+                f"{ODDS_API_BASE}/v4/sports/{sport_key}/events/{urllib.parse.quote(raw_id)}/odds"
+                f"?apiKey={api_key}&regions=us&markets={mkt_param}&oddsFormat=american"
+            )
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "OddsOnFavorite/1.0"})
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    rem = resp.headers.get("x-requests-remaining")
+                    if rem is not None:
+                        remaining_credits = rem
+                    data = json.loads(resp.read().decode("utf-8"))
+            except Exception:
+                continue
+
+            # Aggregate player lines & odds across US books
+            book_quotes = {}
+            for bk in data.get("bookmakers", []):
+                for mkt in bk.get("markets", []):
+                    mkey = mkt.get("key", "")
+                    for out in mkt.get("outcomes", []):
+                        player = (out.get("description") or out.get("name") or "").strip()
+                        side_lbl = (out.get("name") or "").strip().upper()
+                        pt = out.get("point")
+                        pr = out.get("price")
+                        if not player or pr is None:
+                            continue
+                        if mkey == "player_anytime_td" and pt is None:
+                            pt = 0.5
+                            side_lbl = "OVER"
+                        if pt is None:
+                            continue
+                        key = (player, mkey, float(pt))
+                        entry = book_quotes.setdefault(key, {"over": [], "under": []})
+                        if side_lbl in ("OVER", "YES"):
+                            entry["over"].append(int(pr))
+                        elif side_lbl in ("UNDER", "NO"):
+                            entry["under"].append(int(pr))
+
+            for (player, mkey, line_val), q in book_quotes.items():
+                if not q["over"]:
+                    continue
+                best_over = max(q["over"])
+                best_under = max(q["under"]) if q["under"] else None
+                imp_o = _american_to_implied(best_over)
+                imp_u = _american_to_implied(best_under) if best_under is not None else (1.0 - imp_o + 0.045)
+                tot_imp = imp_o + imp_u
+                fair_o = imp_o / tot_imp if tot_imp > 0 else 0.5
+                fair_u = 1.0 - fair_o
+
+                # Check rolling player_game_logs if populated
+                proj_val = line_val
+                try:
+                    logs = conn.execute(
+                        "SELECT stats_json FROM player_game_logs WHERE sport=? AND player_name=? ORDER BY game_date DESC LIMIT 10",
+                        (sp, player),
+                    ).fetchall()
+                    vals = []
+                    for lg in logs:
+                        sj = json.loads(lg[0] or "{}")
+                        if mkey in sj and sj[mkey] is not None:
+                            vals.append(float(sj[mkey]))
+                    if vals:
+                        proj_val = round(sum(vals) / len(vals), 2)
+                except Exception:
+                    pass
+
+                rec_side = "OVER" if proj_val >= line_val else "UNDER"
+                rec_odds = best_over if rec_side == "OVER" else (best_under if best_under is not None else best_over)
+                true_p = fair_o if rec_side == "OVER" else fair_u
+                if proj_val != line_val and line_val > 0:
+                    edge_shift = max(-0.06, min(0.06, (proj_val - line_val) / (line_val * 2.5)))
+                    true_p = max(0.05, min(0.92, true_p + (edge_shift if rec_side == "OVER" else -edge_shift)))
+
+                dec_odds = (1.0 + rec_odds / 100.0) if rec_odds > 0 else (1.0 + 100.0 / abs(rec_odds))
+                ev_pct = round(((true_p * dec_odds) - 1.0) * 100.0, 2)
+                b = dec_odds - 1.0
+                kelly = round(max(0.0, min(0.50, ((b * true_p - (1.0 - true_p)) / b) * 0.25)), 2) if b > 0 else 0.0
+
+                prop_id = f"{eid}::{player}::{mkey}"
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO player_profiles (
+                        prop_id, event_id, sport, game_date, player_name, team_name, market,
+                        pregame_line, pregame_over_odds, pregame_under_odds, proj_stat,
+                        recommended_side, true_prob, ev_pct, kelly_units, status, graded, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', 0, ?)
+                    """,
+                    (
+                        prop_id, eid, sp, g["game_date"], player, f"{g['away_team']} @ {g['home_team']}", mkey,
+                        line_val, best_over, best_under, proj_val,
+                        rec_side, round(true_p * 100.0, 2), ev_pct, kelly, now_iso
+                    ),
+                )
+                props_saved += 1
+
+    print(f"✅ PREGAME player props scan complete: {props_saved} props saved")
+    return remaining_credits
+
 
 if __name__ == "__main__":
     for w_name in ["MORNING", "AFTERNOON", "PREGAME"]:
