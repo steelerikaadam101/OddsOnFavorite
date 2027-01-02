@@ -1,3 +1,5 @@
+import streamlit as st
+st.set_page_config(page_title="OddsOnFavorite",page_icon="🔥",layout="wide")
 import json,os,sqlite3
 from datetime import datetime
 import pandas as pd,streamlit as st
@@ -7,7 +9,6 @@ from parlay_builder import build_parlay_combinations,save_generated_parlays
 from scanner import run_wave_scan
 from boxscore_sync import run_overnight_sync_and_backup
 from diagnostics import run_sport_diagnostics,approve_diagnostic_proposal
-st.set_page_config(page_title="OddsOnFavorite",page_icon="🔥",layout="wide")
 init_db()
 st.markdown("<style>.stApp{background:#0D1117;color:#F0F6FC}h1,h2,h3{color:#FF5500!important}.metric-card{background:#161B22;border:1px solid #30363D;border-left:4px solid #FF5500;border-radius:8px;padding:14px;margin-bottom:10px}.edge-badge{background:rgba(255,85,0,.18);color:#FF7B33;border:1px solid #FF5500;padding:2px 8px;border-radius:12px;font-size:.8rem;font-weight:700}.stButton>button{background:#FF5500;color:#FFF;border:none;font-weight:700}</style>",unsafe_allow_html=True)
 PIN=os.getenv("ADMIN_PIN","2468")
