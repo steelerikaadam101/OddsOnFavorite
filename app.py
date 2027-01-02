@@ -143,6 +143,7 @@ with t[0]:
            tdf_all=pd.read_sql_query("SELECT team_name,overall_record,ats_record,ou_record,home_record,road_record,rolling_stats_json FROM team_profiles WHERE sport=?",conn,params=(sp,))
            def _tkey(s):
              import unicodedata
+             from team_mapper import normalize_entity
              s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
              for a, b in [(" st ", " state "), (" st.", " state"), ("se ", "southeast "), ("sw ", "southwest "), ("nw ", "northwest "), ("ne ", "northeast "), ("csu ", "cal state "), ("cal baptist", "california baptist")]:
                s = s.replace(a, b)
