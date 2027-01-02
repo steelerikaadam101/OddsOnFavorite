@@ -90,7 +90,7 @@ with t[0]:
        st.markdown("**🎯 Sharp Money Gap Splits (DraftKings & Cleatz)**")
        try:
            _norm_eid = __import__("team_mapper").make_event_id(sp, r.get("game_date",""), aw, hm)
-           _pair_pat = f"%::{normalize_entity(sp, aw)}@{normalize_entity(sp, hm)}"
+           _pair_pat = f"%::{__import__("team_mapper").normalize_entity(sp, aw)}@{__import__("team_mapper").normalize_entity(sp, hm)}"
            gap_df=pd.read_sql_query("SELECT source AS Source,market AS Market,side AS Side,money_pct AS [Handle %],ticket_pct AS [Bets %],gap_pct AS [Gap %],COALESCE(CAST(odds AS TEXT),'Pending API') AS Odds,result,net_units,graded FROM gap_performance WHERE event_id IN (?, ?) OR (UPPER(sport)=UPPER(?) AND LOWER(event_id) LIKE LOWER(?)) ORDER BY ABS(gap_pct) DESC",conn,params=(eid, _norm_eid, sp, _pair_pat))
            if not gap_df.empty:
                gap_df["Status"]=gap_df.apply(lambda x: f"{x['result']} ({x['net_units']:+.2f}u)" if x["graded"]==1 else "Pending",axis=1)
