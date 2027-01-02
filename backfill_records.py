@@ -68,6 +68,33 @@ def extract_espn_entries(node: dict, conf_name: str = "", out: list = None):
         extract_espn_entries(ch, cur_conf, out)
     return out
 
+
+def _tr_clean(s):
+    import re, unicodedata
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
+    s = re.sub(r"[^a-z0-9\s]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    s = s.replace("la clippers", "los angeles clippers").replace("la lakers", "los angeles lakers")
+    s = s.replace("okla city", "oklahoma city").replace("golden st", "golden state")
+    for a, b in [(" st ", " state "), (" st", " state"), ("se ", "southeast "), ("sw ", "southwest "), ("nw ", "northwest "), ("ne ", "northeast "), ("csu ", "cal state "), ("n ", "north "), ("s ", "south "), ("e ", "east "), ("w ", "west "), ("cent ", "central "), ("miss ", "mississippi "), ("wash ", "washington "), ("mich ", "michigan "), ("ill ", "illinois "), ("ind ", "indiana "), ("ala ", "alabama "), ("ark ", "arkansas "), ("colo ", "colorado "), ("conn ", "connecticut "), ("fla ", "florida "), ("ga ", "georgia "), ("kan ", "kansas "), ("ky ", "kentucky "), ("la ", "louisiana "), ("mass ", "massachusetts "), ("minn ", "minnesota "), ("mo ", "missouri "), ("neb ", "nebraska "), ("nev ", "nevada "), ("okla ", "oklahoma "), ("ore ", "oregon "), ("penn ", "pennsylvania "), ("tenn ", "tennessee "), ("tex ", "texas "), ("va ", "virginia "), ("wis ", "wisconsin ")]:
+        if s.startswith(a):
+            s = b + s[len(a):]
+        s = s.replace(" " + a, " " + b)
+    return re.sub(r"\s+", " ", s).strip()
+
+def _lookup_tr(sport, tname, norm, raw_map):
+    if not raw_map:
+        return "0-0-0"
+    for k, v in raw_map.items():
+        if normalize_entity(sport, k) == norm:
+            return v
+    target = _tr_clean(tname)
+    for k, v in sorted(raw_map.items(), key=lambda x: len(x[0]), reverse=True):
+        ck = _tr_clean(k)
+        if ck and (target == ck or target.startswith(ck + " ")):
+            return v
+    return "0-0-0"
+
 def run_backfill():
     conn = sqlite3.connect(DB_PATH)
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -103,8 +130,8 @@ def run_backfill():
                 continue
             norm = normalize_entity(sport, tname)
             tid = f"{sport}::{norm}"
-            ats_rec = ats_map.get(norm, "0-0-0")
-            ou_rec = ou_map.get(norm, "0-0-0")
+            ats_rec = _lookup_tr(sport, tname, norm, raw_ats if "raw_ats" in locals() else {})
+            ou_rec = _lookup_tr(sport, tname, norm, raw_ou if "raw_ou" in locals() else {})
 
             conn.execute(
                 """
